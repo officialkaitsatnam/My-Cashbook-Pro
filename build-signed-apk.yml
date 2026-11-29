@@ -62,9 +62,9 @@ jobs:
             let gradle = fs.readFileSync(gradlePath, "utf8");
             const nextCode = Math.floor(Date.now() / 1000) % 2100000000;
             gradle = gradle.replace(/versionCode\s+\d+/, "versionCode " + nextCode);
-            gradle = gradle.replace(/versionName\s+"[^"]*"/, 'versionName "v19.0.0"');
+            gradle = gradle.replace(/versionName\s+"[^"]*"/, 'versionName "v21.0.0"');
             if (!/versionName\s+"[^"]*"/.test(gradle)) {
-              gradle = gradle.replace("versionCode " + nextCode, "versionCode " + nextCode + '\n        versionName "v19.0.0"');
+              gradle = gradle.replace("versionCode " + nextCode, "versionCode " + nextCode + '\n        versionName "v21.0.0"');
             }
 
             const signingSnippet = `
