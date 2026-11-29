@@ -2,6 +2,9 @@
   "appId": "com.mycashbook.pro",
   "appName": "My Cashbook Pro",
   "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
   "android": {
     "allowMixedContent": true,
     "captureInput": true,
