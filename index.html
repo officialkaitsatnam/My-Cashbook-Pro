@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v17.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v18.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -2203,7 +2203,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v17.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v18.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2411,7 +2411,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v17.0.0</span>
+                <span class="badge bg-dark">APK v18.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2450,7 +2450,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v17.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v18.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2499,9 +2499,50 @@
 }
 </style>
 
-<script id="executive-suite-v17">
+
+<!-- Printable / Save-as-PDF Statement Modal (Works reliably in Android APK WebView & Desktop) -->
+<div class="modal fade" id="cbStatementPrintModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white py-2 px-3">
+        <div class="fw-bold small"><i class="fa-solid fa-file-pdf me-1 text-warning"></i> Statement Preview — Print / Save as PDF</div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 text-dark" onclick="window.triggerBrowserPrintNow()">
+            <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+          </button>
+          <button type="button" class="btn btn-light btn-sm fw-bold rounded-pill px-2 text-dark" onclick="window.shareStatementSummaryText()" title="Share Summary">
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+      </div>
+      <div class="modal-body p-3 bg-light">
+        <div id="cbPrintableSheetArea" class="bg-white p-4 rounded-3 border shadow-sm" style="color:#0f172a;font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style id="cb-print-styles-v18">
+@media print {
+  body * { visibility: hidden !important; }
+  #cbPrintableSheetArea, #cbPrintableSheetArea * { visibility: visible !important; }
+  #cbPrintableSheetArea {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+</style>
+
+<script id="executive-suite-v18">
 (function() {
-  var APP_VERSION_STR = "v17.0.0";
+  var APP_VERSION_STR = "v18.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -2509,7 +2550,6 @@
   var TX_QUEUE_KEY = "cb_tx_offline_queue_v15";
   var RECUR_KEY = "cb_recurring_templates_v15";
   var autoLockTimer = null;
-  var initialBundleDone = false;
 
   function clearAllFastCaches() {
     try {
@@ -2521,8 +2561,123 @@
     } catch (e) {}
   }
 
+  function directSheetFallbackLoad(month) {
+    if (typeof loadData === "function") {
+      try { loadData(); } catch (e) {}
+    }
+    if (typeof syncUdhaarFromCloud === "function") {
+      try { syncUdhaarFromCloud(false); } catch (e) {}
+    }
+  }
+
+  // Reliable Sheet Loader: paints cache immediately if available, then fetches fresh bundle + fallback
+  window.forceSyncSheetNow = function(forceFresh) {
+    if (forceFresh) clearAllFastCaches();
+    var month = (typeof ensureCurrentMonthSelected === "function")
+      ? ensureCurrentMonthSelected()
+      : new Date().toISOString().slice(0, 7);
+
+    var cacheKey = "cb_fast_bundle_v18_" + month;
+    if (!forceFresh) {
+      try {
+        var raw = localStorage.getItem(cacheKey);
+        if (raw) {
+          var cached = JSON.parse(raw);
+          if (cached && cached.data && cached.data.dashboard && cached.data.dashboard.ok) {
+            applyDashboardPayload(cached.data.dashboard);
+          }
+          if (cached && cached.data && cached.data.udhaar && cached.data.udhaar.ok && typeof writeUdhaarList === "function") {
+            var uList = cached.data.udhaar.entries || cached.data.udhaar.rows || [];
+            if (Array.isArray(uList) && uList.length) {
+              writeUdhaarList(uList);
+              if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    var hasGasHost = Boolean(window.google && google.script && google.script.run);
+    var hasGasUrl = Boolean(typeof getConfiguredGasUrl === "function" && getConfiguredGasUrl());
+    if (!hasGasHost && !hasGasUrl) {
+      directSheetFallbackLoad(month);
+      return;
+    }
+
+    if (typeof runBackend === "function") {
+      runBackend("getInitialBundle", [month], function(bundle) {
+        if (!bundle || !bundle.ok || (!bundle.dashboard && !bundle.udhaar)) {
+          directSheetFallbackLoad(month);
+          return;
+        }
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: bundle }));
+        } catch (e) {}
+
+        if (bundle.dashboard && bundle.dashboard.ok) {
+          applyDashboardPayload(bundle.dashboard);
+        } else if (typeof loadData === "function") {
+          loadData();
+        }
+
+        if (bundle.udhaar && bundle.udhaar.ok && typeof writeUdhaarList === "function") {
+          var entries = bundle.udhaar.entries || bundle.udhaar.rows || [];
+          if (Array.isArray(entries)) {
+            writeUdhaarList(entries);
+            if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+            enhanceUdhaarExtrasOnce();
+          }
+        } else if (typeof syncUdhaarFromCloud === "function") {
+          syncUdhaarFromCloud(false);
+        }
+      }, function() {
+        directSheetFallbackLoad(month);
+      });
+    } else {
+      directSheetFallbackLoad(month);
+    }
+  };
+
+  function applyDashboardPayload(data) {
+    if (!data || data.ok === false) return;
+    if (typeof setText === "function") {
+      setText("totalCredit", typeof fmtINR === "function" ? fmtINR(data.totalCredit) : data.totalCredit);
+      setText("totalDebit", typeof fmtINR === "function" ? fmtINR(data.totalDebit) : data.totalDebit);
+      setText("netBalance", typeof fmtINR === "function" ? fmtINR(data.totalBalance) : data.totalBalance);
+      if (data.sheetName) setText("activeTabBadge", data.sheetName);
+    }
+    if (typeof allEntries !== "undefined") {
+      window.allEntries = (typeof sortDescending === "function")
+        ? sortDescending(Array.isArray(data.entries) ? data.entries : [])
+        : (Array.isArray(data.entries) ? data.entries : []);
+    }
+    if (typeof latestChartData !== "undefined") {
+      window.latestChartData = {
+        credit: Number(data.totalCredit) || 0,
+        debit: Number(data.totalDebit) || 0,
+        categories: data.categoryTotals || {},
+        dailyTrend: data.dailyTrend || {}
+      };
+    }
+    if (typeof updateBudgetUI === "function") updateBudgetUI();
+    var todayStr = new Date().toISOString().split("T")[0], todayDr = 0, totalDr = 0, days = {};
+    var list = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
+    for (var i = 0; i < list.length; i++) {
+      var d = Number(list[i].debit) || 0;
+      if (d > 0) {
+        totalDr += d;
+        if (list[i].rawDate === todayStr) todayDr += d;
+        if (list[i].rawDate) days[list[i].rawDate] = true;
+      }
+    }
+    var dc = Object.keys(days).length;
+    if (typeof setText === "function" && typeof fmtINR === "function") {
+      setText("ledgerMetaSummary", "Today Debit: " + fmtINR(todayDr) + " | Daily Avg: " + fmtINR(dc > 0 ? totalDr / dc : 0));
+    }
+    if (typeof filterTable === "function") filterTable();
+  }
+
   // Wrap deleteEntry so entry deletion works reliably on Android APK & updates cache/UI immediately
-  var origDeleteEntry = window.deleteEntry;
   window.deleteEntry = function(rowIndex) {
     if (!confirm("Delete this entry?")) return;
     clearAllFastCaches();
@@ -2535,26 +2690,23 @@
           break;
         }
       }
-      // Optimistically remove from current view so user sees immediate response
       window.allEntries = allEntries.filter(function(item) { return Number(item.rowIndex) !== Number(rowIndex); });
       if (typeof filterTable === "function") filterTable();
     }
     if (typeof runBackend === "function") {
       runBackend("deleteTransaction", [rowIndex, m], function(res) {
         if (!res || res.ok === false) {
-          if (typeof loadData === "function") loadData();
+          window.forceSyncSheetNow(true);
           alert("Delete failed on server: " + ((res && res.error) || "Unknown error"));
           return;
         }
         window.lastDeletedEntry = target;
         if (typeof showAlert === "function") showAlert("Deleted!", Boolean(target));
-        if (typeof loadData === "function") loadData();
+        window.forceSyncSheetNow(true);
       }, function(err) {
-        if (typeof loadData === "function") loadData();
+        window.forceSyncSheetNow(true);
         alert("Delete request error: " + ((err && err.message) || String(err)));
       });
-    } else if (typeof origDeleteEntry === "function") {
-      origDeleteEntry(rowIndex);
     }
   };
 
@@ -2651,84 +2803,6 @@
   function esc(v) {
     return String(v === undefined || v === null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-
-  // Fast Combined Bundle Loader (Single roundtrip for Dashboard + Udhaar + Cache)
-  function runFastInitialLoad() {
-    if (initialBundleDone) return;
-    initialBundleDone = true;
-
-    var month = (typeof ensureCurrentMonthSelected === "function")
-      ? ensureCurrentMonthSelected()
-      : new Date().toISOString().slice(0, 7);
-
-    var cacheKey = "cb_fast_bundle_v17_" + month;
-    try {
-      var raw = localStorage.getItem(cacheKey);
-      if (raw) {
-        var cached = JSON.parse(raw);
-        if (cached && cached.data && cached.data.dashboard && cached.data.dashboard.ok) {
-          applyDashboardPayload(cached.data.dashboard);
-        }
-        if (cached && cached.data && cached.data.udhaar && cached.data.udhaar.ok && typeof writeUdhaarList === "function") {
-          var uList = cached.data.udhaar.entries || cached.data.udhaar.rows || [];
-          if (Array.isArray(uList) && uList.length) {
-            writeUdhaarList(uList);
-            if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-          }
-        }
-      }
-    } catch (e) {}
-
-    if (typeof runBackend === "function") {
-      runBackend("getInitialBundle", [month], function(bundle) {
-        if (!bundle || !bundle.ok) {
-          if (typeof loadData === "function") loadData();
-          return;
-        }
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: bundle }));
-        } catch (e) {}
-        if (bundle.dashboard && bundle.dashboard.ok) {
-          applyDashboardPayload(bundle.dashboard);
-        }
-        if (bundle.udhaar && bundle.udhaar.ok && typeof writeUdhaarList === "function") {
-          var entries = bundle.udhaar.entries || bundle.udhaar.rows || [];
-          if (Array.isArray(entries)) {
-            writeUdhaarList(entries);
-            if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-            enhanceUdhaarExtrasOnce();
-          }
-        }
-      }, function() {
-        if (typeof loadData === "function") loadData();
-      });
-    }
-  }
-
-  function applyDashboardPayload(data) {
-    if (!data || data.ok === false) return;
-    if (typeof setText === "function") {
-      setText("totalCredit", typeof fmtINR === "function" ? fmtINR(data.totalCredit) : data.totalCredit);
-      setText("totalDebit", typeof fmtINR === "function" ? fmtINR(data.totalDebit) : data.totalDebit);
-      setText("netBalance", typeof fmtINR === "function" ? fmtINR(data.totalBalance) : data.totalBalance);
-      if (data.sheetName) setText("activeTabBadge", data.sheetName);
-    }
-    if (typeof allEntries !== "undefined") {
-      window.allEntries = (typeof sortDescending === "function")
-        ? sortDescending(Array.isArray(data.entries) ? data.entries : [])
-        : (Array.isArray(data.entries) ? data.entries : []);
-    }
-    if (typeof latestChartData !== "undefined") {
-      window.latestChartData = {
-        credit: Number(data.totalCredit) || 0,
-        debit: Number(data.totalDebit) || 0,
-        categories: data.categoryTotals || {},
-        dailyTrend: data.dailyTrend || {}
-      };
-    }
-    if (typeof updateBudgetUI === "function") updateBudgetUI();
-    if (typeof filterTable === "function") filterTable();
   }
 
   function enhanceNewEntryModalOnce() {
@@ -3207,8 +3281,7 @@
         var cur = readQueue();
         cur.shift();
         writeQueue(cur);
-        clearAllFastCaches();
-        if (typeof loadData === "function") loadData();
+        window.forceSyncSheetNow(true);
         setTimeout(flushOfflineQueue, 250);
       }
     }, function() {
@@ -3463,7 +3536,7 @@
     updateSyncPill();
     flushOfflineQueue();
     resetInactivityTimer();
-    runFastInitialLoad();
+    window.forceSyncSheetNow(false);
   });
 })();
 </script>
