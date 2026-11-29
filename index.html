@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v16.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v17.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1013,12 +1013,15 @@
       });
     }
     function printFullMonth() {
-      setText("printMonthSubtitle", "Period: " + ensureCurrentMonthSelected());
-      setText("printGeneratedAt", "Printed: " + formatNowDisplayIN());
       var was = showAllEntries;
       if (!was && allEntries.length > DEFAULT_VISIBLE_LIMIT) { showAllEntries = true; filterTable(); }
-      window.print();
+      if (typeof window.openPrintableStatementModal === "function") {
+        window.openPrintableStatementModal("LEDGER");
+      } else {
+        try { window.print(); } catch (e) {}
+      }
       if (!was) { showAllEntries = false; filterTable(); }
+    }
     }
     function openBudgetModal() {
       populateCategoryDatalist();
@@ -2200,7 +2203,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v16.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v17.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2408,7 +2411,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v16.0.0</span>
+                <span class="badge bg-dark">APK v17.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2447,7 +2450,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v16.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v17.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2455,9 +2458,50 @@
   </div>
 
 
-<script id="executive-suite-v16">
+
+<!-- Printable / Save-as-PDF Statement Modal (Works reliably in Android APK WebView & Desktop) -->
+<div class="modal fade" id="cbStatementPrintModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white py-2 px-3">
+        <div class="fw-bold small"><i class="fa-solid fa-file-pdf me-1 text-warning"></i> Statement Preview — Print / Save as PDF</div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 text-dark" onclick="window.triggerBrowserPrintNow()">
+            <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+          </button>
+          <button type="button" class="btn btn-light btn-sm fw-bold rounded-pill px-2 text-dark" onclick="window.shareStatementSummaryText()" title="Share Summary">
+            <i class="fa-solid fa-share-nodes"></i>
+          </button>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+      </div>
+      <div class="modal-body p-3 bg-light">
+        <div id="cbPrintableSheetArea" class="bg-white p-4 rounded-3 border shadow-sm" style="color:#0f172a;font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style id="cb-print-styles-v17">
+@media print {
+  body * { visibility: hidden !important; }
+  #cbPrintableSheetArea, #cbPrintableSheetArea * { visibility: visible !important; }
+  #cbPrintableSheetArea {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+</style>
+
+<script id="executive-suite-v17">
 (function() {
-  var APP_VERSION_STR = "v16.0.0";
+  var APP_VERSION_STR = "v17.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -2467,7 +2511,149 @@
   var autoLockTimer = null;
   var initialBundleDone = false;
 
-  // 1. Fast Combined Bundle Loader (Single roundtrip for Dashboard + Udhaar + Cache)
+  function clearAllFastCaches() {
+    try {
+      Object.keys(localStorage).forEach(function(k) {
+        if (k.indexOf("cb_fast_") === 0 || k.indexOf("cb_dash_") === 0 || k.indexOf("cb_udh_") === 0) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch (e) {}
+  }
+
+  // Wrap deleteEntry so entry deletion works reliably on Android APK & updates cache/UI immediately
+  var origDeleteEntry = window.deleteEntry;
+  window.deleteEntry = function(rowIndex) {
+    if (!confirm("Delete this entry?")) return;
+    clearAllFastCaches();
+    var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
+    var target = null;
+    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+      for (var i = 0; i < allEntries.length; i++) {
+        if (Number(allEntries[i].rowIndex) === Number(rowIndex)) {
+          target = allEntries[i];
+          break;
+        }
+      }
+      // Optimistically remove from current view so user sees immediate response
+      window.allEntries = allEntries.filter(function(item) { return Number(item.rowIndex) !== Number(rowIndex); });
+      if (typeof filterTable === "function") filterTable();
+    }
+    if (typeof runBackend === "function") {
+      runBackend("deleteTransaction", [rowIndex, m], function(res) {
+        if (!res || res.ok === false) {
+          if (typeof loadData === "function") loadData();
+          alert("Delete failed on server: " + ((res && res.error) || "Unknown error"));
+          return;
+        }
+        window.lastDeletedEntry = target;
+        if (typeof showAlert === "function") showAlert("Deleted!", Boolean(target));
+        if (typeof loadData === "function") loadData();
+      }, function(err) {
+        if (typeof loadData === "function") loadData();
+        alert("Delete request error: " + ((err && err.message) || String(err)));
+      });
+    } else if (typeof origDeleteEntry === "function") {
+      origDeleteEntry(rowIndex);
+    }
+  };
+
+  // Reliable Statement Print & Save-as-PDF for Android APK WebView & Desktop
+  window.openPrintableStatementModal = function(mode) {
+    var prof = loadStoredProfile();
+    var area = document.getElementById("cbPrintableSheetArea");
+    if (!area) return;
+
+    if (mode === "UDHAAR") {
+      var sel = document.getElementById("udhaarPartyFilter");
+      var party = sel ? sel.value : "";
+      var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+      var filtered = party ? list.filter(function(r) { return String(r.party || "").trim() === party; }) : list;
+      var rowsHtml = filtered.map(function(r, i) {
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.dateTime || "") + "</td><td>" + esc(r.party || "") +
+          "</td><td>" + esc(r.note || "") + "</td><td>" + esc(r.type || "") + "</td><td style='text-align:right;'>₹" +
+          Number(r.amount || 0).toLocaleString("en-IN") + "</td><td>" + (r.settled ? "SETTLED" : "PENDING") + "</td></tr>";
+      }).join("");
+      area.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b49b8;padding-bottom:8px;margin-bottom:10px;'>" +
+          "<div><h5 style='margin:0;color:#0b49b8;font-weight:800;'>My Cashbook Pro — Udhaar Statement (" + esc(party || "All Parties") + ")</h5>" +
+          "<div style='font-size:11px;color:#475569;'>" + esc(prof.business || "My Cashbook Pro") + " | " + esc(prof.email || "kaitsatnam@gmail.com") + "</div></div>" +
+          "<div style='text-align:right;font-size:11px;color:#64748b;'>Generated: " + esc(new Date().toLocaleString("en-IN")) + "</div>" +
+        "</div>" +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>#</th><th>Date &amp; Time</th><th>Party</th><th>Note</th><th>Type</th><th class='text-end'>Amount</th><th>Status</th></tr></thead><tbody>" +
+        (rowsHtml || "<tr><td colspan='7' class='text-center text-muted'>No Udhaar records.</td></tr>") +
+        "</tbody></table>" +
+        "<div style='margin-top:10px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;'>" +
+          "<span>" + esc(prof.statementNote || "Official Ledger Statement") + "</span>" +
+          "<span>&copy; 2026 Satnam Kait &bull; APK " + APP_VERSION_STR + "</span>" +
+        "</div>";
+    } else {
+      var tabLabel = ((document.getElementById("activeTabBadge") || {}).innerText || "Current Month");
+      var crTxt = ((document.getElementById("totalCredit") || {}).innerText || "₹0");
+      var drTxt = ((document.getElementById("totalDebit") || {}).innerText || "₹0");
+      var balTxt = ((document.getElementById("netBalance") || {}).innerText || "₹0");
+      var entries = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
+      var ledgerRows = entries.map(function(r, i) {
+        return "<tr><td>" + (i + 1) + "</td><td>" + esc(r.date || r.rawDate || "") + "</td><td>" + esc(r.category || "") +
+          "</td><td>" + esc(r.description || "") + "</td><td style='text-align:right;color:#15803d;'>" + (Number(r.credit) > 0 ? "₹" + Number(r.credit).toLocaleString("en-IN") : "-") +
+          "</td><td style='text-align:right;color:#b91c1c;'>" + (Number(r.debit) > 0 ? "₹" + Number(r.debit).toLocaleString("en-IN") : "-") +
+          "</td><td style='text-align:right;font-weight:700;'>₹" + Number(r.balance || 0).toLocaleString("en-IN") + "</td></tr>";
+      }).join("");
+      area.innerHTML =
+        "<div style='display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b49b8;padding-bottom:8px;margin-bottom:10px;'>" +
+          "<div><h5 style='margin:0;color:#0b49b8;font-weight:800;'>Cashbook Statement — " + esc(tabLabel) + "</h5>" +
+          "<div style='font-size:11px;color:#475569;'>" + esc(prof.name || "Satnam Kait") + " (" + esc(prof.email || "kaitsatnam@gmail.com") + ")" +
+          (prof.address ? " | " + esc(prof.address) : "") + "</div></div>" +
+          "<div style='text-align:right;font-size:11px;color:#64748b;'>Generated: " + esc(new Date().toLocaleString("en-IN")) + "</div>" +
+        "</div>" +
+        "<div style='display:flex;gap:12px;margin-bottom:10px;font-size:12px;'>" +
+          "<div style='flex:1;padding:6px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;'><strong>Credit:</strong> " + esc(crTxt) + "</div>" +
+          "<div style='flex:1;padding:6px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;'><strong>Debit:</strong> " + esc(drTxt) + "</div>" +
+          "<div style='flex:1;padding:6px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;'><strong>Net Balance:</strong> " + esc(balTxt) + "</div>" +
+        "</div>" +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>#</th><th>Date</th><th>Category</th><th>Description</th><th class='text-end'>Credit</th><th class='text-end'>Debit</th><th class='text-end'>Balance</th></tr></thead><tbody>" +
+        (ledgerRows || "<tr><td colspan='7' class='text-center text-muted'>No entries in selected view.</td></tr>") +
+        "</tbody></table>" +
+        "<div style='margin-top:10px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;'>" +
+          "<span>" + esc(prof.statementNote || "My Cashbook Pro — Smart Money & Udhaar Ledger") + "</span>" +
+          "<span>&copy; 2026 Satnam Kait &bull; APK " + APP_VERSION_STR + "</span>" +
+        "</div>";
+    }
+
+    var mEl = document.getElementById("cbStatementPrintModal");
+    if (mEl && window.bootstrap && bootstrap.Modal) {
+      bootstrap.Modal.getOrCreateInstance(mEl).show();
+    }
+  };
+
+  window.triggerBrowserPrintNow = function() {
+    try {
+      window.print();
+    } catch (e) {
+      alert("Use browser/APK menu 'Print' or 'Share' to save as PDF.");
+    }
+  };
+
+  window.shareStatementSummaryText = function() {
+    var tabLabel = ((document.getElementById("activeTabBadge") || {}).innerText || "Current Month");
+    var crTxt = ((document.getElementById("totalCredit") || {}).innerText || "₹0");
+    var drTxt = ((document.getElementById("totalDebit") || {}).innerText || "₹0");
+    var balTxt = ((document.getElementById("netBalance") || {}).innerText || "₹0");
+    var txt = "My Cashbook Pro (" + tabLabel + ")\nCredit: " + crTxt + "\nDebit: " + drTxt + "\nNet Balance: " + balTxt + "\n— Satnam Kait";
+    if (navigator.share) {
+      navigator.share({ title: "Cashbook Statement", text: txt }).catch(function() {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt);
+      alert("Statement summary copied!");
+    }
+  };
+
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Fast Combined Bundle Loader (Single roundtrip for Dashboard + Udhaar + Cache)
   function runFastInitialLoad() {
     if (initialBundleDone) return;
     initialBundleDone = true;
@@ -2476,7 +2662,7 @@
       ? ensureCurrentMonthSelected()
       : new Date().toISOString().slice(0, 7);
 
-    var cacheKey = "cb_fast_bundle_v16_" + month;
+    var cacheKey = "cb_fast_bundle_v17_" + month;
     try {
       var raw = localStorage.getItem(cacheKey);
       if (raw) {
@@ -2580,8 +2766,8 @@
       prtBtn.type = "button";
       prtBtn.id = "udhPrintPartyBtn";
       prtBtn.className = "btn btn-sm btn-warning fw-bold ms-1 text-dark";
-      prtBtn.innerHTML = '<i class="fa-solid fa-print me-1"></i> Print';
-      prtBtn.onclick = function() { window.printSelectedPartyStatement(); };
+      prtBtn.innerHTML = '<i class="fa-solid fa-print me-1"></i> Print / PDF';
+      prtBtn.onclick = function() { window.openPrintableStatementModal("UDHAAR"); };
       topBar.appendChild(prtBtn);
     }
 
@@ -2603,7 +2789,6 @@
     });
   }
 
-  // 3. Profile, Biometric Fingerprint & 6-Digit PIN Functions
   function loadStoredProfile() {
     var authUser = (typeof window.cbGetSavedAuth === "function") ? window.cbGetSavedAuth() : null;
     var cached = null;
@@ -3022,6 +3207,7 @@
         var cur = readQueue();
         cur.shift();
         writeQueue(cur);
+        clearAllFastCaches();
         if (typeof loadData === "function") loadData();
         setTimeout(flushOfflineQueue, 250);
       }
@@ -3046,6 +3232,7 @@
     list[idx].amount = curAmt - paid;
     list[idx].note = ((list[idx].note || "") + " [Partial ₹" + paid + " paid on " + new Date().toLocaleDateString("en-IN") + "]").trim();
     writeUdhaarList(list);
+    clearAllFastCaches();
     if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
     enhanceUdhaarExtrasOnce();
     if (typeof syncUdhaarFromCloud === "function") syncUdhaarFromCloud(true);
@@ -3085,7 +3272,7 @@
           var badgeCls = net >= 0 ? "text-success" : "text-danger";
           var tag = net >= 0 ? "Lena Hai" : "Dena Hai";
           return '<div class="col-12 col-sm-6 col-md-4"><div class="p-2 bg-white border rounded-3 d-flex justify-content-between align-items-center">' +
-            '<div><div class="fw-bold small">' + k.replace(/</g, "&lt;") + '</div><div class="text-muted" style="font-size:10px;">' + tag + '</div></div>' +
+            '<div><div class="fw-bold small">' + esc(k) + '</div><div class="text-muted" style="font-size:10px;">' + tag + '</div></div>' +
             '<div class="fw-bold small ' + badgeCls + '">₹' + Math.abs(net).toLocaleString("en-IN") + '</div>' +
           '</div></div>';
         }).join("") +
@@ -3097,28 +3284,7 @@
   };
 
   window.printSelectedPartyStatement = function() {
-    var sel = document.getElementById("udhaarPartyFilter");
-    var party = sel ? sel.value : "";
-    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
-    var filtered = party ? list.filter(function(r) { return String(r.party || "").trim() === party; }) : list;
-    var rowsHtml = filtered.map(function(r, i) {
-      return "<tr><td>" + (i + 1) + "</td><td>" + (r.dateTime || "") + "</td><td>" + (r.party || "") +
-        "</td><td>" + (r.note || "") + "</td><td>" + (r.type || "") + "</td><td style='text-align:right;'>₹" +
-        Number(r.amount || 0).toLocaleString("en-IN") + "</td><td>" + (r.settled ? "SETTLED" : "PENDING") + "</td></tr>";
-    }).join("");
-    var w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(
-      "<!DOCTYPE html><html><head><title>Udhaar Statement - " + (party || "All Parties") + "</title>" +
-      "<style>body{font-family:Arial,sans-serif;padding:18px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b49b8;color:#fff;}</style></head><body>" +
-      "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
-      "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
-      "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v16.0.0</div></body></html>"
-    );
-    w.document.close();
-    w.focus();
-    setTimeout(function() { w.print(); }, 250);
+    window.openPrintableStatementModal("UDHAAR");
   };
 
   function readRecurring() {
@@ -3139,7 +3305,7 @@
     var items = readRecurring();
     box.innerHTML = items.map(function(it, idx) {
       return '<button type="button" class="btn btn-sm btn-light border rounded-pill" style="font-size:11px;" onclick="useRecurringTemplate(' + idx + ')">' +
-        '<i class="fa-solid fa-bolt text-warning me-1"></i>' + String(it.title || "").replace(/</g, "&lt;") + ' (₹' + Number(it.amount || 0) + ')' +
+        '<i class="fa-solid fa-bolt text-warning me-1"></i>' + esc(it.title || "") + ' (₹' + Number(it.amount || 0) + ')' +
         '</button>';
     }).join("");
   }
@@ -3183,8 +3349,8 @@
     var rows = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
     var lines = ["S.No,Date,Category,Description,Credit,Debit,Balance"];
     rows.forEach(function(r, i) {
-      var esc = function(v) { return '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"'; };
-      lines.push([i + 1, r.date || r.rawDate || "", r.category || "", r.description || "", r.credit || 0, r.debit || 0, r.balance || 0].map(esc).join(","));
+      var escCsv = function(v) { return '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"'; };
+      lines.push([i + 1, r.date || r.rawDate || "", r.category || "", r.description || "", r.credit || 0, r.debit || 0, r.balance || 0].map(escCsv).join(","));
     });
     var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     var url = URL.createObjectURL(blob);
@@ -3241,11 +3407,7 @@
   };
 
   window.clearLocalCacheAndReload = function() {
-    try {
-      Object.keys(localStorage).forEach(function(k) {
-        if (k.indexOf("cb_fast_") === 0) localStorage.removeItem(k);
-      });
-    } catch (e) {}
+    clearAllFastCaches();
     location.reload();
   };
 
@@ -3265,6 +3427,7 @@
 
   document.addEventListener("submit", function(e) {
     if (e.target && e.target.id === "newEntryForm") {
+      clearAllFastCaches();
       var pmEl = document.getElementById("newPaymentMode");
       var descEl = document.getElementById("newDescription");
       if (pmEl && descEl && pmEl.value && pmEl.value !== "Cash") {
