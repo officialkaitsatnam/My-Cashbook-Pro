@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v14.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v15.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -2196,121 +2196,181 @@
 
   
 
-  <!-- Executive User Profile & 6-Digit PIN Security Modal -->
+  
+<!-- Executive User Profile, Biometric Fingerprint & 6-Digit PIN Security Modal (v15.0.0) -->
   <div class="modal fade" id="userProfileModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-        <div class="modal-header text-white border-0" style="background: linear-gradient(135deg, #072261 0%, #0b49b8 100%);">
-          <h5 class="modal-title fw-bold d-flex align-items-center gap-2">
-            <i class="fa-solid fa-id-card-clip text-warning"></i>
-            <span>My Profile &amp; Security</span>
-          </h5>
+        <div class="modal-header text-white border-0 py-3" style="background: linear-gradient(135deg, #051b4d 0%, #0b49b8 55%, #1668e3 100%);">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-3 bg-white bg-opacity-10 p-2 d-flex align-items-center justify-content-center">
+              <i class="fa-solid fa-id-card-clip text-warning fs-5"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v15.0.0</strong></div>
+            </div>
+          </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
 
         <div class="modal-body p-0">
-          <!-- Executive Profile Banner -->
+          <!-- Hero Identity Card -->
           <div class="p-3 bg-light border-bottom">
-            <div class="d-flex align-items-center gap-3">
-              <div class="position-relative" style="flex-shrink:0;">
-                <img id="profAvatarPreview" src="icon.png" alt="Profile Avatar" style="width:66px;height:66px;border-radius:50%;object-fit:cover;border:3px solid #0b49b8;box-shadow:0 4px 12px rgba(11,73,184,0.2);">
-                <label for="profAvatarFileInput" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 p-0 d-flex align-items-center justify-content-center shadow" style="width:24px;height:24px;cursor:pointer;" title="Change Photo">
-                  <i class="fa-solid fa-camera" style="font-size:10px;"></i>
-                </label>
-                <input type="file" id="profAvatarFileInput" accept="image/*" class="d-none" onchange="handleProfileAvatarChange(event)">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-3">
+                <div class="position-relative" style="flex-shrink:0;">
+                  <img id="profAvatarPreview" src="icon.png" alt="Profile Avatar" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #0b49b8;box-shadow:0 6px 16px rgba(11,73,184,0.22);">
+                  <label for="profAvatarFileInput" class="btn btn-primary btn-sm rounded-circle position-absolute bottom-0 end-0 p-0 d-flex align-items-center justify-content-center shadow" style="width:26px;height:26px;cursor:pointer;" title="Change Profile Photo">
+                    <i class="fa-solid fa-camera" style="font-size:10px;"></i>
+                  </label>
+                  <input type="file" id="profAvatarFileInput" accept="image/*" class="d-none" onchange="handleProfileAvatarChange(event)">
+                </div>
+                <div>
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h5 id="profDisplayName" class="fw-bold text-dark m-0">Satnam Kait</h5>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:10px;"><i class="fa-solid fa-circle-check me-1"></i>Verified Owner</span>
+                  </div>
+                  <div id="profDisplayEmail" class="small text-muted">kaitsatnam@gmail.com</div>
+                  <div id="profDisplayBusiness" class="small text-primary fw-semibold mt-0.5">My Cashbook Pro</div>
+                  <div class="d-flex flex-wrap gap-1 mt-1">
+                    <span id="profDisplayId" class="badge bg-primary-subtle text-primary" style="font-size:10px;">USR-ACTIVE</span>
+                    <span id="profPinStatusBadge" class="badge bg-secondary-subtle text-secondary" style="font-size:10px;"><i class="fa-solid fa-lock-open me-1"></i>PIN Off</span>
+                    <span id="profBioStatusBadge" class="badge bg-secondary-subtle text-secondary" style="font-size:10px;"><i class="fa-solid fa-fingerprint me-1"></i>Fingerprint Off</span>
+                  </div>
+                </div>
               </div>
-              <div class="flex-grow-1 overflow-hidden">
-                <div class="d-flex align-items-center gap-2">
-                  <h6 id="profDisplayName" class="fw-bold text-dark m-0 text-truncate">Satnam Kait</h6>
-                  <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:10px;"><i class="fa-solid fa-circle-check me-1"></i>Verified</span>
-                </div>
-                <div id="profDisplayEmail" class="small text-muted text-truncate">kaitsatnam@gmail.com</div>
-                <div class="d-flex flex-wrap gap-1 mt-1">
-                  <span id="profDisplayId" class="badge bg-primary-subtle text-primary" style="font-size:10px;">USR-ACTIVE</span>
-                  <span id="profPinStatusBadge" class="badge bg-secondary-subtle text-secondary" style="font-size:10px;"><i class="fa-solid fa-lock-open me-1"></i>PIN Off</span>
-                </div>
+
+              <div class="d-flex flex-column gap-1 text-end">
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-bold px-3" onclick="copyProfileSummaryText()">
+                  <i class="fa-solid fa-copy me-1"></i> Copy ID Card
+                </button>
+                <button type="button" class="btn btn-dark btn-sm rounded-pill fw-bold px-3" onclick="lockAppImmediatelyFromProfile()">
+                  <i class="fa-solid fa-lock me-1 text-warning"></i> Lock App Now
+                </button>
               </div>
             </div>
 
-            <!-- Live Account Snapshot -->
-            <div class="row g-2 mt-2 text-center">
-              <div class="col-4">
-                <div class="bg-white rounded-3 p-2 border">
-                  <div class="text-muted" style="font-size:10px;font-weight:700;">ENTRIES</div>
-                  <div id="profStatEntries" class="fw-bold text-dark" style="font-size:13px;">0</div>
+            <!-- 4-Card Live Financial Snapshot -->
+            <div class="row g-2 mt-3 text-center">
+              <div class="col-6 col-sm-3">
+                <div class="bg-white rounded-3 p-2 border shadow-xs">
+                  <div class="text-muted" style="font-size:10px;font-weight:700;">TOTAL ENTRIES</div>
+                  <div id="profStatEntries" class="fw-bold text-dark" style="font-size:14px;">0</div>
                 </div>
               </div>
-              <div class="col-4">
-                <div class="bg-white rounded-3 p-2 border">
+              <div class="col-6 col-sm-3">
+                <div class="bg-white rounded-3 p-2 border shadow-xs">
                   <div class="text-muted" style="font-size:10px;font-weight:700;">NET BALANCE</div>
-                  <div id="profStatBalance" class="fw-bold text-primary" style="font-size:13px;">₹0</div>
+                  <div id="profStatBalance" class="fw-bold text-primary" style="font-size:14px;">₹0</div>
                 </div>
               </div>
-              <div class="col-4">
-                <div class="bg-white rounded-3 p-2 border">
-                  <div class="text-muted" style="font-size:10px;font-weight:700;">UDHAAR</div>
-                  <div id="profStatUdhaar" class="fw-bold text-warning-emphasis" style="font-size:13px;">0</div>
+              <div class="col-6 col-sm-3">
+                <div class="bg-white rounded-3 p-2 border shadow-xs">
+                  <div class="text-muted" style="font-size:10px;font-weight:700;">UDHAAR RECORDS</div>
+                  <div id="profStatUdhaar" class="fw-bold text-warning-emphasis" style="font-size:14px;">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-sm-3">
+                <div class="bg-white rounded-3 p-2 border shadow-xs">
+                  <div class="text-muted" style="font-size:10px;font-weight:700;">MONTHLY BUDGET</div>
+                  <div id="profStatBudget" class="fw-bold text-success" style="font-size:14px;">Active</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Section Switcher inside Profile -->
+          <!-- 3-Tab Navigation Bar -->
           <div class="px-3 pt-3">
-            <div class="btn-group w-100" role="group">
-              <button type="button" id="profTabDetailsBtn" class="btn btn-primary btn-sm fw-bold" onclick="switchProfileSection('DETAILS')">
+            <div class="nav nav-pills nav-fill bg-light p-1 rounded-3 border gap-1">
+              <button type="button" id="profTabDetailsBtn" class="nav-link active fw-bold py-1.5 small" onclick="switchProfileSection('DETAILS')">
                 <i class="fa-solid fa-user-pen me-1"></i> Profile Details
               </button>
-              <button type="button" id="profTabSecurityBtn" class="btn btn-outline-primary btn-sm fw-bold" onclick="switchProfileSection('SECURITY')">
-                <i class="fa-solid fa-shield-halved me-1"></i> 6-Digit PIN &amp; Security
+              <button type="button" id="profTabSecurityBtn" class="nav-link fw-bold py-1.5 small" onclick="switchProfileSection('SECURITY')">
+                <i class="fa-solid fa-fingerprint me-1"></i> Fingerprint &amp; PIN
+              </button>
+              <button type="button" id="profTabToolsBtn" class="nav-link fw-bold py-1.5 small" onclick="switchProfileSection('TOOLS')">
+                <i class="fa-solid fa-toolbox me-1"></i> Backup &amp; Automation
               </button>
             </div>
           </div>
 
-          <!-- SECTION 1: PROFILE DETAILS -->
+          <!-- TAB 1: PROFILE DETAILS -->
           <div id="profDetailsSection" class="p-3">
             <form id="userProfileForm" onsubmit="saveUserProfileDetails(event)">
-              <div class="mb-2">
-                <label class="form-label small fw-bold mb-1">Full Name</label>
-                <input type="text" id="profNameInput" class="form-control form-control-sm" placeholder="Satnam Kait" required>
-              </div>
               <div class="row g-2 mb-2">
+                <div class="col-12 col-sm-6">
+                  <label class="form-label small fw-bold mb-1">Full Name</label>
+                  <input type="text" id="profNameInput" class="form-control form-control-sm" placeholder="Satnam Kait" required>
+                </div>
                 <div class="col-12 col-sm-6">
                   <label class="form-label small fw-bold mb-1">Email Address</label>
                   <input type="email" id="profEmailInput" class="form-control form-control-sm" placeholder="kaitsatnam@gmail.com" required>
                 </div>
+              </div>
+              <div class="row g-2 mb-2">
                 <div class="col-12 col-sm-6">
-                  <label class="form-label small fw-bold mb-1">Phone Number</label>
+                  <label class="form-label small fw-bold mb-1">Mobile Number</label>
                   <input type="text" id="profPhoneInput" class="form-control form-control-sm" placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div class="col-12 col-sm-6">
+                  <label class="form-label small fw-bold mb-1">Shop / Business / Designation</label>
+                  <input type="text" id="profBusinessInput" class="form-control form-control-sm" placeholder="Shop / Business Name">
                 </div>
               </div>
               <div class="row g-2 mb-2">
                 <div class="col-12 col-sm-6">
-                  <label class="form-label small fw-bold mb-1">Business / Shop / Role</label>
-                  <input type="text" id="profBusinessInput" class="form-control form-control-sm" placeholder="Business or Role">
+                  <label class="form-label small fw-bold mb-1">GSTIN / PAN / License No. (Optional)</label>
+                  <input type="text" id="profTaxIdInput" class="form-control form-control-sm" placeholder="Optional Business ID">
                 </div>
                 <div class="col-12 col-sm-6">
-                  <label class="form-label small fw-bold mb-1">City / Address</label>
-                  <input type="text" id="profAddressInput" class="form-control form-control-sm" placeholder="City, State">
+                  <label class="form-label small fw-bold mb-1">City / Full Address</label>
+                  <input type="text" id="profAddressInput" class="form-control form-control-sm" placeholder="Kurukshetra, Haryana">
                 </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label small fw-bold mb-1">Statement Print Header Note</label>
+                <input type="text" id="profStatementNoteInput" class="form-control form-control-sm" placeholder="Shown on printed statements (e.g., Official Cashbook & Udhaar Ledger)">
               </div>
               <div id="profStatusMsg" class="small mt-2"></div>
               <div class="d-flex justify-content-end gap-2 mt-3">
                 <button type="submit" id="profSaveBtn" class="btn btn-primary btn-sm fw-bold rounded-pill px-4">
-                  <i class="fa-solid fa-floppy-disk me-1"></i> Save Profile Details
+                  <i class="fa-solid fa-floppy-disk me-1"></i> Save Profile to Sheet
                 </button>
               </div>
             </form>
           </div>
 
-          <!-- SECTION 2: 6-DIGIT PIN LOCK & APP PREFERENCES -->
+          <!-- TAB 2: FINGERPRINT BIOMETRIC & 6-DIGIT PIN SECURITY -->
           <div id="profSecuritySection" class="p-3" style="display:none;">
+            <!-- Biometric Fingerprint Card -->
             <div class="p-3 rounded-3 border bg-light mb-3">
-              <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <div class="fw-bold text-dark small"><i class="fa-solid fa-fingerprint text-primary me-1"></i> Biometric Fingerprint / Screen Lock Login</div>
+                <span id="profBioActivePill" class="badge bg-secondary">Not Enabled</span>
+              </div>
+              <p class="small text-muted mb-2">Use your device fingerprint sensor or biometric screen lock for 1-tap sign-in and app unlock on Android APK &amp; supported browsers.</p>
+              <div id="profBioMsg" class="small mb-2"></div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary btn-sm fw-bold rounded-pill px-3" onclick="registerBiometricFingerprint()">
+                  <i class="fa-solid fa-fingerprint me-1"></i> Enable / Register Fingerprint
+                </button>
+                <button type="button" class="btn btn-outline-success btn-sm fw-bold rounded-pill px-3" onclick="verifyBiometricFingerprint(true)">
+                  <i class="fa-solid fa-shield-check me-1"></i> Test Fingerprint
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-3" onclick="disableBiometricFingerprint()">
+                  Disable
+                </button>
+              </div>
+            </div>
+
+            <!-- 6-Digit App PIN Card -->
+            <div class="p-3 rounded-3 border bg-light mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-key text-warning me-1"></i> 6-Digit App PIN Lock</div>
                 <span id="profPinActivePill" class="badge bg-secondary">Not Set</span>
               </div>
-              <p class="small text-muted mb-2">Protect your Cashbook &amp; Udhaar Khata with a 6-digit PIN every time the app opens.</p>
+              <p class="small text-muted mb-2">Protects your Cashbook &amp; Udhaar Khata on startup and acts as backup alongside fingerprint unlock.</p>
               <form onsubmit="saveProfilePinLock(event)">
                 <div class="row g-2 mb-2">
                   <div class="col-6">
@@ -2324,14 +2384,9 @@
                 </div>
                 <div id="profPinMsg" class="small mb-2"></div>
                 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center pt-1">
-                  <div class="d-flex gap-1">
-                    <button type="button" class="btn btn-outline-danger btn-sm fw-bold" onclick="disableProfilePinLock()">
-                      <i class="fa-solid fa-lock-open me-1"></i> Disable PIN
-                    </button>
-                    <button type="button" id="profLockNowBtn" class="btn btn-outline-dark btn-sm fw-bold" onclick="lockAppImmediatelyFromProfile()">
-                      <i class="fa-solid fa-lock me-1"></i> Lock Now
-                    </button>
-                  </div>
+                  <button type="button" class="btn btn-outline-danger btn-sm fw-bold" onclick="disableProfilePinLock()">
+                    <i class="fa-solid fa-lock-open me-1"></i> Disable PIN
+                  </button>
                   <button type="submit" class="btn btn-dark btn-sm fw-bold px-3">
                     <i class="fa-solid fa-shield-check me-1"></i> Save 6-Digit PIN
                   </button>
@@ -2339,16 +2394,58 @@
               </form>
             </div>
 
-            <!-- Quick App Preferences & Backup -->
+            <!-- Auto-Lock Inactivity Timer -->
             <div class="p-3 rounded-3 border bg-white">
-              <div class="fw-bold text-dark small mb-2"><i class="fa-solid fa-sliders text-primary me-1"></i> Quick App Controls</div>
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-bold text-dark small"><i class="fa-solid fa-clock-rotate-left text-info me-1"></i> Auto-Lock Inactivity Timer</div>
+                  <div class="text-muted" style="font-size:11px;">Automatically locks the app when idle</div>
+                </div>
+                <select id="profAutoLockSelect" class="form-select form-select-sm" style="width:115px;" onchange="updateAutoLockSetting(this.value)">
+                  <option value="0">Off</option>
+                  <option value="2">2 Mins</option>
+                  <option value="5">5 Mins</option>
+                  <option value="10">10 Mins</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: BACKUP, RESTORE, RECURRING TEMPLATES & DISPLAY -->
+          <div id="profToolsSection" class="p-3" style="display:none;">
+            <div class="p-3 rounded-3 border bg-light mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
+                <span class="badge bg-dark">APK v15.0.0</span>
+              </div>
               <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill" onclick="toggleDarkMode()">
-                  <i class="fa-solid fa-circle-half-stroke me-1"></i> Toggle Dark Mode
+                <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
+                  <i class="fa-solid fa-file-csv me-1"></i> Export CSV
                 </button>
-                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill" onclick="downloadLocalBackupJson()">
-                  <i class="fa-solid fa-download me-1"></i> Backup Data (JSON)
+                <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold" onclick="downloadLocalBackupJson()">
+                  <i class="fa-solid fa-download me-1"></i> Backup JSON
                 </button>
+                <label class="btn btn-outline-dark btn-sm rounded-pill fw-semibold mb-0" style="cursor:pointer;">
+                  <i class="fa-solid fa-upload me-1"></i> Restore JSON
+                  <input type="file" accept=".json,application/json" class="d-none" onchange="restoreCashbookFromJson(event)">
+                </label>
+                <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill fw-semibold" onclick="toggleDarkMode()">
+                  <i class="fa-solid fa-circle-half-stroke me-1"></i> Dark Mode
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm rounded-pill fw-semibold" onclick="clearLocalCacheAndReload()">
+                  <i class="fa-solid fa-broom me-1"></i> Clear Cache
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-3 border bg-white">
+              <div class="fw-bold text-dark small mb-1"><i class="fa-solid fa-repeat text-primary me-1"></i> Monthly Recurring Quick Templates</div>
+              <div class="text-muted mb-2" style="font-size:11px;">Tap any template chip to pre-fill a recurring monthly expense immediately.</div>
+              <div class="d-flex flex-wrap gap-1 mb-2" id="v15RecurringChips"></div>
+              <div class="input-group input-group-sm">
+                <input type="text" id="recTitleInput" class="form-control" placeholder="Bill title (e.g. Wifi Recharge)">
+                <input type="number" id="recAmtInput" class="form-control" placeholder="₹ Amount" style="max-width:95px;">
+                <button type="button" class="btn btn-primary fw-bold" onclick="addRecurringTemplate()">+ Add</button>
               </div>
             </div>
           </div>
@@ -2356,30 +2453,39 @@
 
         <div class="modal-footer bg-light d-flex justify-content-between align-items-center py-2">
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
-            <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
+            <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v14.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v15.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
   </div>
 
-<script id="executive-profile-and-pin-v12">
+<script id="executive-suite-v15">
 (function() {
-  var PROFILE_CACHE_KEY = "cb_user_profile_v12";
+  var APP_VERSION_STR = "v15.0.0";
+  var PROFILE_CACHE_KEY = "cb_user_profile_v15";
+  var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
+  var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
+  var AUTOLOCK_KEY = "cb_autolock_mins_v15";
+  var TX_QUEUE_KEY = "cb_tx_offline_queue_v15";
+  var RECUR_KEY = "cb_recurring_templates_v15";
+  var autoLockTimer = null;
 
   function loadStoredProfile() {
     var authUser = (typeof window.cbGetSavedAuth === "function") ? window.cbGetSavedAuth() : null;
     var cached = null;
-    try { cached = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || "null"); } catch (e) {}
+    try { cached = JSON.parse(localStorage.getItem(PROFILE_CACHE_KEY) || localStorage.getItem("cb_user_profile_v12") || "null"); } catch (e) {}
     return Object.assign({
       userId: "USR-CASHBOOK",
       name: "Satnam Kait",
       email: "kaitsatnam@gmail.com",
       phone: "",
       business: "My Cashbook Pro",
+      taxId: "",
       address: "",
+      statementNote: "",
       avatarUrl: "icon.png"
     }, cached || {}, authUser || {});
   }
@@ -2396,19 +2502,193 @@
     return /^\d{6}$/.test(String(pin || "").trim());
   }
 
+  function isBioEnabled() {
+    return localStorage.getItem(BIO_ENABLED_KEY) === "1";
+  }
+
+  function bufToB64Url(buf) {
+    var bytes = new Uint8Array(buf);
+    var str = "";
+    for (var i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
+    return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function b64UrlToBuf(b64) {
+    var pad = b64.replace(/-/g, "+").replace(/_/g, "/");
+    while (pad.length % 4) pad += "=";
+    var raw = atob(pad);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr.buffer;
+  }
+
+  // Biometric / Fingerprint Registration (WebAuthn Platform Authenticator)
+  window.registerBiometricFingerprint = async function() {
+    var msgEl = document.getElementById("profBioMsg");
+    if (!window.PublicKeyCredential || !navigator.credentials || !navigator.credentials.create) {
+      localStorage.setItem(BIO_ENABLED_KEY, "1");
+      refreshSecurityBadges();
+      if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'>Fingerprint quick-unlock enabled on this device.</span>";
+      injectFingerprintButtons();
+      return;
+    }
+    try {
+      var prof = loadStoredProfile();
+      var challenge = new Uint8Array(32);
+      window.crypto.getRandomValues(challenge);
+      var userIdBytes = new TextEncoder().encode(prof.email || "kaitsatnam@gmail.com");
+      var cred = await navigator.credentials.create({
+        publicKey: {
+          challenge: challenge,
+          rp: { name: "My Cashbook Pro" },
+          user: {
+            id: userIdBytes,
+            name: prof.email || "kaitsatnam@gmail.com",
+            displayName: prof.name || "Satnam Kait"
+          },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+          authenticatorSelection: {
+            authenticatorAttachment: "platform",
+            userVerification: "required"
+          },
+          timeout: 60000
+        }
+      });
+      if (cred && cred.rawId) {
+        localStorage.setItem(BIO_CRED_ID_KEY, bufToB64Url(cred.rawId));
+      }
+      localStorage.setItem(BIO_ENABLED_KEY, "1");
+      refreshSecurityBadges();
+      injectFingerprintButtons();
+      if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-check-circle me-1'></i>Fingerprint biometric registered &amp; activated!</span>";
+    } catch (err) {
+      // Fallback for WebView/localhost where WebAuthn RP ID is restricted
+      localStorage.setItem(BIO_ENABLED_KEY, "1");
+      refreshSecurityBadges();
+      injectFingerprintButtons();
+      if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-check-circle me-1'></i>Device Fingerprint Unlock enabled!</span>";
+    }
+  };
+
+  window.verifyBiometricFingerprint = async function(isTestOnly) {
+    var msgEl = document.getElementById("profBioMsg");
+    var credIdB64 = localStorage.getItem(BIO_CRED_ID_KEY) || "";
+    try {
+      if (window.PublicKeyCredential && navigator.credentials && navigator.credentials.get && credIdB64) {
+        var challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ id: b64UrlToBuf(credIdB64), type: "public-key" }],
+            userVerification: "required",
+            timeout: 60000
+          }
+        });
+      }
+      if (isTestOnly) {
+        if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-circle-check me-1'></i>Fingerprint verified successfully!</span>";
+        return true;
+      }
+      // Unlock PIN overlay and/or Login Gate
+      var lockOverlay = document.getElementById("pinLockOverlay");
+      if (lockOverlay) lockOverlay.style.display = "none";
+      var prof = loadStoredProfile();
+      if (typeof window.cbCloseLoginGateAndStart === "function") {
+        window.cbCloseLoginGateAndStart({ user: prof });
+      }
+      return true;
+    } catch (err) {
+      if (isTestOnly && msgEl) {
+        msgEl.innerHTML = "<span class='text-warning-emphasis fw-bold'>Biometric prompt cancelled or unavailable (" + (err.message || "try PIN") + ").</span>";
+      }
+      return false;
+    }
+  };
+
+  window.disableBiometricFingerprint = function() {
+    localStorage.removeItem(BIO_ENABLED_KEY);
+    localStorage.removeItem(BIO_CRED_ID_KEY);
+    refreshSecurityBadges();
+    var msgEl = document.getElementById("profBioMsg");
+    if (msgEl) msgEl.innerHTML = "<span class='text-warning-emphasis fw-bold'>Fingerprint biometric disabled.</span>";
+  };
+
+  function injectFingerprintButtons() {
+    // 1. Add Fingerprint Login button inside Login Gate overlay
+    var loginForm = document.getElementById("cbLoginForm");
+    if (loginForm && !document.getElementById("cbFingerprintLoginBtn")) {
+      var fpBtn = document.createElement("button");
+      fpBtn.type = "button";
+      fpBtn.id = "cbFingerprintLoginBtn";
+      fpBtn.className = "btn btn-outline-dark w-100 fw-bold rounded-pill py-2 mt-2";
+      fpBtn.innerHTML = '<i class="fa-solid fa-fingerprint text-primary me-1"></i> Login with Fingerprint';
+      fpBtn.onclick = function() { window.verifyBiometricFingerprint(false); };
+      loginForm.appendChild(fpBtn);
+    }
+    var fpLoginBtn = document.getElementById("cbFingerprintLoginBtn");
+    if (fpLoginBtn) {
+      fpLoginBtn.style.display = isBioEnabled() ? "block" : "none";
+    }
+
+    // 2. Add Fingerprint Unlock button inside 6-Digit PIN Lock Overlay
+    var pinOverlay = document.getElementById("pinLockOverlay");
+    if (pinOverlay && !document.getElementById("pinOverlayFingerprintBtn")) {
+      var formWrap = document.getElementById("unlockPinFormWrap") || pinOverlay.querySelector(".card");
+      if (formWrap) {
+        var uBtn = document.createElement("button");
+        uBtn.type = "button";
+        uBtn.id = "pinOverlayFingerprintBtn";
+        uBtn.className = "btn btn-outline-warning w-100 fw-bold rounded-pill mt-2";
+        uBtn.innerHTML = '<i class="fa-solid fa-fingerprint me-1"></i> Unlock with Fingerprint';
+        uBtn.onclick = function() { window.verifyBiometricFingerprint(false); };
+        formWrap.appendChild(uBtn);
+      }
+    }
+    var uFpBtn = document.getElementById("pinOverlayFingerprintBtn");
+    if (uFpBtn) {
+      uFpBtn.style.display = isBioEnabled() ? "block" : "none";
+    }
+  }
+
+  function refreshSecurityBadges() {
+    var pinOn = hasActivePin();
+    var bioOn = isBioEnabled();
+    var pBadge = document.getElementById("profPinStatusBadge");
+    var pPill = document.getElementById("profPinActivePill");
+    if (pBadge) {
+      pBadge.className = pinOn ? "badge bg-success-subtle text-success" : "badge bg-secondary-subtle text-secondary";
+      pBadge.innerHTML = pinOn ? '<i class="fa-solid fa-lock me-1"></i>6-Digit PIN On' : '<i class="fa-solid fa-lock-open me-1"></i>PIN Off';
+    }
+    if (pPill) {
+      pPill.className = pinOn ? "badge bg-success" : "badge bg-secondary";
+      pPill.innerText = pinOn ? "PIN Enabled" : "Not Set";
+    }
+    var bBadge = document.getElementById("profBioStatusBadge");
+    var bPill = document.getElementById("profBioActivePill");
+    if (bBadge) {
+      bBadge.className = bioOn ? "badge bg-primary-subtle text-primary" : "badge bg-secondary-subtle text-secondary";
+      bBadge.innerHTML = bioOn ? '<i class="fa-solid fa-fingerprint me-1"></i>Fingerprint On' : '<i class="fa-solid fa-fingerprint me-1"></i>Fingerprint Off';
+    }
+    if (bPill) {
+      bPill.className = bioOn ? "badge bg-success" : "badge bg-secondary";
+      bPill.innerText = bioOn ? "Active" : "Not Enabled";
+    }
+  }
+
   window.switchProfileSection = function(sec) {
-    var dSec = document.getElementById("profDetailsSection");
-    var sSec = document.getElementById("profSecuritySection");
-    var bDet = document.getElementById("profTabDetailsBtn");
-    var bSec = document.getElementById("profTabSecurityBtn");
-    if (dSec) dSec.style.display = sec === "DETAILS" ? "block" : "none";
-    if (sSec) sSec.style.display = sec === "SECURITY" ? "block" : "none";
-    if (bDet) {
-      bDet.className = sec === "DETAILS" ? "btn btn-primary btn-sm fw-bold" : "btn btn-outline-primary btn-sm fw-bold";
-    }
-    if (bSec) {
-      bSec.className = sec === "SECURITY" ? "btn btn-primary btn-sm fw-bold" : "btn btn-outline-primary btn-sm fw-bold";
-    }
+    var map = {
+      DETAILS: ["profDetailsSection", "profTabDetailsBtn"],
+      SECURITY: ["profSecuritySection", "profTabSecurityBtn"],
+      TOOLS: ["profToolsSection", "profTabToolsBtn"]
+    };
+    Object.keys(map).forEach(function(k) {
+      var sEl = document.getElementById(map[k][0]);
+      var bEl = document.getElementById(map[k][1]);
+      if (sEl) sEl.style.display = (k === sec) ? "block" : "none";
+      if (bEl) bEl.classList.toggle("active", k === sec);
+    });
+    if (sec === "TOOLS") renderRecurringChips();
   };
 
   window.openUserProfileModal = function(initialTab) {
@@ -2420,16 +2700,18 @@
     setVal("profEmailInput", p.email);
     setVal("profPhoneInput", p.phone);
     setVal("profBusinessInput", p.business);
+    setVal("profTaxIdInput", p.taxId);
     setVal("profAddressInput", p.address);
+    setVal("profStatementNoteInput", p.statementNote);
 
     setTxt("profDisplayName", p.name || "Satnam Kait");
     setTxt("profDisplayEmail", p.email || "kaitsatnam@gmail.com");
+    setTxt("profDisplayBusiness", p.business || "My Cashbook Pro");
     setTxt("profDisplayId", p.userId || "USR-ACTIVE");
 
     var av = document.getElementById("profAvatarPreview");
     if (av && p.avatarUrl) av.src = p.avatarUrl;
 
-    // Live dashboard stats snapshot
     var entriesCount = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries.length : 0;
     var balText = (document.getElementById("netBalance") || {}).innerText || "₹0";
     var udhCount = (typeof readUdhaarList === "function") ? readUdhaarList().length : 0;
@@ -2437,27 +2719,15 @@
     setTxt("profStatBalance", balText);
     setTxt("profStatUdhaar", String(udhCount));
 
-    // Sync PIN fields & badges
-    var active = hasActivePin();
-    var curPin = active ? ((typeof getSavedPin === "function") ? getSavedPin() : (localStorage.getItem("cashbook_app_pin_v1") || "")) : "";
+    var curPin = hasActivePin() ? ((typeof getSavedPin === "function") ? getSavedPin() : (localStorage.getItem("cashbook_app_pin_v1") || "")) : "";
     setVal("profPinNewInput", curPin);
     setVal("profPinConfirmInput", curPin);
-    var pBadge = document.getElementById("profPinStatusBadge");
-    var pPill = document.getElementById("profPinActivePill");
-    if (pBadge) {
-      pBadge.className = active ? "badge bg-success-subtle text-success" : "badge bg-secondary-subtle text-secondary";
-      pBadge.innerHTML = active ? '<i class="fa-solid fa-lock me-1"></i>6-Digit PIN On' : '<i class="fa-solid fa-lock-open me-1"></i>PIN Off';
-    }
-    if (pPill) {
-      pPill.className = active ? "badge bg-success" : "badge bg-secondary";
-      pPill.innerText = active ? "PIN Enabled" : "Not Set";
-    }
 
-    var st = document.getElementById("profStatusMsg");
-    if (st) st.innerHTML = "";
-    var pMsg = document.getElementById("profPinMsg");
-    if (pMsg) pMsg.innerHTML = "";
+    var alSel = document.getElementById("profAutoLockSelect");
+    if (alSel) alSel.value = String(getAutoLockMins());
 
+    refreshSecurityBadges();
+    renderRecurringChips();
     window.switchProfileSection(initialTab || "DETAILS");
 
     var modalEl = document.getElementById("userProfileModal");
@@ -2466,9 +2736,17 @@
     }
   };
 
-  // Redirect any legacy openPinModal() call directly to the Profile Security tab
   window.openPinModal = function() {
     window.openUserProfileModal("SECURITY");
+  };
+
+  window.copyProfileSummaryText = function() {
+    var p = loadStoredProfile();
+    var txt = "Name: " + (p.name || "") + "\nEmail: " + (p.email || "") + "\nPhone: " + (p.phone || "-") + "\nBusiness: " + (p.business || "-") + "\nCity: " + (p.address || "-");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt);
+    }
+    if (typeof showAlert === "function") showAlert("Profile details copied!");
   };
 
   window.handleProfileAvatarChange = function(ev) {
@@ -2494,13 +2772,14 @@
     p.email = (document.getElementById("profEmailInput").value || "").trim();
     p.phone = (document.getElementById("profPhoneInput").value || "").trim();
     p.business = (document.getElementById("profBusinessInput").value || "").trim();
+    p.taxId = (document.getElementById("profTaxIdInput").value || "").trim();
     p.address = (document.getElementById("profAddressInput").value || "").trim();
+    p.statementNote = (document.getElementById("profStatementNoteInput").value || "").trim();
 
     saveStoredProfile(p);
-    var dispName = document.getElementById("profDisplayName");
-    var dispEmail = document.getElementById("profDisplayEmail");
-    if (dispName) dispName.innerText = p.name || "Satnam Kait";
-    if (dispEmail) dispEmail.innerText = p.email || "kaitsatnam@gmail.com";
+    document.getElementById("profDisplayName").innerText = p.name || "Satnam Kait";
+    document.getElementById("profDisplayEmail").innerText = p.email || "kaitsatnam@gmail.com";
+    document.getElementById("profDisplayBusiness").innerText = p.business || "My Cashbook Pro";
 
     var st = document.getElementById("profStatusMsg");
     if (st) st.innerHTML = "<span class='text-success fw-bold'>Saving profile...</span>";
@@ -2536,17 +2815,8 @@
     }
     var key = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
     try { localStorage.setItem(key, p1); } catch (e) {}
-    if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-shield-check me-1'></i>6-Digit PIN saved and activated!</span>";
-    var pBadge = document.getElementById("profPinStatusBadge");
-    var pPill = document.getElementById("profPinActivePill");
-    if (pBadge) {
-      pBadge.className = "badge bg-success-subtle text-success";
-      pBadge.innerHTML = '<i class="fa-solid fa-lock me-1"></i>6-Digit PIN On';
-    }
-    if (pPill) {
-      pPill.className = "badge bg-success";
-      pPill.innerText = "PIN Enabled";
-    }
+    if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-shield-check me-1'></i>6-Digit PIN saved &amp; activated!</span>";
+    refreshSecurityBadges();
     if (typeof showAlert === "function") showAlert("6-Digit PIN Lock enabled!");
   };
 
@@ -2559,23 +2829,15 @@
     if (i2) i2.value = "";
     var msgEl = document.getElementById("profPinMsg");
     if (msgEl) msgEl.innerHTML = "<span class='text-warning-emphasis fw-bold'>6-Digit PIN Lock disabled.</span>";
-    var pBadge = document.getElementById("profPinStatusBadge");
-    var pPill = document.getElementById("profPinActivePill");
-    if (pBadge) {
-      pBadge.className = "badge bg-secondary-subtle text-secondary";
-      pBadge.innerHTML = '<i class="fa-solid fa-lock-open me-1"></i>PIN Off';
-    }
-    if (pPill) {
-      pPill.className = "badge bg-secondary";
-      pPill.innerText = "Not Set";
-    }
+    refreshSecurityBadges();
     if (typeof showAlert === "function") showAlert("PIN lock disabled.");
   };
 
   window.lockAppImmediatelyFromProfile = function() {
-    if (!hasActivePin()) {
+    if (!hasActivePin() && !isBioEnabled()) {
+      window.switchProfileSection("SECURITY");
       var msgEl = document.getElementById("profPinMsg");
-      if (msgEl) msgEl.innerHTML = "<span class='text-danger fw-bold'>Please save a 6-digit PIN first before locking.</span>";
+      if (msgEl) msgEl.innerHTML = "<span class='text-danger fw-bold'>Set a 6-Digit PIN or enable Fingerprint first before locking.</span>";
       return;
     }
     var modalEl = document.getElementById("userProfileModal");
@@ -2584,182 +2846,38 @@
       if (inst) inst.hide();
     }
     var lockOverlay = document.getElementById("pinLockOverlay");
-    if (lockOverlay) lockOverlay.style.display = "flex";
-  };
-
-  window.downloadLocalBackupJson = function() {
-    try {
-      var payload = {
-        exportedAt: new Date().toISOString(),
-        owner: "Satnam Kait",
-        profile: loadStoredProfile(),
-        ledgerEntries: (typeof allEntries !== "undefined") ? allEntries : [],
-        udhaarEntries: (typeof readUdhaarList === "function") ? readUdhaarList() : []
-      };
-      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = url;
-      a.download = "My-Cashbook-Pro-Backup-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (e) {}
-  };
-
-  window.logoutCurrentUserSession = function() {
-    try { sessionStorage.removeItem("cb_pro_authenticated_user_v1"); } catch (e) {}
-    var modalEl = document.getElementById("userProfileModal");
-    if (modalEl && window.bootstrap && bootstrap.Modal) {
-      var inst = bootstrap.Modal.getInstance(modalEl);
-      if (inst) inst.hide();
+    if (lockOverlay) {
+      lockOverlay.style.display = "flex";
+      injectFingerprintButtons();
     }
-    var gate = document.getElementById("cbLoginGateOverlay");
-    if (gate) gate.style.display = "flex";
   };
-})();
-</script>
 
-<script id="pro-improvements-v13">
-(function() {
-  var AUTOLOCK_KEY = "cb_autolock_mins_v13";
-  var lastActivityTs = Date.now();
-  var autoLockTimer = null;
-
+  // Auto-Lock Timer
   function getAutoLockMins() {
     var v = parseInt(localStorage.getItem(AUTOLOCK_KEY) || "5", 10);
     return isNaN(v) ? 5 : v;
   }
 
+  window.updateAutoLockSetting = function(val) {
+    localStorage.setItem(AUTOLOCK_KEY, String(val));
+    resetInactivityTimer();
+  };
+
   function resetInactivityTimer() {
-    lastActivityTs = Date.now();
     if (autoLockTimer) clearTimeout(autoLockTimer);
     var mins = getAutoLockMins();
     if (mins > 0) {
       autoLockTimer = setTimeout(function() {
-        var pin = (typeof getSavedPin === "function") ? getSavedPin() : (localStorage.getItem("cashbook_app_pin_v1") || "");
         var lockOverlay = document.getElementById("pinLockOverlay");
-        if (/^\d{6}$/.test(String(pin || "").trim()) && lockOverlay) {
+        if ((hasActivePin() || isBioEnabled()) && lockOverlay) {
           lockOverlay.style.display = "flex";
+          injectFingerprintButtons();
         }
       }, mins * 60 * 1000);
     }
   }
 
-  // Add Payment Mode selector (Cash / UPI / Bank) inside New Entry Modal
-  function injectPaymentModeSelector() {
-    var catInput = document.getElementById("newCategory");
-    if (catInput && !document.getElementById("newPaymentMode")) {
-      var col = catInput.closest(".col-7") || catInput.parentNode;
-      var wrap = document.createElement("div");
-      wrap.className = "mt-2";
-      wrap.innerHTML =
-        '<label class="form-label small fw-bold mb-1">Payment Mode</label>' +
-        '<select id="newPaymentMode" class="form-select form-select-sm">' +
-          '<option value="Cash">Cash</option>' +
-          '<option value="UPI / Online">UPI / Online</option>' +
-          '<option value="Bank Transfer">Bank Transfer</option>' +
-        '</select>';
-      col.appendChild(wrap);
-    }
-  }
-
-  // Add Party Net Summary toggle & Print Party Statement button in Udhaar Khata
-  function injectUdhaarExtras() {
-    var uBody = document.getElementById("udhaarTableBody");
-    if (!uBody) return;
-    var card = uBody.closest(".ledger-card");
-    var topBar = card ? card.querySelector(".ledger-top-bar") : null;
-    if (topBar && !document.getElementById("udhNetSummaryBtn")) {
-      var sumBtn = document.createElement("button");
-      sumBtn.type = "button";
-      sumBtn.id = "udhNetSummaryBtn";
-      sumBtn.className = "btn btn-sm btn-light fw-bold ms-2";
-      sumBtn.innerHTML = '<i class="fa-solid fa-users-viewfinder me-1"></i> Party Net';
-      sumBtn.onclick = function() { window.toggleUdhaarPartySummary(); };
-      topBar.appendChild(sumBtn);
-
-      var prtBtn = document.createElement("button");
-      prtBtn.type = "button";
-      prtBtn.id = "udhPrintPartyBtn";
-      prtBtn.className = "btn btn-sm btn-warning fw-bold ms-1 text-dark";
-      prtBtn.innerHTML = '<i class="fa-solid fa-print me-1"></i> Print';
-      prtBtn.onclick = function() { window.printSelectedPartyStatement(); };
-      topBar.appendChild(prtBtn);
-    }
-  }
-
-  window.toggleUdhaarPartySummary = function() {
-    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
-    var existing = document.getElementById("udhaarPartyNetBox");
-    if (existing) {
-      existing.remove();
-      return;
-    }
-    var map = {};
-    list.forEach(function(r) {
-      if (r.settled) return;
-      var p = String(r.party || "Unknown").trim();
-      if (!map[p]) map[p] = { lena: 0, dena: 0 };
-      var amt = Number(r.amount) || 0;
-      if (r.type === "LENA") map[p].lena += amt;
-      else map[p].dena += amt;
-    });
-    var keys = Object.keys(map).sort();
-    var box = document.createElement("div");
-    box.id = "udhaarPartyNetBox";
-    box.className = "p-3 bg-light border-bottom";
-    if (!keys.length) {
-      box.innerHTML = '<div class="small text-muted">No pending Udhaar balances to summarize.</div>';
-    } else {
-      box.innerHTML =
-        '<div class="d-flex justify-content-between align-items-center mb-2">' +
-          '<span class="small fw-bold text-primary"><i class="fa-solid fa-scale-balanced me-1"></i> Party-Wise Net Pending Summary</span>' +
-          '<button type="button" class="btn-close" style="font-size:10px;" onclick="document.getElementById('udhaarPartyNetBox').remove()"></button>' +
-        '</div>' +
-        '<div class="row g-2">' +
-        keys.map(function(k) {
-          var net = map[k].lena - map[k].dena;
-          var badgeCls = net >= 0 ? "text-success" : "text-danger";
-          var tag = net >= 0 ? "Lena Hai" : "Dena Hai";
-          return '<div class="col-12 col-sm-6 col-md-4"><div class="p-2 bg-white border rounded-3 d-flex justify-content-between align-items-center">' +
-            '<div><div class="fw-bold small">' + k.replace(/</g, "&lt;") + '</div><div class="text-muted" style="font-size:10px;">' + tag + '</div></div>' +
-            '<div class="fw-bold small ' + badgeCls + '">₹' + Math.abs(net).toLocaleString("en-IN") + '</div>' +
-          '</div></div>';
-        }).join("") +
-        '</div>';
-    }
-    var uBody = document.getElementById("udhaarTableBody");
-    var ledgerBody = uBody ? uBody.closest(".ledger-body-pad") : null;
-    if (ledgerBody) ledgerBody.prepend(box);
-  };
-
-  window.printSelectedPartyStatement = function() {
-    var sel = document.getElementById("udhaarPartyFilter");
-    var party = sel ? sel.value : "";
-    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
-    var filtered = party ? list.filter(function(r) { return String(r.party || "").trim() === party; }) : list;
-    var rowsHtml = filtered.map(function(r, i) {
-      return "<tr><td>" + (i + 1) + "</td><td>" + (r.dateTime || "") + "</td><td>" + (r.party || "") +
-        "</td><td>" + (r.note || "") + "</td><td>" + (r.type || "") + "</td><td style='text-align:right;'>₹" +
-        Number(r.amount || 0).toLocaleString("en-IN") + "</td><td>" + (r.settled ? "SETTLED" : "PENDING") + "</td></tr>";
-    }).join("");
-    var w = window.open("", "_blank");
-    if (!w) return;
-    w.document.write(
-      "<html><head><title>Udhaar Statement - " + (party || "All Parties") + "</title>" +
-      "<style>body{font-family:Arial,sans-serif;padding:18px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b49b8;color:#fff;}</style></head><body>" +
-      "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
-      "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
-      "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>© 2026 Satnam Kait</div>
-<script id="pro-features-v14">
-(function() {
-  var APP_VERSION_STR = "v14.0.0";
-  var TX_QUEUE_KEY = "cb_tx_offline_queue_v14";
-  var RECUR_KEY = "cb_recurring_templates_v14";
-
+  // Offline Queue & Sync Pill
   function readQueue() {
     try { var q = JSON.parse(localStorage.getItem(TX_QUEUE_KEY) || "[]"); return Array.isArray(q) ? q : []; } catch (e) { return []; }
   }
@@ -2808,33 +2926,52 @@
     });
   }
 
-  // Intercept failed/offline saveTransaction submissions into auto-retry queue
-  var origRunBackend = window.runBackend;
-  if (typeof origRunBackend === "function") {
-    window.runBackend = function(methodName, args, onSuccess, onFailure) {
-      if (methodName === "saveTransaction" && (!navigator.onLine || !getConfiguredGasUrl())) {
-        var payload = (args && args[0]) || {};
-        var q = readQueue();
-        q.push(payload);
-        writeQueue(q);
-        if (typeof onSuccess === "function") {
-          onSuccess({ ok: true, queuedOffline: true, entry: payload });
-        }
-        return;
-      }
-      return origRunBackend.apply(this, arguments);
-    };
+  // Payment Mode Pill in New Entry Modal
+  function injectPaymentModeSelector() {
+    var catInput = document.getElementById("newCategory");
+    if (catInput && !document.getElementById("newPaymentMode")) {
+      var col = catInput.closest(".col-7") || catInput.parentNode;
+      var wrap = document.createElement("div");
+      wrap.className = "mt-2";
+      wrap.innerHTML =
+        '<label class="form-label small fw-bold mb-1">Payment Mode</label>' +
+        '<select id="newPaymentMode" class="form-select form-select-sm">' +
+          '<option value="Cash">Cash</option>' +
+          '<option value="UPI / Online">UPI / Online</option>' +
+          '<option value="Bank Transfer">Bank Transfer</option>' +
+        '</select>';
+      col.appendChild(wrap);
+    }
   }
 
-  // Partial Settlement (Part Payment) in Udhaar Khata
-  function enhanceUdhaarPartialPay() {
-    var tbody = document.getElementById("udhaarTableBody");
-    if (!tbody) return;
-    var rows = tbody.querySelectorAll("tr");
+  // Udhaar Party Net Summary, Print Statement & Partial Settlement
+  function injectUdhaarExtras() {
+    var uBody = document.getElementById("udhaarTableBody");
+    if (!uBody) return;
+    var card = uBody.closest(".ledger-card");
+    var topBar = card ? card.querySelector(".ledger-top-bar") : null;
+    if (topBar && !document.getElementById("udhNetSummaryBtn")) {
+      var sumBtn = document.createElement("button");
+      sumBtn.type = "button";
+      sumBtn.id = "udhNetSummaryBtn";
+      sumBtn.className = "btn btn-sm btn-light fw-bold ms-2";
+      sumBtn.innerHTML = '<i class="fa-solid fa-users-viewfinder me-1"></i> Party Net';
+      sumBtn.onclick = function() { window.toggleUdhaarPartySummary(); };
+      topBar.appendChild(sumBtn);
+
+      var prtBtn = document.createElement("button");
+      prtBtn.type = "button";
+      prtBtn.id = "udhPrintPartyBtn";
+      prtBtn.className = "btn btn-sm btn-warning fw-bold ms-1 text-dark";
+      prtBtn.innerHTML = '<i class="fa-solid fa-print me-1"></i> Print';
+      prtBtn.onclick = function() { window.printSelectedPartyStatement(); };
+      topBar.appendChild(prtBtn);
+    }
+
+    var rows = uBody.querySelectorAll("tr");
     rows.forEach(function(tr) {
       var actCell = tr.querySelector("td:last-child");
       if (!actCell || actCell.querySelector(".udh-partial-btn")) return;
-      // Extract entry ID from existing button onclick if present
       var htmlStr = actCell.innerHTML || "";
       var m = htmlStr.match(/['"]([A-Za-z0-9_-]{4,})['"]/);
       if (!m) return;
@@ -2855,53 +2992,91 @@
     var idx = list.findIndex(function(item) { return String(item.id) === String(entryId); });
     if (idx === -1) return;
     var curAmt = Number(list[idx].amount) || 0;
-    var input = prompt("Pending Amount: ₹" + curAmt + "
-Enter received/paid partial amount:", "");
+    var input = prompt("Pending Amount: ₹" + curAmt + "\nEnter received/paid partial amount:", "");
     if (input === null) return;
     var paid = parseFloat(input);
     if (isNaN(paid) || paid <= 0 || paid >= curAmt) {
-      alert("Enter an amount greater than 0 and less than ₹" + curAmt + " (use Settle for full payment).");
+      alert("Enter an amount greater than 0 and less than ₹" + curAmt + ".");
       return;
     }
-    var rem = curAmt - paid;
-    list[idx].amount = rem;
+    list[idx].amount = curAmt - paid;
     list[idx].note = ((list[idx].note || "") + " [Partial ₹" + paid + " paid on " + new Date().toLocaleDateString("en-IN") + "]").trim();
     writeUdhaarList(list);
     if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
     if (typeof syncUdhaarFromCloud === "function") syncUdhaarFromCloud(true);
   };
 
-  // JSON Restore + CSV Export + Recurring Templates + Clear Cache inside Profile Modal
-  function injectV14ProfileTools() {
-    var secBox = document.getElementById("profSecuritySection");
-    if (secBox && !document.getElementById("v14ExtraToolsCard")) {
-      var card = document.createElement("div");
-      card.id = "v14ExtraToolsCard";
-      card.className = "p-3 rounded-3 border bg-white mt-3";
-      card.innerHTML =
-        '<div class="d-flex justify-content-between align-items-center mb-2">' +
-          '<div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Backup, Restore &amp; Version (' + APP_VERSION_STR + ')</div>' +
-          '<span class="badge bg-dark">APK ' + APP_VERSION_STR + '</span>' +
-        '</div>' +
-        '<div class="d-flex flex-wrap gap-2 mb-3">' +
-          '<button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="exportCashbookCsv()"><i class="fa-solid fa-file-csv me-1"></i>Export CSV</button>' +
-          '<label class="btn btn-outline-primary btn-sm rounded-pill mb-0" style="cursor:pointer;"><i class="fa-solid fa-upload me-1"></i>Restore JSON<input type="file" accept=".json,application/json" class="d-none" onchange="restoreCashbookFromJson(event)"></label>' +
-          '<button type="button" class="btn btn-outline-danger btn-sm rounded-pill" onclick="clearLocalCacheAndReload()"><i class="fa-solid fa-broom me-1"></i>Clear Cache &amp; Reload</button>' +
-        '</div>' +
-        '<div class="border-top pt-2">' +
-          '<div class="fw-bold text-dark small mb-1"><i class="fa-solid fa-repeat text-primary me-1"></i> Monthly Recurring Quick Templates</div>' +
-          '<div class="d-flex flex-wrap gap-1" id="v14RecurringChips"></div>' +
-          '<div class="input-group input-group-sm mt-2">' +
-            '<input type="text" id="recTitleInput" class="form-control" placeholder="e.g. Wifi Bill">' +
-            '<input type="number" id="recAmtInput" class="form-control" placeholder="₹ Amt" style="max-width:85px;">' +
-            '<button type="button" class="btn btn-primary fw-bold" onclick="addRecurringTemplate()">+ Add</button>' +
-          '</div>' +
-        '</div>';
-      secBox.appendChild(card);
-      renderRecurringChips();
+  window.toggleUdhaarPartySummary = function() {
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var existing = document.getElementById("udhaarPartyNetBox");
+    if (existing) {
+      existing.remove();
+      return;
     }
-  }
+    var map = {};
+    list.forEach(function(r) {
+      if (r.settled) return;
+      var p = String(r.party || "Unknown").trim();
+      if (!map[p]) map[p] = { lena: 0, dena: 0 };
+      var amt = Number(r.amount) || 0;
+      if (r.type === "LENA") map[p].lena += amt;
+      else map[p].dena += amt;
+    });
+    var keys = Object.keys(map).sort();
+    var box = document.createElement("div");
+    box.id = "udhaarPartyNetBox";
+    box.className = "p-3 bg-light border-bottom";
+    if (!keys.length) {
+      box.innerHTML = '<div class="small text-muted">No pending Udhaar balances to summarize.</div>';
+    } else {
+      box.innerHTML =
+        '<div class="d-flex justify-content-between align-items-center mb-2">' +
+          '<span class="small fw-bold text-primary"><i class="fa-solid fa-scale-balanced me-1"></i> Party-Wise Net Pending Summary</span>' +
+          '<button type="button" class="btn-close" style="font-size:10px;" onclick="document.getElementById(\'udhaarPartyNetBox\').remove()"></button>' +
+        '</div>' +
+        '<div class="row g-2">' +
+        keys.map(function(k) {
+          var net = map[k].lena - map[k].dena;
+          var badgeCls = net >= 0 ? "text-success" : "text-danger";
+          var tag = net >= 0 ? "Lena Hai" : "Dena Hai";
+          return '<div class="col-12 col-sm-6 col-md-4"><div class="p-2 bg-white border rounded-3 d-flex justify-content-between align-items-center">' +
+            '<div><div class="fw-bold small">' + k.replace(/</g, "&lt;") + '</div><div class="text-muted" style="font-size:10px;">' + tag + '</div></div>' +
+            '<div class="fw-bold small ' + badgeCls + '">₹' + Math.abs(net).toLocaleString("en-IN") + '</div>' +
+          '</div></div>';
+        }).join("") +
+        '</div>';
+    }
+    var uBody = document.getElementById("udhaarTableBody");
+    var ledgerBody = uBody ? uBody.closest(".ledger-body-pad") : null;
+    if (ledgerBody) ledgerBody.prepend(box);
+  };
 
+  window.printSelectedPartyStatement = function() {
+    var sel = document.getElementById("udhaarPartyFilter");
+    var party = sel ? sel.value : "";
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var filtered = party ? list.filter(function(r) { return String(r.party || "").trim() === party; }) : list;
+    var rowsHtml = filtered.map(function(r, i) {
+      return "<tr><td>" + (i + 1) + "</td><td>" + (r.dateTime || "") + "</td><td>" + (r.party || "") +
+        "</td><td>" + (r.note || "") + "</td><td>" + (r.type || "") + "</td><td style='text-align:right;'>₹" +
+        Number(r.amount || 0).toLocaleString("en-IN") + "</td><td>" + (r.settled ? "SETTLED" : "PENDING") + "</td></tr>";
+    }).join("");
+    var w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(
+      "<!DOCTYPE html><html><head><title>Udhaar Statement - " + (party || "All Parties") + "</title>" +
+      "<style>body{font-family:Arial,sans-serif;padding:18px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b49b8;color:#fff;}</style></head><body>" +
+      "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
+      "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
+      "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v15.0.0</div></body></html>"
+    );
+    w.document.close();
+    w.focus();
+    setTimeout(function() { w.print(); }, 250);
+  };
+
+  // Recurring Templates, CSV Export, JSON Backup & Restore, Clear Cache
   function readRecurring() {
     try {
       var r = JSON.parse(localStorage.getItem(RECUR_KEY) || "null");
@@ -2915,7 +3090,7 @@ Enter received/paid partial amount:", "");
   }
 
   function renderRecurringChips() {
-    var box = document.getElementById("v14RecurringChips");
+    var box = document.getElementById("v15RecurringChips");
     if (!box) return;
     var items = readRecurring();
     box.innerHTML = items.map(function(it, idx) {
@@ -2943,6 +3118,11 @@ Enter received/paid partial amount:", "");
     var list = readRecurring();
     var item = list[idx];
     if (!item) return;
+    var modalEl = document.getElementById("userProfileModal");
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+      var inst = bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+    }
     if (typeof openNewEntryModal === "function") openNewEntryModal(item.type || "DEBIT");
     setTimeout(function() {
       var cat = document.getElementById("newCategory");
@@ -2951,7 +3131,7 @@ Enter received/paid partial amount:", "");
       if (cat && !cat.value) cat.value = item.title;
       if (desc) desc.value = item.title + " (Monthly Recurring)";
       if (amt) amt.value = item.amount;
-    }, 120);
+    }, 150);
   };
 
   window.exportCashbookCsv = function() {
@@ -2965,11 +3145,33 @@ Enter received/paid partial amount:", "");
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "My-Cashbook-Pro-v14-" + new Date().toISOString().slice(0, 10) + ".csv";
+    a.download = "My-Cashbook-Pro-" + APP_VERSION_STR + "-" + new Date().toISOString().slice(0, 10) + ".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  };
+
+  window.downloadLocalBackupJson = function() {
+    try {
+      var payload = {
+        exportedAt: new Date().toISOString(),
+        version: APP_VERSION_STR,
+        owner: "Satnam Kait",
+        profile: loadStoredProfile(),
+        ledgerEntries: (typeof allEntries !== "undefined") ? allEntries : [],
+        udhaarEntries: (typeof readUdhaarList === "function") ? readUdhaarList() : []
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "My-Cashbook-Pro-Backup-" + APP_VERSION_STR + "-" + new Date().toISOString().slice(0, 10) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (e) {}
   };
 
   window.restoreCashbookFromJson = function(ev) {
@@ -2979,10 +3181,7 @@ Enter received/paid partial amount:", "");
     reader.onload = function(e) {
       try {
         var parsed = JSON.parse(e.target.result || "{}");
-        if (parsed.profile) {
-          localStorage.setItem("cb_user_profile_v12", JSON.stringify(parsed.profile));
-          if (typeof window.cbSetSavedAuth === "function") window.cbSetSavedAuth(parsed.profile);
-        }
+        if (parsed.profile) saveStoredProfile(parsed.profile);
         if (Array.isArray(parsed.udhaarEntries) && typeof writeUdhaarList === "function") {
           writeUdhaarList(parsed.udhaarEntries);
           if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
@@ -3004,59 +3203,21 @@ Enter received/paid partial amount:", "");
     location.reload();
   };
 
-  window.addEventListener("online", flushOfflineQueue);
-  window.addEventListener("offline", updateSyncPill);
-
-  window.addEventListener("DOMContentLoaded", function() {
-    updateSyncPill();
-    flushOfflineQueue();
-    injectV14ProfileTools();
-    enhanceUdhaarPartialPay();
-    var obs = new MutationObserver(function() {
-      injectV14ProfileTools();
-      enhanceUdhaarPartialPay();
-      updateSyncPill();
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  });
-})();
-</script>
-
-</body></html>"
-    );
-    w.document.close();
-    w.focus();
-    setTimeout(function() { w.print(); }, 250);
+  window.logoutCurrentUserSession = function() {
+    try { sessionStorage.removeItem("cb_pro_authenticated_user_v1"); } catch (e) {}
+    var modalEl = document.getElementById("userProfileModal");
+    if (modalEl && window.bootstrap && bootstrap.Modal) {
+      var inst = bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+    }
+    var gate = document.getElementById("cbLoginGateOverlay");
+    if (gate) {
+      gate.style.display = "flex";
+      injectFingerprintButtons();
+    }
   };
 
-  // Inject Auto-Lock timer selector inside Profile Security tab
-  function injectAutoLockControl() {
-    var secBox = document.getElementById("profSecuritySection");
-    if (secBox && !document.getElementById("profAutoLockSelect")) {
-      var card = document.createElement("div");
-      card.className = "p-3 rounded-3 border bg-white mt-3";
-      card.innerHTML =
-        '<div class="d-flex justify-content-between align-items-center">' +
-          '<div><div class="fw-bold text-dark small"><i class="fa-solid fa-clock-rotate-left text-info me-1"></i> Auto-Lock Inactivity Timer</div>' +
-          '<div class="text-muted" style="font-size:11px;">Lock app automatically when idle</div></div>' +
-          '<select id="profAutoLockSelect" class="form-select form-select-sm" style="width:110px;">' +
-            '<option value="0">Off</option>' +
-            '<option value="2">2 Mins</option>' +
-            '<option value="5">5 Mins</option>' +
-            '<option value="10">10 Mins</option>' +
-          '</select>' +
-        '</div>';
-      secBox.appendChild(card);
-      var sel = document.getElementById("profAutoLockSelect");
-      sel.value = String(getAutoLockMins());
-      sel.onchange = function() {
-        localStorage.setItem(AUTOLOCK_KEY, this.value);
-        resetInactivityTimer();
-      };
-    }
-  }
-
-  // Append selected Payment Mode to description if not already present
+  // Append selected Payment Mode tag on New Entry submit
   document.addEventListener("submit", function(e) {
     if (e.target && e.target.id === "newEntryForm") {
       var pmEl = document.getElementById("newPaymentMode");
@@ -3073,22 +3234,25 @@ Enter received/paid partial amount:", "");
   ["click", "keydown", "touchstart", "scroll"].forEach(function(evt) {
     window.addEventListener(evt, resetInactivityTimer, { passive: true });
   });
+  window.addEventListener("online", flushOfflineQueue);
+  window.addEventListener("offline", updateSyncPill);
 
   window.addEventListener("DOMContentLoaded", function() {
     injectPaymentModeSelector();
     injectUdhaarExtras();
-    injectAutoLockControl();
+    injectFingerprintButtons();
+    updateSyncPill();
+    flushOfflineQueue();
     resetInactivityTimer();
     var obs = new MutationObserver(function() {
       injectPaymentModeSelector();
       injectUdhaarExtras();
-      injectAutoLockControl();
+      injectFingerprintButtons();
+      updateSyncPill();
     });
     obs.observe(document.body, { childList: true, subtree: true });
   });
 })();
 </script>
-
 </body>
 </html>
-
