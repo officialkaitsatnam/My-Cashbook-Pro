@@ -258,7 +258,7 @@
         <button type="button" id="navReportsBtn" class="side-nav-btn" onclick="switchView('UDHAAR', 'navReportsBtn')"><i class="fa-solid fa-book-open"></i><span>Udhaar</span></button>
         <button type="button" id="navAnalyticsBtn" class="side-nav-btn" onclick="openChartModal()"><i class="fa-solid fa-chart-pie"></i><span>Analytics</span></button>
         <button type="button" id="navToolsBtn" class="side-nav-btn" onclick="openBudgetModal()"><i class="fa-solid fa-wrench"></i><span>Tools</span></button>
-        <button type="button" id="navProfileBtn" class="side-nav-btn" onclick="openUserProfileModal()"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button>
+        <button type="button" id="navProfileBtn" class="side-nav-btn" onclick="openUserProfileModal()"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button><button type="button" id="navLogoutBtn" class="side-nav-btn text-danger" onclick="logoutCurrentUserSession()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
       </div>
       <div class="text-center">
         <div class="fs-3 text-success"><i class="fa-solid fa-coins text-warning"></i> <i class="fa-solid fa-arrow-trend-up"></i></div>
@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span>My Cashbook Pro &bull; Simple &amp; Secure</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v14.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -439,7 +439,7 @@
     <button type="button" onclick="switchView('UDHAAR', 'navReportsBtn')"><i class="fa-solid fa-book-open"></i><span>Udhaar</span></button>
     <button type="button" onclick="openNewEntryModal('CREDIT')" class="btn btn-primary rounded-circle text-white" style="width:42px;height:42px;padding:0;"><i class="fa-solid fa-plus"></i></button>
     <button type="button" onclick="openChartModal()"><i class="fa-solid fa-chart-pie"></i><span>Charts</span></button>
-    <button type="button" id="dockProfileBtn" onclick="openUserProfileModal()"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button>
+    <button type="button" id="dockProfileBtn" onclick="openUserProfileModal()"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button><button type="button" id="dockLogoutBtn" class="text-danger" onclick="logoutCurrentUserSession()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
   </nav>
 
   <!-- Add Statement Entry Modal -->
@@ -1810,13 +1810,62 @@
     });
   };
 
-  window.addEventListener("load", function() {
+  window.cbOpenLoginGate = window.cbOpenLoginGate || function() {
+    var gate = document.getElementById("cbLoginGateOverlay");
+    if (gate) gate.style.display = "flex";
+  };
+  window.cbCloseLoginGateAndStart = window.cbCloseLoginGateAndStart || function(payload) {
+    var u = (payload && payload.user) ? payload.user : (payload || {});
+    if (u && (u.email || u.name)) {
+      window.cbSetSavedAuth(u);
+      try { localStorage.setItem("cb_user_profile_v12", JSON.stringify(u)); } catch (e) {}
+    }
+    var gate = document.getElementById("cbLoginGateOverlay");
+    if (gate) gate.style.display = "none";
+    if (typeof loadData === "function") loadData();
+    if (typeof syncUdhaarFromCloud === "function") syncUdhaarFromCloud(false);
+  };
+  window.cbRenderGoogleBtn = window.cbRenderGoogleBtn || function() {
+    var box = document.getElementById("cbGoogleBtnContainer");
+    if (!box) return;
+    if (window.google && google.accounts && google.accounts.id) {
+      try {
+        google.accounts.id.initialize({
+          client_id: CB_G_CLIENT,
+          callback: function(resp) {
+            if (!resp || !resp.credential) return;
+            runBackend("verifyGoogleLogin", [{ idToken: resp.credential }], function(res) {
+              if (!res || res.ok === false) {
+                window.cbShowAuthError((res && res.error) || "Google Sign-In failed.");
+                return;
+              }
+              window.cbCloseLoginGateAndStart({ user: res.user || {} });
+            }, function(err) {
+              window.cbShowAuthError((err && err.message) || String(err));
+            });
+          }
+        });
+        google.accounts.id.renderButton(box, { theme: "outline", size: "large", width: 320, text: "signin_with" });
+      } catch (e) {}
+    }
+  };
+
+  function bootAuthGate() {
     window.cbRenderGoogleBtn();
     var sess = window.cbGetSavedAuth();
-    if (!sess || !sess.user) {
+    if (!sess || (!sess.email && !(sess.user && sess.user.email))) {
       window.cbOpenLoginGate();
+    } else {
+      var gate = document.getElementById("cbLoginGateOverlay");
+      if (gate) gate.style.display = "none";
     }
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootAuthGate);
+  } else {
+    bootAuthGate();
+  }
+  window.addEventListener("load", bootAuthGate);
 })();
 </script>
 
@@ -2309,7 +2358,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait</div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v14.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2571,6 +2620,475 @@
   };
 })();
 </script>
+
+<script id="pro-improvements-v13">
+(function() {
+  var AUTOLOCK_KEY = "cb_autolock_mins_v13";
+  var lastActivityTs = Date.now();
+  var autoLockTimer = null;
+
+  function getAutoLockMins() {
+    var v = parseInt(localStorage.getItem(AUTOLOCK_KEY) || "5", 10);
+    return isNaN(v) ? 5 : v;
+  }
+
+  function resetInactivityTimer() {
+    lastActivityTs = Date.now();
+    if (autoLockTimer) clearTimeout(autoLockTimer);
+    var mins = getAutoLockMins();
+    if (mins > 0) {
+      autoLockTimer = setTimeout(function() {
+        var pin = (typeof getSavedPin === "function") ? getSavedPin() : (localStorage.getItem("cashbook_app_pin_v1") || "");
+        var lockOverlay = document.getElementById("pinLockOverlay");
+        if (/^\d{6}$/.test(String(pin || "").trim()) && lockOverlay) {
+          lockOverlay.style.display = "flex";
+        }
+      }, mins * 60 * 1000);
+    }
+  }
+
+  // Add Payment Mode selector (Cash / UPI / Bank) inside New Entry Modal
+  function injectPaymentModeSelector() {
+    var catInput = document.getElementById("newCategory");
+    if (catInput && !document.getElementById("newPaymentMode")) {
+      var col = catInput.closest(".col-7") || catInput.parentNode;
+      var wrap = document.createElement("div");
+      wrap.className = "mt-2";
+      wrap.innerHTML =
+        '<label class="form-label small fw-bold mb-1">Payment Mode</label>' +
+        '<select id="newPaymentMode" class="form-select form-select-sm">' +
+          '<option value="Cash">Cash</option>' +
+          '<option value="UPI / Online">UPI / Online</option>' +
+          '<option value="Bank Transfer">Bank Transfer</option>' +
+        '</select>';
+      col.appendChild(wrap);
+    }
+  }
+
+  // Add Party Net Summary toggle & Print Party Statement button in Udhaar Khata
+  function injectUdhaarExtras() {
+    var uBody = document.getElementById("udhaarTableBody");
+    if (!uBody) return;
+    var card = uBody.closest(".ledger-card");
+    var topBar = card ? card.querySelector(".ledger-top-bar") : null;
+    if (topBar && !document.getElementById("udhNetSummaryBtn")) {
+      var sumBtn = document.createElement("button");
+      sumBtn.type = "button";
+      sumBtn.id = "udhNetSummaryBtn";
+      sumBtn.className = "btn btn-sm btn-light fw-bold ms-2";
+      sumBtn.innerHTML = '<i class="fa-solid fa-users-viewfinder me-1"></i> Party Net';
+      sumBtn.onclick = function() { window.toggleUdhaarPartySummary(); };
+      topBar.appendChild(sumBtn);
+
+      var prtBtn = document.createElement("button");
+      prtBtn.type = "button";
+      prtBtn.id = "udhPrintPartyBtn";
+      prtBtn.className = "btn btn-sm btn-warning fw-bold ms-1 text-dark";
+      prtBtn.innerHTML = '<i class="fa-solid fa-print me-1"></i> Print';
+      prtBtn.onclick = function() { window.printSelectedPartyStatement(); };
+      topBar.appendChild(prtBtn);
+    }
+  }
+
+  window.toggleUdhaarPartySummary = function() {
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var existing = document.getElementById("udhaarPartyNetBox");
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    var map = {};
+    list.forEach(function(r) {
+      if (r.settled) return;
+      var p = String(r.party || "Unknown").trim();
+      if (!map[p]) map[p] = { lena: 0, dena: 0 };
+      var amt = Number(r.amount) || 0;
+      if (r.type === "LENA") map[p].lena += amt;
+      else map[p].dena += amt;
+    });
+    var keys = Object.keys(map).sort();
+    var box = document.createElement("div");
+    box.id = "udhaarPartyNetBox";
+    box.className = "p-3 bg-light border-bottom";
+    if (!keys.length) {
+      box.innerHTML = '<div class="small text-muted">No pending Udhaar balances to summarize.</div>';
+    } else {
+      box.innerHTML =
+        '<div class="d-flex justify-content-between align-items-center mb-2">' +
+          '<span class="small fw-bold text-primary"><i class="fa-solid fa-scale-balanced me-1"></i> Party-Wise Net Pending Summary</span>' +
+          '<button type="button" class="btn-close" style="font-size:10px;" onclick="document.getElementById('udhaarPartyNetBox').remove()"></button>' +
+        '</div>' +
+        '<div class="row g-2">' +
+        keys.map(function(k) {
+          var net = map[k].lena - map[k].dena;
+          var badgeCls = net >= 0 ? "text-success" : "text-danger";
+          var tag = net >= 0 ? "Lena Hai" : "Dena Hai";
+          return '<div class="col-12 col-sm-6 col-md-4"><div class="p-2 bg-white border rounded-3 d-flex justify-content-between align-items-center">' +
+            '<div><div class="fw-bold small">' + k.replace(/</g, "&lt;") + '</div><div class="text-muted" style="font-size:10px;">' + tag + '</div></div>' +
+            '<div class="fw-bold small ' + badgeCls + '">₹' + Math.abs(net).toLocaleString("en-IN") + '</div>' +
+          '</div></div>';
+        }).join("") +
+        '</div>';
+    }
+    var uBody = document.getElementById("udhaarTableBody");
+    var ledgerBody = uBody ? uBody.closest(".ledger-body-pad") : null;
+    if (ledgerBody) ledgerBody.prepend(box);
+  };
+
+  window.printSelectedPartyStatement = function() {
+    var sel = document.getElementById("udhaarPartyFilter");
+    var party = sel ? sel.value : "";
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var filtered = party ? list.filter(function(r) { return String(r.party || "").trim() === party; }) : list;
+    var rowsHtml = filtered.map(function(r, i) {
+      return "<tr><td>" + (i + 1) + "</td><td>" + (r.dateTime || "") + "</td><td>" + (r.party || "") +
+        "</td><td>" + (r.note || "") + "</td><td>" + (r.type || "") + "</td><td style='text-align:right;'>₹" +
+        Number(r.amount || 0).toLocaleString("en-IN") + "</td><td>" + (r.settled ? "SETTLED" : "PENDING") + "</td></tr>";
+    }).join("");
+    var w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(
+      "<html><head><title>Udhaar Statement - " + (party || "All Parties") + "</title>" +
+      "<style>body{font-family:Arial,sans-serif;padding:18px;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:10px;}th,td{border:1px solid #cbd5e1;padding:6px 8px;}th{background:#0b49b8;color:#fff;}</style></head><body>" +
+      "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
+      "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
+      "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>© 2026 Satnam Kait</div>
+<script id="pro-features-v14">
+(function() {
+  var APP_VERSION_STR = "v14.0.0";
+  var TX_QUEUE_KEY = "cb_tx_offline_queue_v14";
+  var RECUR_KEY = "cb_recurring_templates_v14";
+
+  function readQueue() {
+    try { var q = JSON.parse(localStorage.getItem(TX_QUEUE_KEY) || "[]"); return Array.isArray(q) ? q : []; } catch (e) { return []; }
+  }
+  function writeQueue(q) {
+    try { localStorage.setItem(TX_QUEUE_KEY, JSON.stringify(q || [])); } catch (e) {}
+    updateSyncPill();
+  }
+
+  function updateSyncPill() {
+    var pill = document.getElementById("offlineSyncStatusPill");
+    if (!pill) return;
+    var q = readQueue();
+    if (q.length > 0) {
+      pill.className = "badge bg-warning-subtle text-warning-emphasis";
+      pill.innerHTML = '<i class="fa-solid fa-rotate fa-spin me-1"></i>Pending Sync (' + q.length + ')';
+    } else if (!navigator.onLine) {
+      pill.className = "badge bg-secondary-subtle text-secondary";
+      pill.innerHTML = '<i class="fa-solid fa-wifi me-1"></i>Offline Cache';
+    } else {
+      pill.className = "badge bg-success-subtle text-success";
+      pill.innerHTML = '<i class="fa-solid fa-cloud-check me-1"></i>Synced';
+    }
+  }
+
+  function flushOfflineQueue() {
+    if (!navigator.onLine || typeof runBackend !== "function") {
+      updateSyncPill();
+      return;
+    }
+    var q = readQueue();
+    if (!q.length) {
+      updateSyncPill();
+      return;
+    }
+    var item = q[0];
+    runBackend("saveTransaction", [item], function(res) {
+      if (res && res.ok !== false) {
+        var cur = readQueue();
+        cur.shift();
+        writeQueue(cur);
+        if (typeof loadData === "function") loadData();
+        setTimeout(flushOfflineQueue, 250);
+      }
+    }, function() {
+      updateSyncPill();
+    });
+  }
+
+  // Intercept failed/offline saveTransaction submissions into auto-retry queue
+  var origRunBackend = window.runBackend;
+  if (typeof origRunBackend === "function") {
+    window.runBackend = function(methodName, args, onSuccess, onFailure) {
+      if (methodName === "saveTransaction" && (!navigator.onLine || !getConfiguredGasUrl())) {
+        var payload = (args && args[0]) || {};
+        var q = readQueue();
+        q.push(payload);
+        writeQueue(q);
+        if (typeof onSuccess === "function") {
+          onSuccess({ ok: true, queuedOffline: true, entry: payload });
+        }
+        return;
+      }
+      return origRunBackend.apply(this, arguments);
+    };
+  }
+
+  // Partial Settlement (Part Payment) in Udhaar Khata
+  function enhanceUdhaarPartialPay() {
+    var tbody = document.getElementById("udhaarTableBody");
+    if (!tbody) return;
+    var rows = tbody.querySelectorAll("tr");
+    rows.forEach(function(tr) {
+      var actCell = tr.querySelector("td:last-child");
+      if (!actCell || actCell.querySelector(".udh-partial-btn")) return;
+      // Extract entry ID from existing button onclick if present
+      var htmlStr = actCell.innerHTML || "";
+      var m = htmlStr.match(/['"]([A-Za-z0-9_-]{4,})['"]/);
+      if (!m) return;
+      var entryId = m[1];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-sm btn-outline-primary udh-partial-btn ms-1";
+      btn.title = "Partial Payment";
+      btn.innerHTML = '<i class="fa-solid fa-coins"></i>';
+      btn.onclick = function() { window.recordUdhaarPartialPayment(entryId); };
+      actCell.appendChild(btn);
+    });
+  }
+
+  window.recordUdhaarPartialPayment = function(entryId) {
+    if (typeof readUdhaarList !== "function" || typeof writeUdhaarList !== "function") return;
+    var list = readUdhaarList();
+    var idx = list.findIndex(function(item) { return String(item.id) === String(entryId); });
+    if (idx === -1) return;
+    var curAmt = Number(list[idx].amount) || 0;
+    var input = prompt("Pending Amount: ₹" + curAmt + "
+Enter received/paid partial amount:", "");
+    if (input === null) return;
+    var paid = parseFloat(input);
+    if (isNaN(paid) || paid <= 0 || paid >= curAmt) {
+      alert("Enter an amount greater than 0 and less than ₹" + curAmt + " (use Settle for full payment).");
+      return;
+    }
+    var rem = curAmt - paid;
+    list[idx].amount = rem;
+    list[idx].note = ((list[idx].note || "") + " [Partial ₹" + paid + " paid on " + new Date().toLocaleDateString("en-IN") + "]").trim();
+    writeUdhaarList(list);
+    if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+    if (typeof syncUdhaarFromCloud === "function") syncUdhaarFromCloud(true);
+  };
+
+  // JSON Restore + CSV Export + Recurring Templates + Clear Cache inside Profile Modal
+  function injectV14ProfileTools() {
+    var secBox = document.getElementById("profSecuritySection");
+    if (secBox && !document.getElementById("v14ExtraToolsCard")) {
+      var card = document.createElement("div");
+      card.id = "v14ExtraToolsCard";
+      card.className = "p-3 rounded-3 border bg-white mt-3";
+      card.innerHTML =
+        '<div class="d-flex justify-content-between align-items-center mb-2">' +
+          '<div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Backup, Restore &amp; Version (' + APP_VERSION_STR + ')</div>' +
+          '<span class="badge bg-dark">APK ' + APP_VERSION_STR + '</span>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-2 mb-3">' +
+          '<button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="exportCashbookCsv()"><i class="fa-solid fa-file-csv me-1"></i>Export CSV</button>' +
+          '<label class="btn btn-outline-primary btn-sm rounded-pill mb-0" style="cursor:pointer;"><i class="fa-solid fa-upload me-1"></i>Restore JSON<input type="file" accept=".json,application/json" class="d-none" onchange="restoreCashbookFromJson(event)"></label>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm rounded-pill" onclick="clearLocalCacheAndReload()"><i class="fa-solid fa-broom me-1"></i>Clear Cache &amp; Reload</button>' +
+        '</div>' +
+        '<div class="border-top pt-2">' +
+          '<div class="fw-bold text-dark small mb-1"><i class="fa-solid fa-repeat text-primary me-1"></i> Monthly Recurring Quick Templates</div>' +
+          '<div class="d-flex flex-wrap gap-1" id="v14RecurringChips"></div>' +
+          '<div class="input-group input-group-sm mt-2">' +
+            '<input type="text" id="recTitleInput" class="form-control" placeholder="e.g. Wifi Bill">' +
+            '<input type="number" id="recAmtInput" class="form-control" placeholder="₹ Amt" style="max-width:85px;">' +
+            '<button type="button" class="btn btn-primary fw-bold" onclick="addRecurringTemplate()">+ Add</button>' +
+          '</div>' +
+        '</div>';
+      secBox.appendChild(card);
+      renderRecurringChips();
+    }
+  }
+
+  function readRecurring() {
+    try {
+      var r = JSON.parse(localStorage.getItem(RECUR_KEY) || "null");
+      if (Array.isArray(r) && r.length) return r;
+    } catch (e) {}
+    return [
+      { title: "Electricity Bill", amount: 1200, type: "DEBIT" },
+      { title: "Wifi Recharge", amount: 699, type: "DEBIT" },
+      { title: "Mobile Recharge", amount: 299, type: "DEBIT" }
+    ];
+  }
+
+  function renderRecurringChips() {
+    var box = document.getElementById("v14RecurringChips");
+    if (!box) return;
+    var items = readRecurring();
+    box.innerHTML = items.map(function(it, idx) {
+      return '<button type="button" class="btn btn-sm btn-light border rounded-pill" style="font-size:11px;" onclick="useRecurringTemplate(' + idx + ')">' +
+        '<i class="fa-solid fa-bolt text-warning me-1"></i>' + String(it.title || "").replace(/</g, "&lt;") + ' (₹' + Number(it.amount || 0) + ')' +
+        '</button>';
+    }).join("");
+  }
+
+  window.addRecurringTemplate = function() {
+    var tEl = document.getElementById("recTitleInput");
+    var aEl = document.getElementById("recAmtInput");
+    var title = (tEl && tEl.value || "").trim();
+    var amt = parseFloat(aEl && aEl.value || "0");
+    if (!title || isNaN(amt) || amt <= 0) return;
+    var list = readRecurring();
+    list.push({ title: title, amount: amt, type: "DEBIT" });
+    localStorage.setItem(RECUR_KEY, JSON.stringify(list));
+    if (tEl) tEl.value = "";
+    if (aEl) aEl.value = "";
+    renderRecurringChips();
+  };
+
+  window.useRecurringTemplate = function(idx) {
+    var list = readRecurring();
+    var item = list[idx];
+    if (!item) return;
+    if (typeof openNewEntryModal === "function") openNewEntryModal(item.type || "DEBIT");
+    setTimeout(function() {
+      var cat = document.getElementById("newCategory");
+      var desc = document.getElementById("newDescription");
+      var amt = document.getElementById("newAmount");
+      if (cat && !cat.value) cat.value = item.title;
+      if (desc) desc.value = item.title + " (Monthly Recurring)";
+      if (amt) amt.value = item.amount;
+    }, 120);
+  };
+
+  window.exportCashbookCsv = function() {
+    var rows = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
+    var lines = ["S.No,Date,Category,Description,Credit,Debit,Balance"];
+    rows.forEach(function(r, i) {
+      var esc = function(v) { return '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"'; };
+      lines.push([i + 1, r.date || r.rawDate || "", r.category || "", r.description || "", r.credit || 0, r.debit || 0, r.balance || 0].map(esc).join(","));
+    });
+    var blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "My-Cashbook-Pro-v14-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  window.restoreCashbookFromJson = function(ev) {
+    var file = ev && ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        var parsed = JSON.parse(e.target.result || "{}");
+        if (parsed.profile) {
+          localStorage.setItem("cb_user_profile_v12", JSON.stringify(parsed.profile));
+          if (typeof window.cbSetSavedAuth === "function") window.cbSetSavedAuth(parsed.profile);
+        }
+        if (Array.isArray(parsed.udhaarEntries) && typeof writeUdhaarList === "function") {
+          writeUdhaarList(parsed.udhaarEntries);
+          if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+        }
+        alert("Backup restored successfully!");
+      } catch (err) {
+        alert("Invalid JSON backup file.");
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  window.clearLocalCacheAndReload = function() {
+    try {
+      Object.keys(localStorage).forEach(function(k) {
+        if (k.indexOf("cb_fast_") === 0) localStorage.removeItem(k);
+      });
+    } catch (e) {}
+    location.reload();
+  };
+
+  window.addEventListener("online", flushOfflineQueue);
+  window.addEventListener("offline", updateSyncPill);
+
+  window.addEventListener("DOMContentLoaded", function() {
+    updateSyncPill();
+    flushOfflineQueue();
+    injectV14ProfileTools();
+    enhanceUdhaarPartialPay();
+    var obs = new MutationObserver(function() {
+      injectV14ProfileTools();
+      enhanceUdhaarPartialPay();
+      updateSyncPill();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+</body></html>"
+    );
+    w.document.close();
+    w.focus();
+    setTimeout(function() { w.print(); }, 250);
+  };
+
+  // Inject Auto-Lock timer selector inside Profile Security tab
+  function injectAutoLockControl() {
+    var secBox = document.getElementById("profSecuritySection");
+    if (secBox && !document.getElementById("profAutoLockSelect")) {
+      var card = document.createElement("div");
+      card.className = "p-3 rounded-3 border bg-white mt-3";
+      card.innerHTML =
+        '<div class="d-flex justify-content-between align-items-center">' +
+          '<div><div class="fw-bold text-dark small"><i class="fa-solid fa-clock-rotate-left text-info me-1"></i> Auto-Lock Inactivity Timer</div>' +
+          '<div class="text-muted" style="font-size:11px;">Lock app automatically when idle</div></div>' +
+          '<select id="profAutoLockSelect" class="form-select form-select-sm" style="width:110px;">' +
+            '<option value="0">Off</option>' +
+            '<option value="2">2 Mins</option>' +
+            '<option value="5">5 Mins</option>' +
+            '<option value="10">10 Mins</option>' +
+          '</select>' +
+        '</div>';
+      secBox.appendChild(card);
+      var sel = document.getElementById("profAutoLockSelect");
+      sel.value = String(getAutoLockMins());
+      sel.onchange = function() {
+        localStorage.setItem(AUTOLOCK_KEY, this.value);
+        resetInactivityTimer();
+      };
+    }
+  }
+
+  // Append selected Payment Mode to description if not already present
+  document.addEventListener("submit", function(e) {
+    if (e.target && e.target.id === "newEntryForm") {
+      var pmEl = document.getElementById("newPaymentMode");
+      var descEl = document.getElementById("newDescription");
+      if (pmEl && descEl && pmEl.value && pmEl.value !== "Cash") {
+        var tag = "[" + pmEl.value + "]";
+        if (descEl.value.indexOf(tag) === -1) {
+          descEl.value = (descEl.value + " " + tag).trim();
+        }
+      }
+    }
+  }, true);
+
+  ["click", "keydown", "touchstart", "scroll"].forEach(function(evt) {
+    window.addEventListener(evt, resetInactivityTimer, { passive: true });
+  });
+
+  window.addEventListener("DOMContentLoaded", function() {
+    injectPaymentModeSelector();
+    injectUdhaarExtras();
+    injectAutoLockControl();
+    resetInactivityTimer();
+    var obs = new MutationObserver(function() {
+      injectPaymentModeSelector();
+      injectUdhaarExtras();
+      injectAutoLockControl();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
 </body>
 </html>
 
