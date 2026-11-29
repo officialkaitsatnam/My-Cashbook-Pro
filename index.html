@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v18.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v19.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1377,8 +1377,26 @@
         if (finished) return;
         finished = true;
         cleanup();
-        if (typeof onFailure === "function") onFailure(new Error("Apps Script timeout. Check Web App deployment (Anyone) & New Version."));
-      }, 8000);
+        tryFetchFallback(fullUrl);
+      }, 15000);
+
+      function tryFetchFallback(url) {
+        if (typeof fetch !== "function") {
+          if (typeof onFailure === "function") onFailure(new Error("Apps Script timeout. Check Web App deployment (Anyone) & New Version."));
+          return;
+        }
+        fetch(url, { method: "GET", cache: "no-store" })
+          .then(function(r) { return r.text(); })
+          .then(function(txt) {
+            var clean = String(txt || "").trim();
+            var m = clean.match(/^[A-Za-z0-9_$]+\(([\s\S]*)\);?\s*$/);
+            var parsed = m ? JSON.parse(m[1]) : JSON.parse(clean);
+            if (typeof onSuccess === "function") onSuccess(parsed);
+          })
+          .catch(function() {
+            if (typeof onFailure === "function") onFailure(new Error("Apps Script timeout or network error. Check Web App deployment (Anyone) & New Version."));
+          });
+      }
 
       function cleanup() {
         clearTimeout(timer);
@@ -1393,13 +1411,6 @@
         if (typeof onSuccess === "function") onSuccess(data);
       };
 
-      scriptEl.onerror = function() {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        if (typeof onFailure === "function") onFailure(new Error("Apps Script connection error. Verify Code.gs is deployed as Web App (Anyone)."));
-      };
-
       var q = ["action=" + encodeURIComponent(action), "callback=" + encodeURIComponent(cbName), "_t=" + Date.now()];
       if (payloadObj && typeof payloadObj === "object") {
         Object.keys(payloadObj).forEach(function(k) {
@@ -1410,7 +1421,16 @@
         });
       }
       var sep = baseUrl.indexOf("?") === -1 ? "?" : "&";
-      scriptEl.src = baseUrl + sep + q.join("&");
+      var fullUrl = baseUrl + sep + q.join("&");
+
+      scriptEl.onerror = function() {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        tryFetchFallback(fullUrl);
+      };
+
+      scriptEl.src = fullUrl;
       document.body.appendChild(scriptEl);
     }
 
@@ -2203,7 +2223,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v18.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v19.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2411,7 +2431,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v18.0.0</span>
+                <span class="badge bg-dark">APK v19.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2450,7 +2470,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v18.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v19.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2523,7 +2543,7 @@
   </div>
 </div>
 
-<style id="cb-print-styles-v18">
+<style id="cb-print-styles-v19">
 @media print {
   body * { visibility: hidden !important; }
   #cbPrintableSheetArea, #cbPrintableSheetArea * { visibility: visible !important; }
@@ -2540,9 +2560,9 @@
 }
 </style>
 
-<script id="executive-suite-v18">
+<script id="executive-suite-v19">
 (function() {
-  var APP_VERSION_STR = "v18.0.0";
+  var APP_VERSION_STR = "v19.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -2577,7 +2597,7 @@
       ? ensureCurrentMonthSelected()
       : new Date().toISOString().slice(0, 7);
 
-    var cacheKey = "cb_fast_bundle_v18_" + month;
+    var cacheKey = "cb_fast_bundle_v19_" + month;
     if (!forceFresh) {
       try {
         var raw = localStorage.getItem(cacheKey);
