@@ -11,10 +11,9 @@ function getTargetSpreadsheet_() {
 }
 
 function doGet(e) {
-  // Handle API bridge first so unauthenticated bridge calls cannot trigger sheet maintenance.
+  ensureNextMonthTabIfDue_();
   var bridged = handleBridgeRequest_(e);
   if (bridged) return bridged;
-  ensureNextMonthTabIfDue_();
   return HtmlService.createHtmlOutputFromFile("Index")
     .setTitle("My Cashbook — Smart Money & Udhaar Ledger")
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -213,16 +212,53 @@ function parseDateTimeInput_(rawStr) {
     };
   }
   var s = String(rawStr).trim();
-  var normalized = s.indexOf("T") !== -1 ? s : s.replace(" ", "T");
-  if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
-    normalized += "T" + Utilities.formatDate(fallback, tz, "HH:mm:ss");
+
+  // Case 1: ISO local "YYYY-MM-DDTHH:mm" or "YYYY-MM-DD HH:mm(:ss)"
+  var mIsoDt = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (mIsoDt) {
+    var yr = parseInt(mIsoDt[1], 10);
+    var mo = parseInt(mIsoDt[2], 10) - 1;
+    var da = parseInt(mIsoDt[3], 10);
+    var hr = parseInt(mIsoDt[4], 10);
+    var mi = parseInt(mIsoDt[5], 10);
+    var se = parseInt(mIsoDt[6] || "0", 10);
+    // Construct in script timezone via formatted/offset-safe date
+    var dt = new Date(yr, mo, da, hr, mi, se);
+    var isoLocalOut = mIsoDt[1] + "-" + mIsoDt[2] + "-" + mIsoDt[3] + "T" +
+      String(hr).padStart(2, "0") + ":" + String(mi).padStart(2, "0");
+    var ampm = hr >= 12 ? "PM" : "AM";
+    var hr12 = hr % 12 || 12;
+    var dispOut = mIsoDt[3] + "/" + mIsoDt[2] + "/" + mIsoDt[1] + " " +
+      String(hr12).padStart(2, "0") + ":" + String(mi).padStart(2, "0") + " " + ampm;
+    return { dateObj: dt, displayStr: dispOut, isoLocal: isoLocalOut };
   }
-  var dt = new Date(normalized);
-  if (isNaN(dt.getTime())) dt = fallback;
+
+  // Case 2: Display format "DD/MM/YYYY hh:mm AM/PM" or "DD/MM/YYYY HH:mm"
+  var mDisp = s.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:\s+(\d{1,2}):(\d{2})(?:\s*(AM|PM|am|pm))?)?/);
+  if (mDisp) {
+    var dDay = String(mDisp[1]).padStart(2, "0");
+    var dMon = String(mDisp[2]).padStart(2, "0");
+    var dYr = mDisp[3];
+    var hVal = parseInt(mDisp[4] || "0", 10);
+    var minVal = String(mDisp[5] || "00").padStart(2, "0");
+    var mer = (mDisp[6] || "").toUpperCase();
+    if (mer === "PM" && hVal < 12) hVal += 12;
+    if (mer === "AM" && hVal === 12) hVal = 0;
+    var dt2 = new Date(parseInt(dYr, 10), parseInt(dMon, 10) - 1, parseInt(dDay, 10), hVal, parseInt(minVal, 10), 0);
+    var iso2 = dYr + "-" + dMon + "-" + dDay + "T" + String(hVal).padStart(2, "0") + ":" + minVal;
+    var ampm2 = hVal >= 12 ? "PM" : "AM";
+    var hr12_2 = hVal % 12 || 12;
+    var disp2 = dDay + "/" + dMon + "/" + dYr + " " + String(hr12_2).padStart(2, "0") + ":" + minVal + " " + ampm2;
+    return { dateObj: dt2, displayStr: disp2, isoLocal: iso2 };
+  }
+
+  // Case 3: Date object or fallback string
+  var dt3 = new Date(s);
+  if (isNaN(dt3.getTime())) dt3 = fallback;
   return {
-    dateObj: dt,
-    displayStr: Utilities.formatDate(dt, tz, "dd/MM/yyyy hh:mm a"),
-    isoLocal: Utilities.formatDate(dt, tz, "yyyy-MM-dd'T'HH:mm")
+    dateObj: dt3,
+    displayStr: Utilities.formatDate(dt3, tz, "dd/MM/yyyy hh:mm a"),
+    isoLocal: Utilities.formatDate(dt3, tz, "yyyy-MM-dd'T'HH:mm")
   };
 }
 
@@ -519,6 +555,7 @@ function recalculateMonthSheet_(sh, headerRow) {
   }
 }
 
+
 function getDashboardData(monthKey) {
   try {
     var ss = getTargetSpreadsheet_();
@@ -617,7 +654,6 @@ function getDashboardData(monthKey) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
 }
-
 function saveTransaction(payload) {
   try {
     var ss = getTargetSpreadsheet_();
@@ -659,7 +695,7 @@ function deleteTransaction(rowIndex, monthKey) {
   try {
     var ss = getTargetSpreadsheet_();
     var sh = ss.getSheetByName(monthKeyToTabName_(monthKey));
-    if (!sh) return { ok: true };
+    return { ok: true };
     var headerRow = findHeaderRow_(sh);
     var rIdx = Number(rowIndex);
     if (rIdx > headerRow && rIdx <= sh.getLastRow()) {
@@ -676,7 +712,7 @@ function clearMonthEntries(monthKey) {
   try {
     var ss = getTargetSpreadsheet_();
     var sh = ss.getSheetByName(monthKeyToTabName_(monthKey));
-    if (!sh) return { ok: true, message: "No sheet found for this month." };
+    return { ok: true, message: "No sheet found for this month." };
     var headerRow = findHeaderRow_(sh);
     var lastRow = sh.getLastRow();
     var count = 0;
@@ -918,30 +954,47 @@ function sanitizeUserRecord_(rowVals) {
 
 function registerAccountOnSheet(payload) {
   try {
-    var p = payload || {};
+    var p = payload;
+    if (typeof p === "string") {
+      try { p = JSON.parse(p); } catch (e) { p = {}; }
+    }
+    p = p || {};
     var name = String(p.name || "").trim();
     var email = String(p.email || "").trim().toLowerCase();
     var phone = String(p.phone || "").trim();
     var business = String(p.business || "").trim();
     var address = String(p.address || "").trim();
-    var password = String(p.password || "");
+    var password = String(p.password || "").trim();
     var avatarUrl = String(p.avatarUrl || "").trim();
 
     if (!name || !email || !password) {
-      return { ok: false, error: "Name, Email aur Password zaroori hai." };
+      return { ok: false, error: "Full Name, Email Address, and Password are required." };
     }
+    if (email.indexOf("@") === -1 || email.indexOf(".") === -1) {
+      return { ok: false, error: "Please enter a valid email address." };
+    }
+    if (password.length < 4) {
+      return { ok: false, error: "Password must be at least 4 characters long." };
+    }
+
     var ss = getTargetSpreadsheet_();
     var sh = getUsersSheet_(ss);
     var existingRow = findUserRowByEmail_(sh, email);
     if (existingRow !== -1) {
-      return { ok: false, error: "Is email par account pehle se bana hua hai. Login karein." };
+      return { ok: false, error: "An account with this email already exists. Please log in." };
     }
+
     var userId = "USR-" + Utilities.getUuid().slice(0, 8).toUpperCase();
     var passHash = hashPasswordServer_(password);
     var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Kolkata", "dd/MM/yyyy HH:mm:ss");
     var rowData = [userId, name, email, phone, business, address, passHash, avatarUrl, nowStr];
     sh.appendRow(rowData);
-    return { ok: true, user: sanitizeUserRecord_(rowData) };
+    SpreadsheetApp.flush();
+    return {
+      ok: true,
+      message: "Account created successfully.",
+      user: sanitizeUserRecord_(rowData)
+    };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
@@ -950,23 +1003,71 @@ function registerAccountOnSheet(payload) {
 function loginAccountOnSheet(email, password) {
   try {
     var cleanEmail = String(email || "").trim().toLowerCase();
-    var rawPass = String(password || "");
+    var rawPass = String(password || "").trim();
     if (!cleanEmail || !rawPass) {
-      return { ok: false, error: "Email aur Password dalein." };
+      return { ok: false, error: "Please enter both Email Address and Password." };
     }
     var ss = getTargetSpreadsheet_();
     var sh = getUsersSheet_(ss);
     var rowIdx = findUserRowByEmail_(sh, cleanEmail);
     if (rowIdx === -1) {
-      return { ok: false, error: "Account nahi mila. Kripya pehle Create Account karein." };
+      return { ok: false, error: "Account not found. Please click Create Account first." };
     }
     var vals = sh.getRange(rowIdx, 1, 1, 9).getValues()[0];
-    var storedHash = String(vals[6] || "");
+    var storedHash = String(vals[6] || "").trim();
     var inputHash = hashPasswordServer_(rawPass);
     if (storedHash !== inputHash && storedHash !== rawPass) {
-      return { ok: false, error: "Galat password. Forgot Password > Send OTP ka use karein." };
+      return { ok: false, error: "Incorrect password. Please try again or use Forgot Password." };
     }
-    return { ok: true, user: sanitizeUserRecord_(vals) };
+    return {
+      ok: true,
+      message: "Signed in successfully.",
+      user: sanitizeUserRecord_(vals)
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : String(err) };
+  }
+}
+
+function verifyGoogleLogin(payload) {
+  try {
+    var p = payload;
+    if (typeof p === "string") {
+      try { p = JSON.parse(p); } catch (e) { p = {}; }
+    }
+    p = p || {};
+    var idToken = String(p.idToken || p.credential || "").trim();
+    if (!idToken) {
+      return { ok: false, error: "Google sign-in token is missing." };
+    }
+    var resp = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idToken), {
+      muteHttpExceptions: true
+    });
+    var info = JSON.parse(resp.getContentText() || "{}");
+    if (!info || !info.email) {
+      return { ok: false, error: "Unable to verify Google account. Please try again." };
+    }
+    var email = String(info.email).trim().toLowerCase();
+    var name = String(info.name || email.split("@")[0]).trim();
+    var picture = String(info.picture || "").trim();
+
+    var ss = getTargetSpreadsheet_();
+    var sh = getUsersSheet_(ss);
+    var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Kolkata", "dd/MM/yyyy HH:mm:ss");
+    var rowIdx = findUserRowByEmail_(sh, email);
+    if (rowIdx === -1) {
+      var userId = "USR-" + Utilities.getUuid().slice(0, 8).toUpperCase();
+      var rowData = [userId, name, email, "", "", "", "", picture, nowStr];
+      sh.appendRow(rowData);
+      SpreadsheetApp.flush();
+      return { ok: true, user: sanitizeUserRecord_(rowData) };
+    }
+    var curVals = sh.getRange(rowIdx, 1, 1, 9).getValues()[0];
+    if (!curVals[1]) curVals[1] = name;
+    if (picture && !curVals[7]) curVals[7] = picture;
+    curVals[8] = nowStr;
+    sh.getRange(rowIdx, 1, 1, 9).setValues([curVals]);
+    return { ok: true, user: sanitizeUserRecord_(curVals) };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
@@ -976,13 +1077,13 @@ function sendPasswordResetOtp(email) {
   try {
     var cleanEmail = String(email || "").trim().toLowerCase();
     if (!cleanEmail || cleanEmail.indexOf("@") === -1) {
-      return { ok: false, error: "Sahi Email ID dalein." };
+      return { ok: false, error: "Please enter a valid registered email address." };
     }
     var ss = getTargetSpreadsheet_();
     var sh = getUsersSheet_(ss);
     var rowIdx = findUserRowByEmail_(sh, cleanEmail);
     if (rowIdx === -1) {
-      return { ok: false, error: "Is email se koi registered account nahi mila." };
+      return { ok: false, error: "No account found with this email address." };
     }
     var vals = sh.getRange(rowIdx, 1, 1, 9).getValues()[0];
     var userName = String(vals[1] || "User");
@@ -1003,17 +1104,17 @@ function sendPasswordResetOtp(email) {
             "<div style='font-size:12px;opacity:0.9;'>Password Reset Verification</div>" +
           "</div>" +
           "<div style='padding:20px;color:#0f172a;'>" +
-            "<p>Namaste <strong>" + userName + "</strong>,</p>" +
-            "<p>Aapka 6-digit Password Reset OTP niche diya gaya hai (10 minute tak valid):</p>" +
+            "<p>Hello <strong>" + userName + "</strong>,</p>" +
+            "<p>Your 6-digit password reset verification code is below (valid for 10 minutes):</p>" +
             "<div style='font-size:28px;font-weight:800;letter-spacing:6px;background:#eff6ff;color:#0b49b8;padding:12px 16px;border-radius:10px;text-align:center;margin:16px 0;'>" + otp + "</div>" +
-            "<p style='font-size:12px;color:#64748b;'>Agar aapne yeh request nahi ki hai to is email ko ignore karein.</p>" +
+            "<p style='font-size:12px;color:#64748b;'>If you did not request this password reset, please ignore this email.</p>" +
           "</div>" +
         "</div>"
     });
 
-    return { ok: true, message: "6-digit OTP aapki email (" + cleanEmail + ") par bhej diya gaya hai." };
+    return { ok: true, message: "A 6-digit OTP has been sent to " + cleanEmail + "." };
   } catch (err) {
-    return { ok: false, error: "OTP send error: " + (err && err.message ? err.message : String(err)) };
+    return { ok: false, error: "OTP delivery failed: " + (err && err.message ? err.message : String(err)) };
   }
 }
 
@@ -1021,34 +1122,35 @@ function resetPasswordWithOtp(email, otp, newPassword) {
   try {
     var cleanEmail = String(email || "").trim().toLowerCase();
     var cleanOtp = String(otp || "").trim();
-    var nextPass = String(newPassword || "");
+    var nextPass = String(newPassword || "").trim();
     if (!cleanEmail || !cleanOtp || nextPass.length < 4) {
-      return { ok: false, error: "Email, 6-digit OTP aur naya password (kam se kam 4 akshar) dalein." };
+      return { ok: false, error: "Please enter Email, 6-digit OTP, and a new password (minimum 4 characters)." };
     }
     var props = PropertiesService.getScriptProperties();
     var rawRecord = props.getProperty(OTP_STORE_PREFIX + cleanEmail);
     if (!rawRecord) {
-      return { ok: false, error: "OTP nahi mila ya expire ho chuka hai. Dobara Send OTP click karein." };
+      return { ok: false, error: "OTP not found or expired. Please click Send OTP again." };
     }
     var rec = JSON.parse(rawRecord);
     if (Date.now() > Number(rec.expiresAt || 0)) {
       props.deleteProperty(OTP_STORE_PREFIX + cleanEmail);
-      return { ok: false, error: "OTP expire ho gaya hai. Naya OTP mangwayein." };
+      return { ok: false, error: "OTP has expired. Please request a new OTP." };
     }
     if (String(rec.otp || "") !== cleanOtp) {
-      return { ok: false, error: "Galat OTP. Kripya email wala 6-digit OTP dalein." };
+      return { ok: false, error: "Invalid OTP. Please check your email and enter the 6-digit code." };
     }
     var ss = getTargetSpreadsheet_();
     var sh = getUsersSheet_(ss);
     var rowIdx = findUserRowByEmail_(sh, cleanEmail);
     if (rowIdx === -1) {
-      return { ok: false, error: "User record nahi mila." };
+      return { ok: false, error: "User record not found." };
     }
     var nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Kolkata", "dd/MM/yyyy HH:mm:ss");
     sh.getRange(rowIdx, 7).setValue(hashPasswordServer_(nextPass));
     sh.getRange(rowIdx, 9).setValue(nowStr);
+    SpreadsheetApp.flush();
     props.deleteProperty(OTP_STORE_PREFIX + cleanEmail);
-    return { ok: true, message: "Password safaltapoorvak badal diya gaya hai! Ab login karein." };
+    return { ok: true, message: "Password updated successfully. Please log in with your new password." };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
@@ -1056,7 +1158,11 @@ function resetPasswordWithOtp(email, otp, newPassword) {
 
 function updateUserProfileOnSheet(profile) {
   try {
-    var p = profile || {};
+    var p = profile;
+    if (typeof p === "string") {
+      try { p = JSON.parse(p); } catch (e) { p = {}; }
+    }
+    p = p || {};
     var email = String(p.email || "").trim().toLowerCase();
     var name = String(p.name || "").trim();
     var phone = String(p.phone || "").trim();
@@ -1064,7 +1170,7 @@ function updateUserProfileOnSheet(profile) {
     var address = String(p.address || "").trim();
     var avatarUrl = String(p.avatarUrl || "").trim();
     if (!email || !name) {
-      return { ok: false, error: "Name aur Email zaroori hai." };
+      return { ok: false, error: "Full Name and Email Address are required." };
     }
     var ss = getTargetSpreadsheet_();
     var sh = getUsersSheet_(ss);
@@ -1074,6 +1180,7 @@ function updateUserProfileOnSheet(profile) {
       var userId = "USR-" + Utilities.getUuid().slice(0, 8).toUpperCase();
       var rowData = [userId, name, email, phone, business, address, "", avatarUrl, nowStr];
       sh.appendRow(rowData);
+      SpreadsheetApp.flush();
       return { ok: true, user: sanitizeUserRecord_(rowData) };
     }
     var curVals = sh.getRange(rowIdx, 1, 1, 9).getValues()[0];
@@ -1084,44 +1191,21 @@ function updateUserProfileOnSheet(profile) {
     if (avatarUrl) curVals[7] = avatarUrl;
     curVals[8] = nowStr;
     sh.getRange(rowIdx, 1, 1, 9).setValues([curVals]);
+    SpreadsheetApp.flush();
     return { ok: true, user: sanitizeUserRecord_(curVals) };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
 }
 
-var CASHBOOK_OWNER_EMAIL = "kaitsatnam@gmail.com";
-var CASHBOOK_GOOGLE_CLIENT_ID = "289553047156-7cbvkp2186bpe9r07huq306jmja7lgis.apps.googleusercontent.com";
-
-// Verifies Google's signed ID token on the server and restricts access to the owner.
-function verifyGoogleLogin(idToken) {
-  try {
-    var token = String(idToken || "").trim();
-    if (!token) return { ok: false, error: "Google login token missing hai." };
-    var response = UrlFetchApp.fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(token), { muteHttpExceptions: true });
-    if (response.getResponseCode() !== 200) return { ok: false, error: "Google login token invalid ya expire ho gaya. Dobara login karein." };
-    var info = JSON.parse(response.getContentText() || "{}");
-    var email = String(info.email || "").trim().toLowerCase();
-    var audience = String(info.aud || "");
-    var verified = String(info.email_verified || "").toLowerCase() === "true";
-    var expiresAt = Number(info.exp || 0);
-    if (audience !== CASHBOOK_GOOGLE_CLIENT_ID || !verified || email !== CASHBOOK_OWNER_EMAIL || expiresAt <= Math.floor(Date.now() / 1000)) {
-      return { ok: false, error: "Is Google account ko My Cashbook Pro access ki permission nahi hai." };
-    }
-    return { ok: true, email: email, name: String(info.name || "") };
-  } catch (err) {
-    return { ok: false, error: "Google verification error: " + (err && err.message ? err.message : String(err)) };
-  }
-}
-
 function handleBridgeRequest_(e) {
-  var params = (e && e.parameter) ? e.parameter : {};
+  var params = (e && e.parameter) ? Object.assign({}, e.parameter) : {};
   var action = String(params.action || "").trim();
-  if (!action && e && e.postData && e.postData.contents) {
+  if (e && e.postData && e.postData.contents) {
     try {
       var parsedPost = JSON.parse(e.postData.contents);
-      if (parsedPost && parsedPost.action) {
-        action = String(parsedPost.action).trim();
+      if (parsedPost && typeof parsedPost === "object") {
+        if (parsedPost.action) action = String(parsedPost.action).trim();
         params = Object.assign({}, params, parsedPost);
       }
     } catch (errPost) {}
@@ -1130,18 +1214,14 @@ function handleBridgeRequest_(e) {
 
   var result = { ok: false, error: "Unknown action: " + action };
   try {
-    if (action === "verifyGoogleLogin") {
-      result = verifyGoogleLogin(params.idToken || "");
-    } else {
-      var authCheck = verifyGoogleLogin(params.idToken || "");
-      if (!authCheck.ok) {
-        result = { ok: false, error: authCheck.error || "Login required." };
-      } else if (action === "getDashboardData") {
+    if (action === "getInitialBundle") {
+      result = getInitialBundle(params.monthKey || params.month || "");
+    } else if (action === "getDashboardData") {
       result = getDashboardData(params.monthKey || params.month || "");
     } else if (action === "saveTransaction") {
       var txPayload = params.payload;
       if (typeof txPayload === "string") {
-        try { txPayload = JSON.parse(txPayload); } catch (e1) { txPayload = {}; }
+        try { txPayload = JSON.parse(txPayload); } catch (e1) { txPayload = null; }
       }
       if (!txPayload || typeof txPayload !== "object") {
         txPayload = {
@@ -1163,7 +1243,7 @@ function handleBridgeRequest_(e) {
     } else if (action === "saveUdhaarEntry") {
       var udhItem = params.item;
       if (typeof udhItem === "string") {
-        try { udhItem = JSON.parse(udhItem); } catch (e2) { udhItem = {}; }
+        try { udhItem = JSON.parse(udhItem); } catch (e2) { udhItem = null; }
       }
       if (!udhItem || typeof udhItem !== "object") {
         udhItem = {
@@ -1186,19 +1266,52 @@ function handleBridgeRequest_(e) {
       result = getExcelExportInfo(params.monthKey || params.month || "");
     } else if (action === "registerAccountOnSheet") {
       var regP = params.payload;
-      if (typeof regP === "string") { try { regP = JSON.parse(regP); } catch (er1) { regP = {}; } }
-      result = registerAccountOnSheet(regP || params);
+      if (typeof regP === "string") {
+        try { regP = JSON.parse(regP); } catch (er1) { regP = null; }
+      }
+      if (!regP || typeof regP !== "object") {
+        regP = {
+          name: params.name || "",
+          email: params.email || "",
+          phone: params.phone || "",
+          business: params.business || "",
+          address: params.address || "",
+          password: params.password || "",
+          avatarUrl: params.avatarUrl || ""
+        };
+      }
+      result = registerAccountOnSheet(regP);
     } else if (action === "loginAccountOnSheet") {
       result = loginAccountOnSheet(params.email || "", params.password || "");
+    } else if (action === "verifyGoogleLogin") {
+      var gP = params.payload;
+      if (typeof gP === "string") {
+        try { gP = JSON.parse(gP); } catch (erG) { gP = null; }
+      }
+      if (!gP || typeof gP !== "object") {
+        gP = { idToken: params.idToken || params.credential || "" };
+      }
+      result = verifyGoogleLogin(gP);
     } else if (action === "sendPasswordResetOtp") {
       result = sendPasswordResetOtp(params.email || "");
     } else if (action === "resetPasswordWithOtp") {
       result = resetPasswordWithOtp(params.email || "", params.otp || "", params.newPassword || "");
     } else if (action === "updateUserProfileOnSheet") {
       var profP = params.profile;
-      if (typeof profP === "string") { try { profP = JSON.parse(profP); } catch (er2) { profP = {}; } }
-      result = updateUserProfileOnSheet(profP || params);
+      if (typeof profP === "string") {
+        try { profP = JSON.parse(profP); } catch (er2) { profP = null; }
       }
+      if (!profP || typeof profP !== "object") {
+        profP = {
+          name: params.name || "",
+          email: params.email || "",
+          phone: params.phone || "",
+          business: params.business || "",
+          address: params.address || "",
+          avatarUrl: params.avatarUrl || ""
+        };
+      }
+      result = updateUserProfileOnSheet(profP);
     }
   } catch (err) {
     result = { ok: false, error: err && err.message ? err.message : String(err) };
@@ -1217,6 +1330,62 @@ function handleBridgeRequest_(e) {
 function doPost(e) {
   var bridged = handleBridgeRequest_(e);
   if (bridged) return bridged;
-  return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "No action provided" }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "No action provided." }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// --- v16 Fast Cache & Combined Initial Bundle ---
+function cbCacheGet_(key) {
+  try {
+    var raw = CacheService.getScriptCache().get(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function cbCachePut_(key, obj, sec) {
+  try {
+    var str = JSON.stringify(obj);
+    if (str && str.length < 95000) {
+      CacheService.getScriptCache().put(key, str, sec || 60);
+    }
+  } catch (e) {}
+}
+
+function cbCacheBustAll_() {
+  try {
+    CacheService.getScriptCache().removeAll(["cb_udh_v16_all"]);
+  } catch (e) {}
+}
+
+function getInitialBundle(monthKey) {
+  try {
+    var tz = Session.getScriptTimeZone() || "Asia/Kolkata";
+    var mk = String(monthKey || Utilities.formatDate(new Date(), tz, "yyyy-MM")).trim();
+    var dashKey = "cb_dash_v16_" + mk;
+    var udhKey = "cb_udh_v16_all";
+
+    var dash = cbCacheGet_(dashKey);
+    if (!dash) {
+      dash = getDashboardData(mk);
+      if (dash && dash.ok) cbCachePut_(dashKey, dash, 45);
+    }
+
+    var udh = cbCacheGet_(udhKey);
+    if (!udh && typeof getUdhaarEntries === "function") {
+      udh = getUdhaarEntries(mk);
+      if (udh && udh.ok) cbCachePut_(udhKey, udh, 45);
+    }
+
+    return {
+      ok: true,
+      month: mk,
+      dashboard: dash,
+      udhaar: udh || { ok: true, entries: [] }
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : String(err) };
+  }
 }

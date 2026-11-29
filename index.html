@@ -2543,7 +2543,9 @@
     }
     if (typeof updateBudgetUI === "function") updateBudgetUI();
     if (typeof filterTable === "function") filterTable();
-  }{
+  }
+
+  function enhanceNewEntryModalOnce() {
     var catInput = document.getElementById("newCategory");
     if (catInput && !document.getElementById("newPaymentMode")) {
       var col = catInput.closest(".col-7") || catInput.parentNode;
