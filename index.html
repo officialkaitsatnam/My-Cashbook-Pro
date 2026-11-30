@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v23.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v24.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -2247,7 +2247,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v23.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v24.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2455,7 +2455,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v23.0.0</span>
+                <span class="badge bg-dark">APK v24.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2494,7 +2494,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v23.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v24.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2504,7 +2504,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v23.0.0";
+  var APP_VERSION_STR = "v24.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3159,7 +3159,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v23.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v24.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3351,9 +3351,9 @@
 </script>
 
 <!-- ===================================================================== -->
-<!-- MY CASHBOOK PRO v23.0.0 — COMPLETE SUITE (POINTS A TO J)             -->
+<!-- MY CASHBOOK PRO v24.0.0 — UDHAAR BALANCE SYNC + ANALYTICS DIAGRAMS  -->
 <!-- ===================================================================== -->
-<style id="cb-pro-suite-v23-styles">
+<style id="cb-pro-suite-v24-styles">
   .cb-summary-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -3441,6 +3441,21 @@
     background: #f8fafc;
     cursor: pointer;
   }
+  .cb-analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  @media (max-width: 768px) {
+    .cb-analytics-grid { grid-template-columns: 1fr; }
+  }
+  .cb-diagram-box {
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #f8fafc;
+  }
   @media print {
     body * { visibility: hidden !important; }
     #cbUniversalPrintArea, #cbUniversalPrintArea * { visibility: visible !important; }
@@ -3449,20 +3464,20 @@
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
-      padding: 12px !important;
+      padding: 10px !important;
       background: #fff !important;
       color: #000 !important;
     }
   }
 </style>
 
-<!-- Universal Print / PDF Statement & Reports Modal (Points B, E, H, I) -->
+<!-- Universal Print / PDF Statement & Analytics Diagrams Modal -->
 <div class="modal fade" id="cbUniversalReportModal" tabindex="-1">
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg rounded-4">
       <div class="modal-header bg-primary text-white py-2 px-3">
         <h6 class="modal-title fw-bold m-0" id="cbReportModalTitle">
-          <i class="fa-solid fa-chart-column me-1 text-warning"></i> Complete Statement &amp; Reports
+          <i class="fa-solid fa-chart-column me-1 text-warning"></i> Monthly &amp; Yearly Analytics Statement
         </h6>
         <div class="d-flex flex-wrap align-items-center gap-1">
           <button type="button" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 text-dark" onclick="window.print()">
@@ -3476,14 +3491,12 @@
       </div>
       <div class="modal-body p-3 bg-light">
         <div class="d-flex flex-wrap gap-1 mb-3 no-print" id="cbReportTabsBar">
-          <button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold" onclick="window.openReportsHub('STATEMENT')">Full Statement</button>
+          <button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold" onclick="window.openReportsHub('STATEMENT')">Monthly + Analytics</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('YEARLY')">Yearly + Analytics</button>
           <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('DAILY')">Daily Report</button>
           <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('WEEKLY')">Weekly Report</button>
-          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('MONTHLY')">Monthly Report</button>
-          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('YEARLY')">Yearly Report</button>
           <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold" onclick="window.openReportsHub('INCOME')">Income Report</button>
           <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold" onclick="window.openReportsHub('EXPENSE')">Expense Report</button>
-          <button type="button" class="btn btn-sm btn-outline-dark rounded-pill fw-bold" onclick="window.openReportsHub('PNL')">Profit / Loss</button>
           <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold" onclick="window.openReportsHub('CATEGORY')">Category-wise</button>
           <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill fw-bold" onclick="window.openReportsHub('UDHAAR')">Party Udhaar</button>
           <button type="button" class="btn btn-sm btn-outline-info text-dark rounded-pill fw-bold" onclick="window.openReportsHub('MODES')">Cash vs UPI vs Bank</button>
@@ -3494,7 +3507,7 @@
   </div>
 </div>
 
-<!-- Custom Categories & Edit History Manager Modal (Points D, G) -->
+<!-- Custom Categories & Edit History Manager Modal -->
 <div class="modal fade" id="cbCategoryManagerModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
     <div class="modal-content border-0 shadow-lg rounded-4">
@@ -3546,16 +3559,16 @@
   </div>
 </div>
 
-<script id="cb-pro-suite-v23">
+<script id="cb-pro-suite-v24">
 (function() {
-  var VERSION_TAG = "v23.0.0";
-  var PIN_HASH_KEY = "cb_pin_sha256_v23";
-  var PIN_ATTEMPTS_KEY = "cb_pin_attempts_v23";
-  var PIN_LOCK_UNTIL_KEY = "cb_pin_lock_until_v23";
-  var CUSTOM_CATS_KEY = "cb_custom_categories_v23";
-  var EDIT_HISTORY_KEY = "cb_edit_history_v23";
-  var AUTO_BACKUP_KEY = "cb_auto_backup_latest_v23";
-  var LANG_KEY = "cb_ui_lang_v23";
+  var VERSION_TAG = "v24.0.0";
+  var PIN_HASH_KEY = "cb_pin_sha256_v24";
+  var PIN_ATTEMPTS_KEY = "cb_pin_attempts_v24";
+  var PIN_LOCK_UNTIL_KEY = "cb_pin_lock_until_v24";
+  var CUSTOM_CATS_KEY = "cb_custom_categories_v24";
+  var EDIT_HISTORY_KEY = "cb_edit_history_v24";
+  var AUTO_BACKUP_KEY = "cb_auto_backup_latest_v24";
+  var LANG_KEY = "cb_ui_lang_v24";
   var isSubmittingNewEntry = false;
   var activeReportRows = [];
   var activeReportTitle = "Statement";
@@ -3569,6 +3582,238 @@
     return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  // =====================================================================
+  // 1. UDHAAR SETTLEMENT -> MAIN STATEMENT & MAIN BALANCE INSTANT + SHEET SYNC
+  // =====================================================================
+  function recomputeAndSyncMainStatement(entries) {
+    if (!Array.isArray(entries)) return;
+    var running = 0;
+    var totCr = 0;
+    var totDr = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var cr = Number(entries[i].credit || 0);
+      var dr = Number(entries[i].debit || 0);
+      running += (cr - dr);
+      totCr += cr;
+      totDr += dr;
+      entries[i].balance = running;
+    }
+    window.allEntries = entries;
+
+    var elCr = document.getElementById("totalCredit");
+    var elDr = document.getElementById("totalDebit");
+    var elBal = document.getElementById("netBalance");
+    var elCnt = document.getElementById("entryCountBadge");
+    if (elCr) elCr.innerText = inr(totCr);
+    if (elDr) elDr.innerText = inr(totDr);
+    if (elBal) elBal.innerText = inr(running);
+    if (elCnt) elCnt.innerText = entries.length + " Entries";
+
+    if (typeof window.filterTable === "function") {
+      try { window.filterTable(); } catch (e) {}
+    } else if (typeof window.renderTable === "function") {
+      try { window.renderTable(entries); } catch (e) {}
+    }
+    if (typeof window.updateStatementSummaryCards === "function") {
+      try { window.updateStatementSummaryCards(); } catch (e) {}
+    }
+  }
+
+  // Patch settleUdhaarEntry so settling immediately adds to main balance & statement
+  // AND saves to Google Sheet via GAS + refreshes cloud dashboard data
+  var origSettleUdhaarEntry = window.settleUdhaarEntry;
+  window.settleUdhaarEntry = function(id) {
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var target = null;
+    var nextSettled = true;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(id)) {
+        target = list[i];
+        nextSettled = !Boolean(list[i].settled);
+        break;
+      }
+    }
+
+    if (typeof origSettleUdhaarEntry === "function") {
+      origSettleUdhaarEntry(id);
+    }
+
+    if (target) {
+      var marker = "[UDH_SETTLE:" + target.id + "]";
+      var curEntries = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries.slice() : [];
+      // Remove any prior entry with same marker
+      curEntries = curEntries.filter(function(item) {
+        return String(item.description || "").indexOf(marker) === -1;
+      });
+
+      if (nextSettled && Number(target.amount || 0) > 0) {
+        var amt = Number(target.amount || 0);
+        var isLena = (target.type === "LENA");
+        var nowD = new Date();
+        var isoDate = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+        var dispDate = (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : nowD.toLocaleString("en-IN");
+        var descText = "Udhaar Settled (" + (isLena ? "Received from " : "Paid to ") + (target.party || "Party") + (target.note ? " - " + target.note : "") + ") " + marker;
+
+        curEntries.push({
+          rowIndex: "udh_" + target.id,
+          date: dispDate,
+          rawDate: isoDate,
+          description: descText,
+          credit: isLena ? amt : 0,
+          debit: isLena ? 0 : amt,
+          balance: 0,
+          category: "Udhaar Settlement",
+          type: isLena ? "📈 CREDIT" : "📉 DEBIT"
+        });
+      }
+
+      recomputeAndSyncMainStatement(curEntries);
+
+      // Force a cloud reload after GAS finishes writing to the Month Sheet so formulas & balance match 100%
+      setTimeout(function() {
+        if (typeof window.loadData === "function") {
+          try { window.loadData(); } catch (e) {}
+        }
+      }, 1400);
+    }
+  };
+
+  // =====================================================================
+  // 2. ANALYTICS CHARTS & SVG DIAGRAMS FOR MONTHLY & YEARLY REPORTS
+  // =====================================================================
+  function buildAnalyticsDiagramsHtml(mode, entries, monthsList) {
+    if (mode === "YEARLY" && Array.isArray(monthsList) && monthsList.length > 0) {
+      var maxVal = 1;
+      monthsList.forEach(function(m) {
+        maxVal = Math.max(maxVal, Number(m.totalCredit || 0), Number(m.totalDebit || 0));
+      });
+
+      var barsSvg = "";
+      var w = Math.max(540, monthsList.length * 76);
+      var h = 210;
+      monthsList.forEach(function(m, idx) {
+        var x = 40 + idx * 72;
+        var crH = Math.round((Number(m.totalCredit || 0) / maxVal) * 130);
+        var drH = Math.round((Number(m.totalDebit || 0) / maxVal) * 130);
+        barsSvg +=
+          '<rect x="' + x + '" y="' + (155 - crH) + '" width="18" height="' + crH + '" rx="3" fill="#16a34a"></rect>' +
+          '<rect x="' + (x + 21) + '" y="' + (155 - drH) + '" width="18" height="' + drH + '" rx="3" fill="#dc2626"></rect>' +
+          '<text x="' + (x + 19) + '" y="174" font-size="9.5" text-anchor="middle" fill="#334155">' + esc(String(m.sheetName || "").slice(0, 7)) + '</text>';
+      });
+
+      return '<div class="cb-analytics-grid">' +
+        '<div class="cb-diagram-box">' +
+          '<div class="fw-bold small text-primary mb-1"><i class="fa-solid fa-chart-bar me-1"></i> Yearly Income (Green) vs Expense (Red) Bar Diagram</div>' +
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;">' +
+            '<line x1="30" y1="155" x2="' + (w - 10) + '" y2="155" stroke="#94a3b8" stroke-width="1.5"></line>' +
+            barsSvg +
+          '</svg>' +
+        '</div>' +
+        '<div class="cb-diagram-box">' +
+          '<div class="fw-bold small text-primary mb-1"><i class="fa-solid fa-chart-line me-1"></i> Closing Balance Trajectory Across Months</div>' +
+          buildBalanceLineSvg(monthsList.map(function(m) { return { label: String(m.sheetName || "").slice(0, 6), val: Number(m.totalBalance || 0) }; })) +
+        '</div>' +
+      '</div>';
+    }
+
+    // Monthly / Statement Analytics: Category Donut + Income vs Expense Breakdown
+    var incTot = 0, expTot = 0;
+    var catExp = {};
+    (entries || []).forEach(function(e) {
+      var cr = Number(e.credit || 0);
+      var dr = Number(e.debit || 0);
+      incTot += cr;
+      expTot += dr;
+      if (dr > 0) {
+        var c = e.category || "General";
+        catExp[c] = (catExp[c] || 0) + dr;
+      }
+    });
+
+    var cats = Object.keys(catExp).sort(function(a, b) { return catExp[b] - catExp[a]; }).slice(0, 6);
+    var palette = ["#0b49b8", "#16a34a", "#ea580c", "#9333ea", "#0891b2", "#dc2626"];
+    var totalExpForDonut = cats.reduce(function(acc, k) { return acc + catExp[k]; }, 0) || 1;
+    var circ = 2 * Math.PI * 42;
+    var offset = 0;
+    var slicesSvg = "";
+    var legendHtml = "";
+
+    cats.forEach(function(k, i) {
+      var val = catExp[k];
+      var frac = val / totalExpForDonut;
+      var dash = frac * circ;
+      var col = palette[i % palette.length];
+      slicesSvg += '<circle cx="60" cy="60" r="42" fill="none" stroke="' + col + '" stroke-width="18" ' +
+        'stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '" stroke-dashoffset="' + (-offset).toFixed(1) + '" transform="rotate(-90 60 60)"></circle>';
+      offset += dash;
+      legendHtml += '<div class="d-flex justify-content-between small mb-1">' +
+        '<span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + col + ';margin-right:6px;"></span>' + esc(k) + '</span>' +
+        '<span class="fw-bold">' + inr(val) + ' (' + Math.round(frac * 100) + '%)</span>' +
+      '</div>';
+    });
+
+    var maxIE = Math.max(incTot, expTot, 1);
+    var incPct = Math.round((incTot / maxIE) * 100);
+    var expPct = Math.round((expTot / maxIE) * 100);
+    var netSav = incTot - expTot;
+
+    return '<div class="cb-analytics-grid">' +
+      '<div class="cb-diagram-box">' +
+        '<div class="fw-bold small text-primary mb-2"><i class="fa-solid fa-chart-pie me-1"></i> Expense Category Diagram</div>' +
+        '<div class="d-flex align-items-center gap-3">' +
+          '<svg viewBox="0 0 120 120" style="width:110px;height:110px;flex-shrink:0;">' +
+            '<circle cx="60" cy="60" r="42" fill="none" stroke="#e2e8f0" stroke-width="18"></circle>' +
+            (slicesSvg || '<circle cx="60" cy="60" r="42" fill="none" stroke="#94a3b8" stroke-width="18"></circle>') +
+            '<text x="60" y="63" font-size="11" font-weight="800" text-anchor="middle" fill="#0f172a">EXP</text>' +
+          '</svg>' +
+          '<div class="flex-grow-1">' + (legendHtml || '<div class="small text-muted">No expense categories in this period.</div>') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cb-diagram-box">' +
+        '<div class="fw-bold small text-primary mb-2"><i class="fa-solid fa-scale-balanced me-1"></i> Cashflow Ratio &amp; Net Position Diagram</div>' +
+        '<div class="mb-2">' +
+          '<div class="d-flex justify-content-between small fw-bold text-success"><span>Total Credit / Income</span><span>' + inr(incTot) + '</span></div>' +
+          '<div class="progress" style="height:10px;"><div class="progress-bar bg-success" style="width:' + incPct + '%"></div></div>' +
+        '</div>' +
+        '<div class="mb-2">' +
+          '<div class="d-flex justify-content-between small fw-bold text-danger"><span>Total Debit / Expense</span><span>' + inr(expTot) + '</span></div>' +
+          '<div class="progress" style="height:10px;"><div class="progress-bar bg-danger" style="width:' + expPct + '%"></div></div>' +
+        '</div>' +
+        '<div class="p-2 rounded bg-white border d-flex justify-content-between align-items-center small mt-2">' +
+          '<span class="fw-bold">Net Cashflow (Credit - Debit):</span>' +
+          '<span class="fw-bold ' + (netSav >= 0 ? "text-success" : "text-danger") + '">' + inr(netSav) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildBalanceLineSvg(pts) {
+    if (!pts || !pts.length) return '<div class="small text-muted">No trend data.</div>';
+    var vals = pts.map(function(p) { return p.val; });
+    var minV = Math.min.apply(null, vals);
+    var maxV = Math.max.apply(null, vals);
+    if (minV === maxV) { minV -= 100; maxV += 100; }
+    var w = 420, h = 165;
+    var coords = pts.map(function(p, idx) {
+      var x = 35 + (idx / Math.max(pts.length - 1, 1)) * (w - 60);
+      var y = 135 - ((p.val - minV) / (maxV - minV)) * 105;
+      return { x: x, y: y, label: p.label, val: p.val };
+    });
+    var polyPts = coords.map(function(c) { return c.x.toFixed(1) + "," + c.y.toFixed(1); }).join(" ");
+    var dots = coords.map(function(c) {
+      return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4" fill="#0b49b8"></circle>' +
+        '<text x="' + c.x.toFixed(1) + '" y="154" font-size="9" text-anchor="middle" fill="#475569">' + esc(c.label) + '</text>';
+    }).join("");
+
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;">' +
+      '<polyline fill="none" stroke="#0b49b8" stroke-width="2.5" points="' + polyPts + '"></polyline>' +
+      dots +
+    '</svg>';
+  }
+
+  // =====================================================================
+  // 3. OTHER FEATURES (PIN SHA-256, SUMMARY STRIP, NUMPAD, CATEGORIES, REPORTS)
+  // =====================================================================
   async function sha256Hex(text) {
     try {
       if (window.crypto && crypto.subtle && window.TextEncoder) {
@@ -3580,18 +3825,6 @@
     for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
     return "fallback_" + Math.abs(h);
   }
-
-  (async function migrateLegacyPin() {
-    try {
-      var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
-      var raw = localStorage.getItem(legacyKey);
-      if (raw && /^\d{6}$/.test(raw.trim())) {
-        var hashed = await sha256Hex(raw.trim());
-        localStorage.setItem(PIN_HASH_KEY, hashed);
-        localStorage.setItem(legacyKey, "HASHED_PROTECTED");
-      }
-    } catch (e) {}
-  })();
 
   window.hasHashedPin = function() {
     var h = localStorage.getItem(PIN_HASH_KEY) || "";
@@ -3614,13 +3847,9 @@
     var lockUntil = Number(localStorage.getItem(PIN_LOCK_UNTIL_KEY) || 0);
     if (lockUntil > Date.now()) {
       var secs = Math.ceil((lockUntil - Date.now()) / 1000);
-      if (errEl) {
-        errEl.style.display = "block";
-        errEl.innerText = "Too many wrong attempts. Locked for " + secs + "s.";
-      }
+      if (errEl) { errEl.style.display = "block"; errEl.innerText = "Too many wrong attempts. Locked for " + secs + "s."; }
       return;
     }
-
     var inp = document.getElementById("unlockPinInput");
     var entered = (inp && inp.value || "").trim();
     var storedHash = localStorage.getItem(PIN_HASH_KEY) || "";
@@ -3629,8 +3858,7 @@
 
     var ok = false;
     if (storedHash) {
-      var enteredHash = await sha256Hex(entered);
-      ok = (enteredHash === storedHash);
+      ok = ((await sha256Hex(entered)) === storedHash);
     } else if (/^\d{6}$/.test(legacyPin)) {
       ok = (entered === legacyPin);
       if (ok) {
@@ -3652,63 +3880,10 @@
       if (attempts >= 5) {
         localStorage.setItem(PIN_LOCK_UNTIL_KEY, String(Date.now() + 60 * 1000));
         localStorage.setItem(PIN_ATTEMPTS_KEY, "0");
-        if (errEl) {
-          errEl.style.display = "block";
-          errEl.innerText = "5 wrong attempts! Temporarily locked for 60 seconds.";
-        }
+        if (errEl) { errEl.style.display = "block"; errEl.innerText = "5 wrong attempts! Locked for 60 seconds."; }
       } else {
-        if (errEl) {
-          errEl.style.display = "block";
-          errEl.innerText = "Incorrect PIN. Attempts remaining: " + (5 - attempts);
-        }
+        if (errEl) { errEl.style.display = "block"; errEl.innerText = "Incorrect PIN. Attempts left: " + (5 - attempts); }
       }
-    }
-  };
-
-  function enhanceForgotPinVerification() {
-    var wrap = document.getElementById("forgotPinPanelWrap");
-    if (!wrap || wrap.dataset.v23Verified === "1") return;
-    wrap.dataset.v23Verified = "1";
-    wrap.innerHTML =
-      '<div class="p-3 rounded-3 bg-black bg-opacity-50 border border-secondary mb-3">' +
-        '<div class="small fw-bold text-warning mb-1"><i class="fa-solid fa-user-shield me-1"></i>Account Verification Required</div>' +
-        '<div class="small text-light mb-2">Verify your registered Email &amp; Password to reset PIN:</div>' +
-        '<input type="email" id="fpVerifyEmail" class="form-control form-control-sm mb-2" placeholder="Registered Email (e.g. kaitsatnam@gmail.com)">' +
-        '<input type="password" id="fpVerifyPass" class="form-control form-control-sm mb-2" placeholder="Account Password">' +
-        '<div id="fpVerifyStatus" class="small text-warning mb-2"></div>' +
-        '<div class="d-flex gap-2">' +
-          '<button type="button" class="btn btn-secondary btn-sm w-50" onclick="closeForgotPinPanel()">Back</button>' +
-          '<button type="button" class="btn btn-warning btn-sm w-50 fw-bold text-dark" onclick="verifyAccountAndResetPin()">Verify &amp; Reset PIN</button>' +
-        '</div>' +
-      '</div>';
-  }
-
-  window.verifyAccountAndResetPin = function() {
-    var em = (document.getElementById("fpVerifyEmail").value || "").trim();
-    var pw = (document.getElementById("fpVerifyPass").value || "").trim();
-    var st = document.getElementById("fpVerifyStatus");
-    if (!em || !pw) {
-      if (st) st.innerText = "Enter both registered email and password.";
-      return;
-    }
-    if (st) st.innerText = "Verifying account on Google Sheet...";
-    if (typeof runBackend === "function") {
-      runBackend("loginAccountOnSheet", [em, pw], function(res) {
-        if (res && res.ok) {
-          localStorage.removeItem(PIN_HASH_KEY);
-          var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
-          localStorage.removeItem(legacyKey);
-          localStorage.setItem(PIN_ATTEMPTS_KEY, "0");
-          localStorage.removeItem(PIN_LOCK_UNTIL_KEY);
-          var ov = document.getElementById("pinLockOverlay");
-          if (ov) ov.style.display = "none";
-          alert("Account verified! Old PIN removed. Set your new 6-digit PIN in Profile > Security.");
-        } else {
-          if (st) st.innerText = (res && res.error) || "Invalid email or password.";
-        }
-      }, function() {
-        if (st) st.innerText = "Unable to verify online right now. Check internet.";
-      });
     }
   };
 
@@ -3725,13 +3900,12 @@
       if (msgEl) msgEl.innerHTML = "<span class='text-danger fw-bold'>Both PIN fields must match.</span>";
       return;
     }
-    var hashed = await sha256Hex(p1);
-    localStorage.setItem(PIN_HASH_KEY, hashed);
+    localStorage.setItem(PIN_HASH_KEY, await sha256Hex(p1));
     var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
     localStorage.setItem(legacyKey, "HASHED_PROTECTED");
     document.getElementById("profPinNewInput").value = "";
     document.getElementById("profPinConfirmInput").value = "";
-    if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-shield-check me-1'></i>6-Digit PIN encrypted (SHA-256) &amp; saved!</span>";
+    if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'>6-Digit PIN encrypted (SHA-256) &amp; saved!</span>";
   };
 
   window.disableProfilePinLock = function() {
@@ -3767,11 +3941,7 @@
   window.updateStatementSummaryCards = function() {
     injectStatementSummaryStrip();
     var list = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
-    var opening = 0;
-    var monthInc = 0;
-    var monthExp = 0;
-    var todayCr = 0;
-    var todayDr = 0;
+    var opening = 0, monthInc = 0, monthExp = 0, todayCr = 0, todayDr = 0;
     var d = new Date();
     var todayIso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 
@@ -3780,16 +3950,9 @@
       var dr = Number(item.debit || 0);
       var isOp = String(item.category || "").toLowerCase().indexOf("opening") !== -1 ||
                  String(item.description || "").toLowerCase().indexOf("opening balance") !== -1;
-      if (isOp) {
-        opening += (cr - dr);
-      } else {
-        monthInc += cr;
-        monthExp += dr;
-      }
-      if (String(item.rawDate || "").slice(0, 10) === todayIso) {
-        todayCr += cr;
-        todayDr += dr;
-      }
+      if (isOp) opening += (cr - dr);
+      else { monthInc += cr; monthExp += dr; }
+      if (String(item.rawDate || "").slice(0, 10) === todayIso) { todayCr += cr; todayDr += dr; }
     });
 
     var elOp = document.getElementById("cbStatOpening");
@@ -3800,8 +3963,6 @@
     if (elTd) elTd.innerHTML = '<span class="text-success">+' + inr(todayCr) + '</span> / <span class="text-danger">-' + inr(todayDr) + '</span>';
     if (elIn) elIn.innerText = inr(monthInc);
     if (elEx) elEx.innerText = inr(monthExp);
-
-    checkBudgetNotifications(monthExp);
     saveAutomaticLocalBackup();
   };
 
@@ -3821,8 +3982,8 @@
 
   function enhanceNewEntryExperience() {
     var form = document.getElementById("newEntryForm");
-    if (!form || form.dataset.v23Enhanced === "1") return;
-    form.dataset.v23Enhanced = "1";
+    if (!form || form.dataset.v24Enhanced === "1") return;
+    form.dataset.v24Enhanced = "1";
 
     var typeHidden = document.getElementById("entryType");
     if (typeHidden) {
@@ -3837,7 +3998,6 @@
     var amtInp = document.getElementById("newAmount");
     if (amtInp) {
       amtInp.setAttribute("inputmode", "decimal");
-      amtInp.setAttribute("min", "0.01");
       var pad = document.createElement("div");
       pad.className = "cb-numpad-grid";
       ["7","8","9","C","4","5","6","⌫","1","2","3","00","0",".","+100","+500"].forEach(function(k) {
@@ -3871,10 +4031,7 @@
     if (tEl) tEl.value = isCr ? "CREDIT" : "DEBIT";
     if (hdr) hdr.className = "modal-header text-white " + (isCr ? "bg-success" : "bg-danger");
     if (lbl) lbl.innerText = isCr ? "New Income (Credit +)" : "New Expense (Debit -)";
-    if (aLbl) {
-      aLbl.className = "form-label small fw-bold " + (isCr ? "text-success" : "text-danger");
-      aLbl.innerText = isCr ? "Income Amount (₹)" : "Expense Amount (₹)";
-    }
+    if (aLbl) { aLbl.className = "form-label small fw-bold " + (isCr ? "text-success" : "text-danger"); aLbl.innerText = isCr ? "Income Amount (₹)" : "Expense Amount (₹)"; }
     if (sBtn) sBtn.className = "btn px-4 " + (isCr ? "btn-success" : "btn-danger");
     if (cBtn) cBtn.className = "cb-type-pill" + (isCr ? " active-credit" : "");
     if (dBtn) dBtn.className = "cb-type-pill" + (!isCr ? " active-debit" : "");
@@ -3885,228 +4042,11 @@
     if (e && e.preventDefault) e.preventDefault();
     if (isSubmittingNewEntry) return;
     var amt = parseFloat((document.getElementById("newAmount") || {}).value || "0");
-    if (isNaN(amt) || amt <= 0) {
-      alert("Please enter a valid positive amount greater than 0.");
-      return;
-    }
+    if (isNaN(amt) || amt <= 0) { alert("Please enter a valid positive amount."); return; }
     isSubmittingNewEntry = true;
     setTimeout(function() { isSubmittingNewEntry = false; }, 3500);
-    if (typeof origHandleNewEntrySubmit === "function") {
-      origHandleNewEntrySubmit(e);
-    }
+    if (typeof origHandleNewEntrySubmit === "function") origHandleNewEntrySubmit(e);
   };
-
-  function enhanceEditModalExperience() {
-    var form = document.getElementById("editForm");
-    if (!form || form.dataset.v23Edit === "1") return;
-    form.dataset.v23Edit = "1";
-
-    var diffBox = document.createElement("div");
-    diffBox.id = "cbEditDiffPreview";
-    diffBox.className = "p-2 rounded-3 bg-white border small mb-3";
-    diffBox.innerHTML = "<div class='fw-bold text-primary mb-1'>Change Preview (Old vs New)</div><div id='cbEditDiffBody' class='text-muted'>Modify any field to see difference.</div>";
-
-    var footer = form.querySelector(".d-flex.justify-content-end");
-    if (footer) {
-      footer.insertAdjacentElement("beforebegin", diffBox);
-      var delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "btn btn-outline-danger me-auto";
-      delBtn.innerHTML = '<i class="fa-solid fa-trash me-1"></i> Delete';
-      delBtn.onclick = function() {
-        var rIdx = (document.getElementById("editRowIndex") || {}).value;
-        if (rIdx && typeof window.deleteEntry === "function") {
-          var mEl = document.getElementById("editModal");
-          if (mEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(mEl).hide();
-          window.deleteEntry(rIdx);
-        }
-      };
-      footer.prepend(delBtn);
-    }
-
-    ["editDate", "editDescription", "editCategory", "editCredit", "editDebit"].forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) el.addEventListener("input", updateEditDiffPreview);
-    });
-  }
-
-  function updateEditDiffPreview() {
-    var rIdx = Number((document.getElementById("editRowIndex") || {}).value || 0);
-    var orig = (typeof allEntries !== "undefined" && Array.isArray(allEntries))
-      ? allEntries.find(function(x) { return Number(x.rowIndex) === rIdx; })
-      : null;
-    var body = document.getElementById("cbEditDiffBody");
-    if (!orig || !body) return;
-    var nDesc = (document.getElementById("editDescription") || {}).value || "";
-    var nCat = (document.getElementById("editCategory") || {}).value || "";
-    var nCr = Number((document.getElementById("editCredit") || {}).value || 0);
-    var nDr = Number((document.getElementById("editDebit") || {}).value || 0);
-    body.innerHTML =
-      "<div><strong>Old:</strong> " + esc(orig.description) + " (" + esc(orig.category) + ") | Cr: " + inr(orig.credit) + " | Dr: " + inr(orig.debit) + "</div>" +
-      "<div class='text-primary mt-1'><strong>New:</strong> " + esc(nDesc) + " (" + esc(nCat) + ") | Cr: " + inr(nCr) + " | Dr: " + inr(nDr) + "</div>";
-  }
-
-  var origHandleEditSubmit = window.handleEditSubmit;
-  window.handleEditSubmit = function(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    if (!confirm("Confirm updating this transaction on Google Sheet?")) return;
-    var rIdx = Number((document.getElementById("editRowIndex") || {}).value || 0);
-    var orig = (typeof allEntries !== "undefined" && Array.isArray(allEntries))
-      ? allEntries.find(function(x) { return Number(x.rowIndex) === rIdx; })
-      : null;
-    if (orig) {
-      try {
-        var hist = JSON.parse(localStorage.getItem(EDIT_HISTORY_KEY) || "[]");
-        hist.unshift({
-          at: new Date().toLocaleString("en-IN"),
-          rowIndex: rIdx,
-          oldDesc: orig.description,
-          newDesc: (document.getElementById("editDescription") || {}).value || "",
-          oldAmt: Math.max(Number(orig.credit || 0), Number(orig.debit || 0)),
-          newAmt: Math.max(Number((document.getElementById("editCredit") || {}).value || 0), Number((document.getElementById("editDebit") || {}).value || 0))
-        });
-        localStorage.setItem(EDIT_HISTORY_KEY, JSON.stringify(hist.slice(0, 50)));
-      } catch (err) {}
-    }
-    if (typeof origHandleEditSubmit === "function") origHandleEditSubmit(e);
-  };
-
-  window.deleteEntry = function(rowIndex) {
-    if (!confirm("Delete this entry permanently from Google Sheet?")) return;
-    var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
-    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-      window.allEntries = allEntries.filter(function(item) { return Number(item.rowIndex) !== Number(rowIndex); });
-      if (typeof filterTable === "function") filterTable();
-      window.updateStatementSummaryCards();
-    }
-    if (typeof runBackend === "function") {
-      runBackend("deleteTransaction", [rowIndex, m], function(res) {
-        if (!res || res.ok === false) {
-          alert("Server delete error: " + ((res && res.error) || "Unknown"));
-        }
-        if (typeof loadData === "function") loadData();
-      });
-    }
-  };
-
-  function enhanceUdhaarSection() {
-    var uBody = document.getElementById("udhaarTableBody");
-    if (!uBody) return;
-    var card = uBody.closest(".ledger-card");
-    var topBar = card ? card.querySelector(".ledger-top-bar") : null;
-    if (topBar && !document.getElementById("cbUdhaarToolsWrap")) {
-      var wrap = document.createElement("div");
-      wrap.id = "cbUdhaarToolsWrap";
-      wrap.className = "d-flex flex-wrap gap-1 ms-auto";
-      wrap.innerHTML =
-        '<button type="button" class="btn btn-sm btn-light fw-bold" onclick="window.togglePartyWiseUdhaarCards()"><i class="fa-solid fa-users me-1"></i> Party Accounts</button>' +
-        '<button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="window.openReportsHub(\'UDHAAR\')"><i class="fa-solid fa-print me-1"></i> Statement / PDF</button>';
-      topBar.appendChild(wrap);
-    }
-
-    uBody.querySelectorAll("tr").forEach(function(tr) {
-      var act = tr.querySelector("td:last-child");
-      if (!act || act.dataset.v23Actions === "1") return;
-      var m = (act.innerHTML || "").match(/['"]([A-Za-z0-9_-]{4,})['"]/);
-      if (!m) return;
-      act.dataset.v23Actions = "1";
-      var id = m[1];
-
-      var pBtn = document.createElement("button");
-      pBtn.type = "button";
-      pBtn.className = "btn btn-sm btn-outline-primary ms-1";
-      pBtn.title = "Partial Payment";
-      pBtn.innerHTML = '<i class="fa-solid fa-coins"></i>';
-      pBtn.onclick = function() { window.udhaarPartialPay(id); };
-      act.appendChild(pBtn);
-
-      var wBtn = document.createElement("button");
-      wBtn.type = "button";
-      wBtn.className = "btn btn-sm btn-outline-success ms-1";
-      wBtn.title = "WhatsApp Reminder";
-      wBtn.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
-      wBtn.onclick = function() { window.sendWhatsAppUdhaarReminder(id); };
-      act.appendChild(wBtn);
-    });
-  }
-
-  window.udhaarPartialPay = function(entryId) {
-    if (typeof readUdhaarList !== "function" || typeof writeUdhaarList !== "function") return;
-    var list = readUdhaarList();
-    var idx = list.findIndex(function(x) { return String(x.id) === String(entryId); });
-    if (idx === -1) return;
-    var cur = Number(list[idx].amount || 0);
-    var val = prompt("Pending Balance: ₹" + cur + "\nEnter Partial Paid / Received Amount:", "");
-    if (val === null) return;
-    var paid = parseFloat(val);
-    if (isNaN(paid) || paid <= 0 || paid >= cur) {
-      alert("Enter amount > 0 and < ₹" + cur);
-      return;
-    }
-    list[idx].amount = cur - paid;
-    list[idx].note = ((list[idx].note || "") + " [Partial ₹" + paid + " on " + new Date().toLocaleDateString("en-IN") + "]").trim();
-    writeUdhaarList(list);
-    if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-    enhanceUdhaarSection();
-    if (typeof syncUdhaarFromCloud === "function") syncUdhaarFromCloud(true);
-  };
-
-  window.sendWhatsAppUdhaarReminder = function(entryId) {
-    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
-    var it = list.find(function(x) { return String(x.id) === String(entryId); });
-    if (!it) return;
-    var dir = (it.type === "LENA") ? "aapko ₹" + it.amount + " dene hain (Lena Hai)" : "aapke ₹" + it.amount + " baki hain (Dena Hai)";
-    var msg = "Namaste " + (it.party || "") + " ji,\nMy Cashbook Pro Reminder:\n" + dir + ".\nNote: " + (it.note || "-") + "\nDate: " + (it.dateTime || "") + "\n— Satnam Kait";
-    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
-  };
-
-  window.togglePartyWiseUdhaarCards = function() {
-    var existing = document.getElementById("cbPartyUdhaarCards");
-    if (existing) { existing.remove(); return; }
-    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
-    var map = {};
-    list.forEach(function(r) {
-      if (r.settled) return;
-      var p = String(r.party || "Unknown").trim();
-      if (!map[p]) map[p] = { lena: 0, dena: 0, count: 0 };
-      if (r.type === "LENA") map[p].lena += Number(r.amount || 0);
-      else map[p].dena += Number(r.amount || 0);
-      map[p].count += 1;
-    });
-    var box = document.createElement("div");
-    box.id = "cbPartyUdhaarCards";
-    box.className = "p-3 bg-light border-bottom";
-    var parties = Object.keys(map).sort();
-    box.innerHTML = "<div class='fw-bold small text-primary mb-2'>Party-wise Net Pending Accounts (" + parties.length + ")</div>" +
-      (parties.length ? "<div class='row g-2'>" + parties.map(function(p) {
-        var net = map[p].lena - map[p].dena;
-        return "<div class='col-12 col-md-4'><div class='p-2 bg-white border rounded-3 d-flex justify-content-between align-items-center'>" +
-          "<div><div class='fw-bold small'>" + esc(p) + "</div><div class='text-muted' style='font-size:11px;'>" + map[p].count + " pending entries</div></div>" +
-          "<div class='fw-bold small " + (net >= 0 ? "text-success" : "text-danger") + "'>" + (net >= 0 ? "Lena " : "Dena ") + inr(Math.abs(net)) + "</div>" +
-        "</div></div>";
-      }).join("") + "</div>" : "<div class='small text-muted'>No pending party balances.</div>");
-    var uBody = document.getElementById("udhaarTableBody");
-    var parent = uBody ? uBody.closest(".ledger-body-pad") : null;
-    if (parent) parent.prepend(box);
-  };
-
-  var lastBudgetMilestone = 0;
-  function checkBudgetNotifications(monthExp) {
-    var budget = 0;
-    try {
-      var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
-      budget = Number(localStorage.getItem("cashbook_budget_" + m) || localStorage.getItem("monthlyBudgetLimit") || 0);
-    } catch (e) {}
-    if (!budget || budget <= 0) return;
-    var pct = Math.round((monthExp / budget) * 100);
-    var milestone = pct >= 100 ? 100 : (pct >= 90 ? 90 : (pct >= 75 ? 75 : (pct >= 50 ? 50 : 0)));
-    if (milestone > 0 && milestone > lastBudgetMilestone) {
-      lastBudgetMilestone = milestone;
-      if (typeof showAlert === "function") {
-        showAlert("Budget Alert: You have used " + pct + "% (" + inr(monthExp) + " of " + inr(budget) + ")!");
-      }
-    }
-  }
 
   function getCustomCategories() {
     try {
@@ -4115,7 +4055,7 @@
     } catch (e) {}
     return [
       { name: "Shop Income", type: "INCOME", icon: "fa-store", color: "#16a34a" },
-      { name: "Salary / Income", type: "INCOME", icon: "fa-wallet", color: "#15803d" },
+      { name: "Udhaar Settlement", type: "INCOME", icon: "fa-handshake", color: "#0b49b8" },
       { name: "Electricity Bill", type: "EXPENSE", icon: "fa-bolt", color: "#ea580c" },
       { name: "Petrol", type: "EXPENSE", icon: "fa-gas-pump", color: "#dc2626" },
       { name: "Food & Dining", type: "EXPENSE", icon: "fa-utensils", color: "#d97706" },
@@ -4147,22 +4087,10 @@
     renderCustomCategoryList();
   };
 
-  window.renameCustomCategory = function(idx) {
-    var list = getCustomCategories();
-    if (!list[idx]) return;
-    var next = prompt("Rename Category (existing records remain safe):", list[idx].name);
-    if (next && next.trim()) {
-      list[idx].name = next.trim();
-      localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
-      syncCustomCategoriesToDatalist();
-      renderCustomCategoryList();
-    }
-  };
-
   window.deleteCustomCategory = function(idx) {
     var list = getCustomCategories();
     if (!list[idx]) return;
-    if (!confirm("Delete category '" + list[idx].name + "'? Old entries will stay safe.")) return;
+    if (!confirm("Delete category '" + list[idx].name + "'?")) return;
     list.splice(idx, 1);
     localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
     syncCustomCategoriesToDatalist();
@@ -4172,9 +4100,8 @@
   function syncCustomCategoriesToDatalist() {
     var dl = document.getElementById("catOptions");
     if (!dl) return;
-    var list = getCustomCategories();
     var existing = new Set(Array.from(dl.options).map(function(o) { return o.value.toLowerCase(); }));
-    list.forEach(function(c) {
+    getCustomCategories().forEach(function(c) {
       if (!existing.has(c.name.toLowerCase())) {
         var opt = document.createElement("option");
         opt.value = c.name;
@@ -4191,8 +4118,7 @@
       "<div class='d-flex flex-wrap gap-2'>" + list.map(function(c, i) {
         return "<div class='cb-cat-chip' style='border-color:" + esc(c.color) + ";'>" +
           "<i class='fa-solid " + esc(c.icon) + "' style='color:" + esc(c.color) + ";'></i>" +
-          "<span>" + esc(c.name) + " <small class='text-muted'>(" + esc(c.type) + ")</small></span>" +
-          "<button type='button' class='btn btn-link btn-sm p-0 ms-1 text-primary' onclick='window.renameCustomCategory(" + i + ")'><i class='fa-solid fa-pen'></i></button>" +
+          "<span>" + esc(c.name) + "</span>" +
           "<button type='button' class='btn btn-link btn-sm p-0 ms-1 text-danger' onclick='window.deleteCustomCategory(" + i + ")'><i class='fa-solid fa-trash'></i></button>" +
         "</div>";
       }).join("") + "</div>";
@@ -4203,10 +4129,10 @@
     if (!box) return;
     var hist = [];
     try { hist = JSON.parse(localStorage.getItem(EDIT_HISTORY_KEY) || "[]"); } catch (e) {}
-    box.innerHTML = "<div class='fw-bold small text-dark mb-2'><i class='fa-solid fa-clock-rotate-left me-1 text-primary'></i>Transaction Edit History (" + hist.length + ")</div>" +
-      (hist.length ? "<div class='table-responsive'><table class='table table-sm table-bordered mb-0' style='font-size:11px;'><thead><tr><th>Time</th><th>Row</th><th>Old</th><th>New</th></tr></thead><tbody>" +
-        hist.slice(0, 15).map(function(h) {
-          return "<tr><td>" + esc(h.at) + "</td><td>#" + esc(h.rowIndex) + "</td><td>" + esc(h.oldDesc) + " (" + inr(h.oldAmt) + ")</td><td>" + esc(h.newDesc) + " (" + inr(h.newAmt) + ")</td></tr>";
+    box.innerHTML = "<div class='fw-bold small text-dark mb-2'>Recent Edit History (" + hist.length + ")</div>" +
+      (hist.length ? "<div class='table-responsive'><table class='table table-sm table-bordered mb-0' style='font-size:11px;'><thead><tr><th>Time</th><th>Old</th><th>New</th></tr></thead><tbody>" +
+        hist.slice(0, 12).map(function(h) {
+          return "<tr><td>" + esc(h.at) + "</td><td>" + esc(h.oldDesc) + " (" + inr(h.oldAmt) + ")</td><td>" + esc(h.newDesc) + " (" + inr(h.newAmt) + ")</td></tr>";
         }).join("") + "</tbody></table></div>" : "<div class='small text-muted'>No edits recorded yet.</div>");
   }
 
@@ -4224,21 +4150,37 @@
 
     var headerHtml =
       "<div style='display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b49b8;padding-bottom:8px;margin-bottom:10px;'>" +
-        "<div><h5 style='margin:0;color:#0b49b8;font-weight:800;'>My Cashbook Pro — " + esc(reportKind) + " REPORT (" + esc(tabName) + ")</h5>" +
+        "<div><h5 style='margin:0;color:#0b49b8;font-weight:800;'>My Cashbook Pro — " + esc(reportKind) + " ANALYTICS &amp; STATEMENT (" + esc(tabName) + ")</h5>" +
         "<div style='font-size:11px;color:#475569;'>Owner: Satnam Kait | kaitsatnam@gmail.com</div></div>" +
         "<div style='text-align:right;font-size:11px;color:#64748b;'>Generated: " + esc(new Date().toLocaleString("en-IN")) + "</div>" +
       "</div>";
 
     var footerHtml =
       "<div style='margin-top:10px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;'>" +
-        "<span>My Cashbook Pro Official Financial Report</span>" +
+        "<span>My Cashbook Pro Official Financial Analytics Report</span>" +
         "<span>&copy; 2026 Satnam Kait &bull; APK " + VERSION_TAG + "</span>" +
       "</div>";
 
     activeReportTitle = "Cashbook-" + reportKind + "-Report";
     activeReportRows = [];
 
-    if (reportKind === "UDHAAR") {
+    if (reportKind === "YEARLY") {
+      area.innerHTML = headerHtml + "<div class='p-3 text-center text-muted'>Loading Yearly analytics &amp; diagrams from Google Sheet...</div>" + footerHtml;
+      if (typeof runBackend === "function") {
+        runBackend("getAllMonthsOverview", [], function(res) {
+          var ms = (res && res.months) || [];
+          activeReportRows = [["Month Sheet","Total Credit","Total Debit","Closing Balance"]].concat(
+            ms.map(function(m) { return [m.sheetName, m.totalCredit, m.totalDebit, m.totalBalance]; })
+          );
+          area.innerHTML = headerHtml +
+            buildAnalyticsDiagramsHtml("YEARLY", entries, ms) +
+            "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>Month Sheet</th><th class='text-end'>Total Credit</th><th class='text-end'>Total Debit</th><th class='text-end'>Closing Balance</th></tr></thead><tbody>" +
+            ms.map(function(m) {
+              return "<tr><td class='fw-bold'>" + esc(m.sheetName) + "</td><td class='text-end text-success'>" + inr(m.totalCredit) + "</td><td class='text-end text-danger'>" + inr(m.totalDebit) + "</td><td class='text-end fw-bold'>" + inr(m.totalBalance) + "</td></tr>";
+            }).join("") + "</tbody></table>" + footerHtml;
+        });
+      }
+    } else if (reportKind === "UDHAAR") {
       var uList = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
       activeReportRows = [["S.No","Date","Party","Note","Type","Amount","Status"]].concat(
         uList.map(function(u, i) { return [i+1, u.dateTime, u.party, u.note, u.type, u.amount, u.settled ? "PAID" : "PENDING"]; })
@@ -4263,6 +4205,7 @@
         cKeys.map(function(k) { return [k, cMap[k].count, cMap[k].cr, cMap[k].dr, cMap[k].cr - cMap[k].dr]; })
       );
       area.innerHTML = headerHtml +
+        buildAnalyticsDiagramsHtml("CATEGORY", entries, []) +
         "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>Category</th><th class='text-center'>Entries</th><th class='text-end'>Total Credit</th><th class='text-end'>Total Debit</th><th class='text-end'>Net</th></tr></thead><tbody>" +
         cKeys.map(function(k) {
           return "<tr><td class='fw-bold'>" + esc(k) + "</td><td class='text-center'>" + cMap[k].count + "</td><td class='text-end text-success'>" + inr(cMap[k].cr) + "</td><td class='text-end text-danger'>" + inr(cMap[k].dr) + "</td><td class='text-end fw-bold'>" + inr(cMap[k].cr - cMap[k].dr) + "</td></tr>";
@@ -4306,21 +4249,6 @@
         dKeys.map(function(k) {
           return "<tr><td class='fw-bold'>" + esc(k) + "</td><td class='text-center'>" + dMap[k].count + "</td><td class='text-end text-success'>" + inr(dMap[k].cr) + "</td><td class='text-end text-danger'>" + inr(dMap[k].dr) + "</td><td class='text-end fw-bold'>" + inr(dMap[k].cr - dMap[k].dr) + "</td></tr>";
         }).join("") + "</tbody></table>" + footerHtml;
-    } else if (reportKind === "YEARLY") {
-      area.innerHTML = headerHtml + "<div class='p-3 text-center text-muted'>Loading Yearly multi-month summary from Google Sheet...</div>" + footerHtml;
-      if (typeof runBackend === "function") {
-        runBackend("getAllMonthsOverview", [], function(res) {
-          var ms = (res && res.months) || [];
-          activeReportRows = [["Month Sheet","Total Credit","Total Debit","Closing Balance"]].concat(
-            ms.map(function(m) { return [m.sheetName, m.totalCredit, m.totalDebit, m.totalBalance]; })
-          );
-          area.innerHTML = headerHtml +
-            "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>Month Sheet</th><th class='text-end'>Total Credit</th><th class='text-end'>Total Debit</th><th class='text-end'>Closing Balance</th></tr></thead><tbody>" +
-            ms.map(function(m) {
-              return "<tr><td class='fw-bold'>" + esc(m.sheetName) + "</td><td class='text-end text-success'>" + inr(m.totalCredit) + "</td><td class='text-end text-danger'>" + inr(m.totalDebit) + "</td><td class='text-end fw-bold'>" + inr(m.totalBalance) + "</td></tr>";
-            }).join("") + "</tbody></table>" + footerHtml;
-        });
-      }
     } else {
       var filtered = entries;
       if (reportKind === "INCOME") filtered = entries.filter(function(e) { return Number(e.credit || 0) > 0; });
@@ -4334,6 +4262,7 @@
           "<div style='flex:1;padding:6px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;'><strong>Debit:</strong> " + esc(drTot) + "</div>" +
           "<div style='flex:1;padding:6px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;'><strong>Balance:</strong> " + esc(balTot) + "</div>" +
         "</div>" +
+        buildAnalyticsDiagramsHtml("MONTHLY", filtered, []) +
         "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>#</th><th>Date</th><th>Category</th><th>Description</th><th class='text-end'>Credit</th><th class='text-end'>Debit</th><th class='text-end'>Balance</th></tr></thead><tbody>" +
         (filtered.map(function(r, i) {
           return "<tr><td>" + (i+1) + "</td><td>" + esc(r.date || r.rawDate) + "</td><td>" + esc(r.category) + "</td><td>" + esc(r.description) +
@@ -4344,7 +4273,7 @@
         "</tbody></table>" + footerHtml;
     }
 
-    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-file-invoice me-1 text-warning"></i> ' + esc(reportKind) + ' Report — Print / Save PDF / Excel';
+    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-file-invoice me-1 text-warning"></i> ' + esc(reportKind) + ' Report &amp; Diagrams — Print / PDF / Excel';
     var mEl = document.getElementById("cbUniversalReportModal");
     if (mEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(mEl).show();
   };
@@ -4382,8 +4311,8 @@
 
   window.handleClearMonth = function() {
     var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
-    if (!confirm("Step 1/2: Do you want to clear all entries in " + m + "? An automatic backup will be saved first.")) return;
-    if (!confirm("Step 2/2 FINAL WARNING: All rows in " + m + " will be deleted (other months stay completely safe). Continue?")) return;
+    if (!confirm("Step 1/2: Clear all entries in " + m + "? Automatic backup will be saved first.")) return;
+    if (!confirm("Step 2/2 FINAL: Delete all rows in " + m + " (other months remain safe)?")) return;
     saveAutomaticLocalBackup();
     if (typeof downloadLocalBackupJson === "function") downloadLocalBackupJson();
     if (typeof runBackend === "function") {
@@ -4423,7 +4352,7 @@
     repBtn.type = "button";
     repBtn.id = "cbReportsHubBtn";
     repBtn.className = "glass-btn";
-    repBtn.title = "All Reports (PDF / Excel / Print)";
+    repBtn.title = "All Reports & Analytics Diagrams (PDF / Excel / Print)";
     repBtn.innerHTML = '<i class="fa-solid fa-chart-pie"></i> Reports';
     repBtn.onclick = function() { window.openReportsHub("STATEMENT"); };
     topControls.prepend(repBtn);
@@ -4465,23 +4394,10 @@
     };
   }
 
-  var origOpenEditModal = window.openEditModal;
-  if (typeof origOpenEditModal === "function") {
-    window.openEditModal = function(btn) {
-      origOpenEditModal(btn);
-      enhanceEditModalExperience();
-      syncCustomCategoriesToDatalist();
-      setTimeout(updateEditDiffPreview, 50);
-    };
-  }
-
   window.addEventListener("DOMContentLoaded", function() {
     injectTopQuickBarButtons();
     injectStatementSummaryStrip();
     enhanceNewEntryExperience();
-    enhanceEditModalExperience();
-    enhanceForgotPinVerification();
-    enhanceUdhaarSection();
     syncCustomCategoriesToDatalist();
     applyLanguageLabels(localStorage.getItem(LANG_KEY) || "EN");
   });
