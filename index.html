@@ -312,6 +312,33 @@
           <div class="col-12 col-md-4"><div class="kpi-box kpi-balance"><div class="kpi-circle-icon icon-blue"><i class="fa-solid fa-scale-balanced"></i></div><div><div class="kpi-label">Closing Balance</div><div id="netBalance" class="kpi-amount amt-blue">₹0.00</div><div class="small text-primary fw-bold mt-1"><i class="fa-regular fa-calendar"></i> As on Date</div></div></div></div>
         </div>
 
+        <div id="cbScreenshot100Strip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+            <div style="font-size:10px;font-weight:800;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">OPENING BALANCE</div>
+            <div id="cbStripOpeningVal" style="font-size:15px;font-weight:800;color:#2563eb;margin-top:2px;">₹0.00</div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+            <div style="font-size:10px;font-weight:800;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">TODAY CREDIT / DEBIT</div>
+            <div id="cbStripTodayVal" style="font-size:14px;font-weight:800;margin-top:2px;"><span style="color:#16a34a;">+₹0.00</span> / <span style="color:#dc2626;">-₹0.00</span></div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+            <div style="font-size:10px;font-weight:800;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">MONTH INCOME (EXCL. OPENING)</div>
+            <div id="cbStripMonthIncVal" style="font-size:15px;font-weight:800;color:#16a34a;margin-top:2px;">₹0.00</div>
+          </div>
+          <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
+            <div style="font-size:10px;font-weight:800;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">MONTH EXPENSE &amp; SORT</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;">
+              <span id="cbStripMonthExpVal" style="font-size:14px;font-weight:800;color:#dc2626;">₹0.00</span>
+              <select id="cbStripSortSelect" onchange="window.cbApplyStripSort()" style="font-size:11px;font-weight:600;border:1px solid #cbd5e1;border-radius:6px;padding:1px 5px;background:#fff;color:#334155;">
+                <option value="NEWEST">Newest First</option>
+                <option value="OLDEST">Oldest First</option>
+                <option value="HIGH">Highest Amt</option>
+                <option value="LOW">Lowest Amt</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <div class="row g-2 align-items-center mb-2 no-print">
           <div class="col-12 col-md-8"><div class="search-pill"><i class="fa-solid fa-magnifying-glass text-muted"></i><input type="text" id="searchInput" placeholder="Search here... (Party Name, Description, Hindi/English)" onkeyup="filterTable()"></div></div>
           <div class="col-6 col-md-2"><select id="typeQuickSelect" class="form-select filter-pill-btn w-100" onchange="setQuickFilter(this.value)"><option value="ALL">All</option><option value="CREDIT">Credit (+)</option><option value="DEBIT">Debit (-)</option></select></div>
@@ -430,7 +457,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v26.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v27.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -645,9 +672,7 @@
             <h6 class="fw-bold text-center text-primary mb-2">Daily Cashflow Trend (Credit vs Debit)</h6>
             <div style="height:250px;"><canvas id="trendChart"></canvas></div>
           </div>
-        </di
-          <div id="analyticsVisualDiagram" class="mt-3"></div>
-v>
+        </div>
       </div>
     </div>
   </div>
@@ -1038,110 +1063,38 @@ v>
     }
 
     function openChartModal() {
-      if (!chartModalInstance && typeof bootstrap !== "undefined") chartModalInstance = new bootstrap.Modal(document.getElementById("chartModal"));
-      if (chartModalInstance) chartModalInstance.show();
-
-      var diagramEl = document.getElementById("analyticsVisualDiagram");
-      if (diagramEl) {
-        var cr = Number((latestChartData && latestChartData.credit) || 0);
-        var dr = Number((latestChartData && latestChartData.debit) || 0);
-        var net = cr - dr;
-        var ratioPct = cr > 0 ? Math.min(100, Math.round((dr / cr) * 100)) : 0;
-        var cats = (latestChartData && latestChartData.categories) || {};
-        var topCats = Object.keys(cats).sort(function(a, b) { return Number(cats[b] || 0) - Number(cats[a] || 0); }).slice(0, 5);
-        var maxCat = topCats.length ? Math.max.apply(null, topCats.map(function(k) { return Number(cats[k] || 0); })) : 1;
-
-        var catHtml = topCats.length
-          ? topCats.map(function(k) {
-              var val = Number(cats[k] || 0);
-              var pct = Math.max(5, Math.round((val / (maxCat || 1)) * 100));
-              return '<div class="mb-2">' +
-                '<div class="d-flex justify-content-between small fw-bold"><span>' + String(k).replace(/</g, "&lt;") + '</span><span>' + fmtINR(val) + '</span></div>' +
-                '<div class="progress" style="height:8px;"><div class="progress-bar bg-primary" style="width:' + pct + '%"></div></div>' +
-              '</div>';
-            }).join("")
-          : '<div class="small text-muted">No debit category breakdown yet.</div>';
-
-        diagramEl.innerHTML =
-          '<div class="row g-3">' +
-            '<div class="col-md-6">' +
-              '<div class="card p-3 border-0 shadow-sm rounded-4 h-100">' +
-                '<div class="fw-bold small text-primary mb-2"><i class="fa-solid fa-diagram-project me-1"></i> Cashflow Ratio &amp; Closing Position Diagram</div>' +
-                '<div class="d-flex justify-content-between small mb-1"><span>Expense vs Credit Ratio</span><strong>' + ratioPct + '%</strong></div>' +
-                '<div class="progress mb-3" style="height:10px;"><div class="progress-bar bg-danger" style="width:' + ratioPct + '%"></div></div>' +
-                '<div class="d-flex justify-content-between small py-1 border-top"><span>Total Credit:</span><strong class="text-success">' + fmtINR(cr) + '</strong></div>' +
-                '<div class="d-flex justify-content-between small py-1 border-top"><span>Total Debit:</span><strong class="text-danger">' + fmtINR(dr) + '</strong></div>' +
-                '<div class="d-flex justify-content-between small py-1 border-top"><span>Closing Balance:</span><strong class="text-primary">' + fmtINR(net) + '</strong></div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="col-md-6">' +
-              '<div class="card p-3 border-0 shadow-sm rounded-4 h-100">' +
-                '<div class="fw-bold small text-primary mb-2"><i class="fa-solid fa-chart-gantt me-1"></i> Top Expense Category Diagram</div>' +
-                catHtml +
-              '</div>' +
-            '</div>' +
-          '</div>';
-      }
-
+      if (!chartModalInstance && typeof bootstrap !== "undefined") chartModalInstance = new bootstrap.Modal(document.getElementById("chartModal")); chartModalInstance.show();
       setTimeout(function() {
         if (typeof Chart === "undefined") return;
         if (cashflowChartInstance) cashflowChartInstance.destroy();
-        var cfCanvas = document.getElementById("cashflowChart");
-        if (cfCanvas) {
-          cashflowChartInstance = new Chart(cfCanvas.getContext("2d"), {
-            type: "bar",
-            data: {
-              labels: ["Total Credit (+)", "Total Debit (-)"],
-              datasets: [{
-                data: [latestChartData.credit, latestChartData.debit],
-                backgroundColor: ["#16a34a", "#dc2626"],
-                borderRadius: 10,
-                maxBarThickness: 72
-              }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-          });
-        }
+        cashflowChartInstance = new Chart(document.getElementById("cashflowChart").getContext("2d"), {
+          type: "bar",
+          data: { labels: ["Total Credit (+)", "Total Debit (-)"], datasets: [{ data: [latestChartData.credit, latestChartData.debit], backgroundColor: ["#16a34a", "#dc2626"], borderRadius: 10, maxBarThickness: 72 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
 
         if (categoryChartInstance) categoryChartInstance.destroy();
-        var catCanvas = document.getElementById("categoryChart");
         var k = Object.keys(latestChartData.categories || {}), v = Object.values(latestChartData.categories || {});
-        if (catCanvas) {
-          categoryChartInstance = new Chart(catCanvas.getContext("2d"), {
-            type: "doughnut",
-            data: {
-              labels: k.length ? k : ["No Debit"],
-              datasets: [{
-                data: v.length ? v : [1],
-                backgroundColor: ["#0b49b8", "#16a34a", "#ea580c", "#9333ea", "#0891b2", "#dc2626", "#f59e0b"]
-              }]
-            },
-            options: { responsive: true, maintainAspectRatio: false }
-          });
-        }
+        categoryChartInstance = new Chart(document.getElementById("categoryChart").getContext("2d"), {
+          type: "doughnut",
+          data: { labels: k.length ? k : ["No Debit"], datasets: [{ data: v.length ? v : [1], backgroundColor: ["#2563eb", "#7e22ce", "#ea580c", "#0284c7", "#ca8a04", "#16a34a"], borderWidth: 2 }] },
+          options: { responsive: true, maintainAspectRatio: false, cutout: "58%", plugins: { legend: { position: "right" } } }
+        });
 
-        if (dailyTrendChartInstance) dailyTrendChartInstance.destroy();
-        var trCanvas = document.getElementById("dailyTrendChart");
-        var trendObj = latestChartData.dailyTrend || {};
-        var tLabels = Object.keys(trendObj).sort();
-        var tVals = tLabels.map(function(dtKey) { return Number(trendObj[dtKey] || 0); });
-        if (trCanvas) {
-          dailyTrendChartInstance = new Chart(trCanvas.getContext("2d"), {
-            type: "line",
-            data: {
-              labels: tLabels.length ? tLabels : ["No Data"],
-              datasets: [{
-                label: "Daily Activity (₹)",
-                data: tVals.length ? tVals : [0],
-                borderColor: "#0b49b8",
-                backgroundColor: "rgba(11, 73, 184, 0.14)",
-                fill: true,
-                tension: 0.3
-              }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false } }
-          });
-        }
+        if (trendChartInstance) trendChartInstance.destroy();
+        var trendMap = latestChartData.dailyTrend || {};
+        var dates = Object.keys(trendMap).sort();
+        trendChartInstance = new Chart(document.getElementById("trendChart").getContext("2d"), {
+          type: "line",
+          data: {
+            labels: dates,
+            datasets: [
+              { label: "Credit (+)", data: dates.map(function(d) { return trendMap[d].credit || 0; }), borderColor: "#16a34a", backgroundColor: "rgba(22, 163, 74, 0.14)", fill: true, tension: 0.35 },
+              { label: "Debit (-)", data: dates.map(function(d) { return trendMap[d].debit || 0; }), borderColor: "#dc2626", backgroundColor: "rgba(220, 38, 38, 0.12)", fill: true, tension: 0.35 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false } }
+        });
       }, 200);
     }
 
@@ -1339,7 +1292,7 @@ v>
       }
     }
 
-    function settleUdhaarEntry(id) {
+    function toggleSettleUdhaar(id) {
       var list = readUdhaarList(), next = false, settledAtStr = "", target = null;
       for (var i = 0; i < list.length; i++) {
         if (String(list[i].id) === String(id)) {
@@ -1394,6 +1347,7 @@ v>
           setText("entryCountBadge", allEntries.length + " Entries");
         }
         if (typeof filterTable === "function") filterTable();
+        if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
       }
 
       showAlert(next ? ("Settled at " + settledAtStr + " & added to Closing Balance!") : "Re-opened as Pending!");
@@ -2324,7 +2278,7 @@ v>
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v26.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v27.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2532,7 +2486,7 @@ v>
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v26.0.0</span>
+                <span class="badge bg-dark">APK v27.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2571,7 +2525,7 @@ v>
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v26.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v27.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2581,7 +2535,7 @@ v>
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v26.0.0";
+  var APP_VERSION_STR = "v27.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3236,7 +3190,7 @@ v>
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v26.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v27.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3426,5 +3380,74 @@ v>
   });
 })();
 </script>
+
+<script id="cb-screenshot-100-strip-js">
+(function() {
+  function fmtRupee(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  window.cbRefreshStripCards = function() {
+    var list = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
+    var opening = 0, mInc = 0, mExp = 0, tCr = 0, tDr = 0;
+    var now = new Date();
+    var todayIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i] || {};
+      var cr = Number(it.credit || 0);
+      var dr = Number(it.debit || 0);
+      var catLow = String(it.category || "").toLowerCase();
+      var descLow = String(it.description || "").toLowerCase();
+      var isOpen = catLow.indexOf("opening") !== -1 || descLow.indexOf("opening balance") !== -1;
+      if (isOpen) {
+        opening += (cr - dr);
+      } else {
+        mInc += cr;
+        mExp += dr;
+      }
+      if (String(it.rawDate || "").slice(0, 10) === todayIso) {
+        tCr += cr;
+        tDr += dr;
+      }
+    }
+
+    var elOp = document.getElementById("cbStripOpeningVal");
+    var elTd = document.getElementById("cbStripTodayVal");
+    var elIn = document.getElementById("cbStripMonthIncVal");
+    var elEx = document.getElementById("cbStripMonthExpVal");
+    if (elOp) elOp.innerText = fmtRupee(opening);
+    if (elTd) elTd.innerHTML = '<span style="color:#16a34a;">+' + fmtRupee(tCr) + '</span> / <span style="color:#dc2626;">-' + fmtRupee(tDr) + '</span>';
+    if (elIn) elIn.innerText = fmtRupee(mInc);
+    if (elEx) elEx.innerText = fmtRupee(mExp);
+  };
+
+  window.cbApplyStripSort = function() {
+    if (typeof allEntries === "undefined" || !Array.isArray(allEntries)) return;
+    var mode = (document.getElementById("cbStripSortSelect") || {}).value || "NEWEST";
+    allEntries.sort(function(a, b) {
+      var aAmt = Math.max(Number(a.credit || 0), Number(a.debit || 0));
+      var bAmt = Math.max(Number(b.credit || 0), Number(b.debit || 0));
+      if (mode === "OLDEST") return Number(a.rowIndex || 0) - Number(b.rowIndex || 0);
+      if (mode === "HIGH") return bAmt - aAmt;
+      if (mode === "LOW") return aAmt - bAmt;
+      return Number(b.rowIndex || 0) - Number(a.rowIndex || 0);
+    });
+    if (typeof filterTable === "function") filterTable();
+    window.cbRefreshStripCards();
+  };
+
+  var origRT = window.renderTable;
+  if (typeof origRT === "function") {
+    window.renderTable = function(rows) {
+      origRT(rows);
+      window.cbRefreshStripCards();
+    };
+  }
+  document.addEventListener("DOMContentLoaded", function() {
+    window.cbRefreshStripCards();
+  });
+})();
+</script>
+
 </body>
 </html>
