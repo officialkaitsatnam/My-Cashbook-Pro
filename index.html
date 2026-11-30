@@ -430,7 +430,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v16.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v22.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -455,7 +455,7 @@
             <div class="mb-3"><label class="form-label small fw-bold">Description (Hindi / English)</label><input type="text" id="newDescription" class="form-control" placeholder="e.g. दुकान बिक्री / Shop Income" required></div>
             <div class="row g-2 mb-3">
               <div class="col-7"><label class="form-label small fw-bold">Category</label><input type="text" id="newCategory" list="catOptions" class="form-control" required><datalist id="catOptions"></datalist></div>
-              <div class="col-5"><label class="form-label small fw-bold">Mode</label><select id="newPaymentMode" class="form-select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select></div>
+              <div class="col-5"><label class="form-label small fw-bold">Mode</label><select id="newPaymentMode" class="form-select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option><option value="Other">Other</option></select></div>
             </div>
             <div class="mb-3"><label id="newAmountLabel" class="form-label small fw-bold text-success">Amount (₹)</label><input type="number" step="0.01" id="newAmount" class="form-control form-control-lg fw-bold" placeholder="0.00" required></div>
             <div class="d-flex justify-content-end gap-2 mt-4"><button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button><button type="submit" id="newSubmitBtn" class="btn btn-success px-4">Save Entry</button></div>
@@ -477,7 +477,7 @@
             <div class="mb-3"><label class="form-label small fw-bold">Description</label><input type="text" id="editDescription" class="form-control" required></div>
             <div class="row g-2 mb-3">
               <div class="col-7"><label class="form-label small fw-bold">Category</label><input type="text" id="editCategory" list="catOptions" class="form-control" required><datalist id="catOptions"></datalist></div>
-              <div class="col-5"><label class="form-label small fw-bold">Mode</label><select id="editPaymentMode" class="form-select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select></div>
+              <div class="col-5"><label class="form-label small fw-bold">Mode</label><select id="editPaymentMode" class="form-select"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option><option value="Other">Other</option></select></div>
             </div>
             <div class="row g-2 mb-3">
               <div class="col-6"><label class="form-label small fw-bold text-success">Credit (+)</label><input type="number" step="0.01" id="editCredit" class="form-control"></div>
@@ -601,11 +601,11 @@
           <form onsubmit="handleSavePin(event)">
             <div class="mb-2">
               <label class="form-label small fw-bold">Enter 6-Digit PIN</label>
-              <input type="password" id="setupPinInput" maxlength="6" pattern="\d{6}" inputmode="numeric" class="form-control form-control-lg text-center fw-bold" style="letter-spacing: 6px;" placeholder="123456" required>
+              <input type="password" id="setupPinInput" maxlength="6" pattern="\d{6}" inputmode="numeric" class="form-control form-control-lg text-center fw-bold" style="letter-spacing: 6px;" placeholder="••••••" required>
             </div>
             <div class="mb-3">
               <label class="form-label small fw-bold">Confirm 6-Digit PIN</label>
-              <input type="password" id="confirmSetupPinInput" maxlength="6" pattern="\d{6}" inputmode="numeric" class="form-control form-control-lg text-center fw-bold" style="letter-spacing: 6px;" placeholder="123456" required>
+              <input type="password" id="confirmSetupPinInput" maxlength="6" pattern="\d{6}" inputmode="numeric" class="form-control form-control-lg text-center fw-bold" style="letter-spacing: 6px;" placeholder="••••••" required>
               <div id="setupPinMismatchMsg" class="text-danger small mt-1" style="display:none;">Both 6-digit PINs must match.</div>
             </div>
             <div class="d-flex justify-content-between align-items-center pt-2">
@@ -1359,6 +1359,13 @@
       } catch (e) {}
     }
 
+    function parseGasPayloadText(rawText) {
+      var clean = String(rawText || "").trim();
+      if (!clean) throw new Error("Empty Apps Script response");
+      var m = clean.match(/^[A-Za-z0-9_$.]+\s*\(\s*([\s\S]*?)\s*\)\s*;?\s*$/);
+      return JSON.parse(m ? m[1] : clean);
+    }
+
     function callGasJsonp(action, payloadObj, onSuccess, onFailure) {
       var baseUrl = getConfiguredGasUrl();
       if (!baseUrl) {
@@ -1368,14 +1375,35 @@
         return;
       }
       var cbName = "cb_cashbook_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-      var scriptEl = document.createElement("script");
+      var q = [
+        "action=" + encodeURIComponent(action),
+        "callback=" + encodeURIComponent(cbName),
+        "_t=" + Date.now()
+      ];
+      if (payloadObj && typeof payloadObj === "object") {
+        Object.keys(payloadObj).forEach(function(k) {
+          var v = payloadObj[k];
+          if (v !== undefined && v !== null) {
+            q.push(
+              encodeURIComponent(k) + "=" +
+              encodeURIComponent(typeof v === "object" ? JSON.stringify(v) : String(v))
+            );
+          }
+        });
+      }
+      var sep = baseUrl.indexOf("?") === -1 ? "?" : "&";
+      var fullUrl = baseUrl + sep + q.join("&");
+
       var finished = false;
+      var scriptEl = document.createElement("script");
       var timer = setTimeout(function() {
         if (finished) return;
         finished = true;
         cleanup();
-        if (typeof onFailure === "function") onFailure(new Error("Apps Script timeout. Check Web App deployment (Anyone) & New Version."));
-      }, 8000);
+        if (typeof onFailure === "function") {
+          onFailure(new Error("Apps Script timeout. Check Web App deployment (Anyone) & New Version."));
+        }
+      }, 18000);
 
       function cleanup() {
         clearTimeout(timer);
@@ -1383,32 +1411,48 @@
         if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
       }
 
-      window[cbName] = function(data) {
+      function succeed(data) {
         if (finished) return;
         finished = true;
         cleanup();
         if (typeof onSuccess === "function") onSuccess(data);
-      };
+      }
 
-      scriptEl.onerror = function() {
+      function fail(msg) {
         if (finished) return;
         finished = true;
         cleanup();
-        if (typeof onFailure === "function") onFailure(new Error("Apps Script connection error. Verify Code.gs is deployed as Web App (Anyone)."));
+        if (typeof onFailure === "function") onFailure(new Error(msg || "Apps Script connection error."));
+      }
+
+      window[cbName] = function(data) {
+        succeed(data);
       };
 
-      var q = ["action=" + encodeURIComponent(action), "callback=" + encodeURIComponent(cbName), "_t=" + Date.now()];
-      if (payloadObj && typeof payloadObj === "object") {
-        Object.keys(payloadObj).forEach(function(k) {
-          var v = payloadObj[k];
-          if (v !== undefined && v !== null) {
-            q.push(encodeURIComponent(k) + "=" + encodeURIComponent(typeof v === "object" ? JSON.stringify(v) : String(v)));
-          }
-        });
+      // Primary APK / WebView transport: fetch follows 302 redirect to script.googleusercontent.com cleanly
+      if (typeof fetch === "function") {
+        fetch(fullUrl, { method: "GET", cache: "no-store", redirect: "follow" })
+          .then(function(r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.text();
+          })
+          .then(function(txt) {
+            succeed(parseGasPayloadText(txt));
+          })
+          .catch(function() {
+            scriptEl.onerror = function() {
+              fail("Apps Script connection error. Verify Code.gs is deployed as Web App (Anyone).");
+            };
+            scriptEl.src = fullUrl;
+            document.body.appendChild(scriptEl);
+          });
+      } else {
+        scriptEl.onerror = function() {
+          fail("Apps Script connection error. Verify Code.gs is deployed as Web App (Anyone).");
+        };
+        scriptEl.src = fullUrl;
+        document.body.appendChild(scriptEl);
       }
-      var sep = baseUrl.indexOf("?") === -1 ? "?" : "&";
-      scriptEl.src = baseUrl + sep + q.join("&");
-      document.body.appendChild(scriptEl);
     }
 
     function runBackend(methodName, argsArray, onSuccess, onFailure) {
@@ -1426,6 +1470,10 @@
       var mapped = {};
       if (methodName === "getDashboardData") {
         mapped = { monthKey: args[0] || "" };
+      } else if (methodName === "getInitialBundle") {
+        mapped = { monthKey: args[0] || "" };
+      } else if (methodName === "getAllMonthsOverview") {
+        mapped = {};
       } else if (methodName === "saveTransaction") {
         mapped = { payload: args[0] || {} };
       } else if (methodName === "deleteTransaction") {
@@ -1435,9 +1483,9 @@
       } else if (methodName === "getUdhaarEntries") {
         mapped = { monthKey: args[0] || "" };
       } else if (methodName === "saveUdhaarEntry") {
-        mapped = { item: args[0] || {} };
+        mapped = { payload: args[0] || {} };
       } else if (methodName === "settleUdhaarEntry") {
-        mapped = { id: args[0], settledBool: args[1], settledDateStr: args[2] || "" };
+        mapped = { id: args[0], settled: args[1], settledAt: args[2] || "" };
       } else if (methodName === "deleteUdhaarEntryOnSheet") {
         mapped = { id: args[0] };
       } else if (methodName === "getExcelExportInfo") {
@@ -1453,7 +1501,7 @@
       } else if (methodName === "resetPasswordWithOtp") {
         mapped = { email: args[0] || "", otp: args[1] || "", newPassword: args[2] || "" };
       } else if (methodName === "updateUserProfileOnSheet") {
-        mapped = { profile: args[0] || {} };
+        mapped = { payload: args[0] || {} };
       } else if (methodName === "removeTempExportSheet") {
         if (typeof onSuccess === "function") onSuccess({ ok: true });
         return;
@@ -2200,7 +2248,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v16.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v22.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2408,7 +2456,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v16.0.0</span>
+                <span class="badge bg-dark">APK v22.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2447,7 +2495,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v16.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v22.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2457,7 +2505,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v16.0.0";
+  var APP_VERSION_STR = "v22.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3112,7 +3160,1155 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v16.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v22.0.0</div>
+<!-- ===================================================================== -->
+<!-- MY CASHBOOK PRO v22.0.0 — COMPLETE SUITE (POINTS A TO J)             -->
+<!-- ===================================================================== -->
+<style id="cb-pro-suite-v22-styles">
+  .cb-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 768px) {
+    .cb-summary-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+  .cb-mini-stat {
+    background: #ffffff;
+    border: 1px solid #dbeafe;
+    border-radius: 14px;
+    padding: 9px 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  body.dark-mode .cb-mini-stat {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+  .cb-mini-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+  }
+  body.dark-mode .cb-mini-stat-label { color: #94a3b8; }
+  .cb-mini-stat-val {
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .cb-type-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cb-type-pill {
+    border: 2px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cb-type-pill.active-credit {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #15803d;
+  }
+  .cb-type-pill.active-debit {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #b91c1c;
+  }
+  .cb-numpad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .cb-numpad-btn {
+    padding: 10px 6px;
+    font-size: 16px;
+    font-weight: 800;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .cb-numpad-btn:active { background: #e0e7ff; }
+  .cb-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  @media print {
+    body * { visibility: hidden !important; }
+    #cbUniversalPrintArea, #cbUniversalPrintArea * { visibility: visible !important; }
+    #cbUniversalPrintArea {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      padding: 12px !important;
+      background: #fff !important;
+      color: #000 !important;
+    }
+  }
+</style>
+
+<!-- Universal Print / PDF Statement & Reports Modal (Points B, E, H, I) -->
+<div class="modal fade" id="cbUniversalReportModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white py-2 px-3">
+        <h6 class="modal-title fw-bold m-0" id="cbReportModalTitle">
+          <i class="fa-solid fa-chart-column me-1 text-warning"></i> Complete Statement &amp; Reports
+        </h6>
+        <div class="d-flex flex-wrap align-items-center gap-1">
+          <button type="button" class="btn btn-warning btn-sm fw-bold rounded-pill px-3 text-dark" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i> Print / Save PDF
+          </button>
+          <button type="button" class="btn btn-success btn-sm fw-bold rounded-pill px-3" onclick="window.exportActiveReportCsv()">
+            <i class="fa-solid fa-file-excel me-1"></i> Excel / CSV
+          </button>
+          <button type="button" class="btn-close btn-close-white ms-1" data-bs-dismiss="modal"></button>
+        </div>
+      </div>
+      <div class="modal-body p-3 bg-light">
+        <div class="d-flex flex-wrap gap-1 mb-3 no-print" id="cbReportTabsBar">
+          <button type="button" class="btn btn-sm btn-primary rounded-pill fw-bold" onclick="window.openReportsHub('STATEMENT')">Full Statement</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('DAILY')">Daily Report</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('WEEKLY')">Weekly Report</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('MONTHLY')">Monthly Report</button>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill fw-bold" onclick="window.openReportsHub('YEARLY')">Yearly Report</button>
+          <button type="button" class="btn btn-sm btn-outline-success rounded-pill fw-bold" onclick="window.openReportsHub('INCOME')">Income Report</button>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill fw-bold" onclick="window.openReportsHub('EXPENSE')">Expense Report</button>
+          <button type="button" class="btn btn-sm btn-outline-dark rounded-pill fw-bold" onclick="window.openReportsHub('PNL')">Profit / Loss</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill fw-bold" onclick="window.openReportsHub('CATEGORY')">Category-wise</button>
+          <button type="button" class="btn btn-sm btn-outline-warning text-dark rounded-pill fw-bold" onclick="window.openReportsHub('UDHAAR')">Party Udhaar</button>
+          <button type="button" class="btn btn-sm btn-outline-info text-dark rounded-pill fw-bold" onclick="window.openReportsHub('MODES')">Cash vs UPI vs Bank</button>
+        </div>
+        <div id="cbUniversalPrintArea" class="bg-white p-3 p-md-4 rounded-3 border shadow-sm" style="font-size:12px;color:#0f172a;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Categories & Edit History Manager Modal (Points D, G) -->
+<div class="modal fade" id="cbCategoryManagerModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-tags me-2 text-warning"></i>Custom Categories &amp; Edit Audit Log</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-3 bg-light">
+        <form onsubmit="window.saveCustomCategoryItem(event)" class="card p-3 border-0 shadow-sm rounded-3 mb-3">
+          <div class="fw-bold small text-primary mb-2">Add / Update Custom Category</div>
+          <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+              <label class="form-label small fw-bold mb-1">Category Name</label>
+              <input type="text" id="cbCustomCatName" class="form-control form-control-sm" placeholder="e.g. CSC Online Work" required>
+            </div>
+            <div class="col-4 col-md-2">
+              <label class="form-label small fw-bold mb-1">Type</label>
+              <select id="cbCustomCatType" class="form-select form-select-sm">
+                <option value="EXPENSE">Expense</option>
+                <option value="INCOME">Income</option>
+              </select>
+            </div>
+            <div class="col-4 col-md-2">
+              <label class="form-label small fw-bold mb-1">Icon</label>
+              <select id="cbCustomCatIcon" class="form-select form-select-sm">
+                <option value="fa-tag">Tag</option>
+                <option value="fa-store">Shop</option>
+                <option value="fa-bolt">Bill / Light</option>
+                <option value="fa-gas-pump">Petrol</option>
+                <option value="fa-utensils">Food</option>
+                <option value="fa-house">Home / Rent</option>
+                <option value="fa-mobile-screen">Recharge</option>
+                <option value="fa-wallet">Salary / Cash</option>
+              </select>
+            </div>
+            <div class="col-4 col-md-2">
+              <label class="form-label small fw-bold mb-1">Color</label>
+              <input type="color" id="cbCustomCatColor" class="form-control form-control-color form-control-sm w-100" value="#0b49b8">
+            </div>
+            <div class="col-12 col-md-2">
+              <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Save</button>
+            </div>
+          </div>
+        </form>
+        <div id="cbCustomCatListBox" class="card p-3 border-0 shadow-sm rounded-3 mb-3"></div>
+        <div id="cbEditHistoryBox" class="card p-3 border-0 shadow-sm rounded-3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script id="cb-pro-suite-v22">
+(function() {
+  var VERSION_TAG = "v22.0.0";
+  var PIN_HASH_KEY = "cb_pin_sha256_v22";
+  var PIN_ATTEMPTS_KEY = "cb_pin_attempts_v22";
+  var PIN_LOCK_UNTIL_KEY = "cb_pin_lock_until_v22";
+  var CUSTOM_CATS_KEY = "cb_custom_categories_v22";
+  var EDIT_HISTORY_KEY = "cb_edit_history_v22";
+  var AUTO_BACKUP_KEY = "cb_auto_backup_latest_v22";
+  var LANG_KEY = "cb_ui_lang_v22";
+  var isSubmittingNewEntry = false;
+  var activeReportRows = [];
+  var activeReportTitle = "Statement";
+
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function inr(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // A. LOGIN & SECURITY (Hashed PIN, Attempt Limit, Temp Lock, Verified Reset)
+  async function sha256Hex(text) {
+    try {
+      if (window.crypto && crypto.subtle && window.TextEncoder) {
+        var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+        return Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
+    } catch (e) {}
+    var h = 0, s = String(text);
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+    return "fallback_" + Math.abs(h);
+  }
+
+  (async function migrateLegacyPin() {
+    try {
+      var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
+      var raw = localStorage.getItem(legacyKey);
+      if (raw && /^\d{6}$/.test(raw.trim())) {
+        var hashed = await sha256Hex(raw.trim());
+        localStorage.setItem(PIN_HASH_KEY, hashed);
+        localStorage.setItem(legacyKey, "HASHED_PROTECTED");
+      }
+    } catch (e) {}
+  })();
+
+  window.hasHashedPin = function() {
+    var h = localStorage.getItem(PIN_HASH_KEY) || "";
+    if (h) return true;
+    var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
+    var raw = localStorage.getItem(legacyKey) || "";
+    return /^\d{6}$/.test(raw) || raw === "HASHED_PROTECTED";
+  };
+
+  window.checkInitialPinLock = function() {
+    if (window.hasHashedPin()) {
+      var ov = document.getElementById("pinLockOverlay");
+      if (ov) ov.style.display = "flex";
+    }
+  };
+
+  window.handleUnlockPin = async function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var errEl = document.getElementById("unlockPinError");
+    var lockUntil = Number(localStorage.getItem(PIN_LOCK_UNTIL_KEY) || 0);
+    if (lockUntil > Date.now()) {
+      var secs = Math.ceil((lockUntil - Date.now()) / 1000);
+      if (errEl) {
+        errEl.style.display = "block";
+        errEl.innerText = "Too many wrong attempts. Locked for " + secs + "s.";
+      }
+      return;
+    }
+
+    var inp = document.getElementById("unlockPinInput");
+    var entered = (inp && inp.value || "").trim();
+    var storedHash = localStorage.getItem(PIN_HASH_KEY) || "";
+    var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
+    var legacyPin = localStorage.getItem(legacyKey) || "";
+
+    var ok = false;
+    if (storedHash) {
+      var enteredHash = await sha256Hex(entered);
+      ok = (enteredHash === storedHash);
+    } else if (/^\d{6}$/.test(legacyPin)) {
+      ok = (entered === legacyPin);
+      if (ok) {
+        localStorage.setItem(PIN_HASH_KEY, await sha256Hex(entered));
+        localStorage.setItem(legacyKey, "HASHED_PROTECTED");
+      }
+    }
+
+    if (ok) {
+      localStorage.setItem(PIN_ATTEMPTS_KEY, "0");
+      localStorage.removeItem(PIN_LOCK_UNTIL_KEY);
+      if (inp) inp.value = "";
+      if (errEl) errEl.style.display = "none";
+      var ov = document.getElementById("pinLockOverlay");
+      if (ov) ov.style.display = "none";
+    } else {
+      var attempts = Number(localStorage.getItem(PIN_ATTEMPTS_KEY) || 0) + 1;
+      localStorage.setItem(PIN_ATTEMPTS_KEY, String(attempts));
+      if (attempts >= 5) {
+        localStorage.setItem(PIN_LOCK_UNTIL_KEY, String(Date.now() + 60 * 1000));
+        localStorage.setItem(PIN_ATTEMPTS_KEY, "0");
+        if (errEl) {
+          errEl.style.display = "block";
+          errEl.innerText = "5 wrong attempts! Temporarily locked for 60 seconds.";
+        }
+      } else {
+        if (errEl) {
+          errEl.style.display = "block";
+          errEl.innerText = "Incorrect PIN. Attempts remaining: " + (5 - attempts);
+        }
+      }
+    }
+  };
+
+  function enhanceForgotPinVerification() {
+    var wrap = document.getElementById("forgotPinPanelWrap");
+    if (!wrap || wrap.dataset.v22Verified === "1") return;
+    wrap.dataset.v22Verified = "1";
+    wrap.innerHTML =
+      '<div class="p-3 rounded-3 bg-black bg-opacity-50 border border-secondary mb-3">' +
+        '<div class="small fw-bold text-warning mb-1"><i class="fa-solid fa-user-shield me-1"></i>Account Verification Required</div>' +
+        '<div class="small text-light mb-2">Verify your registered Email &amp; Password to reset PIN:</div>' +
+        '<input type="email" id="fpVerifyEmail" class="form-control form-control-sm mb-2" placeholder="Registered Email (e.g. kaitsatnam@gmail.com)">' +
+        '<input type="password" id="fpVerifyPass" class="form-control form-control-sm mb-2" placeholder="Account Password">' +
+        '<div id="fpVerifyStatus" class="small text-warning mb-2"></div>' +
+        '<div class="d-flex gap-2">' +
+          '<button type="button" class="btn btn-secondary btn-sm w-50" onclick="closeForgotPinPanel()">Back</button>' +
+          '<button type="button" class="btn btn-warning btn-sm w-50 fw-bold text-dark" onclick="verifyAccountAndResetPin()">Verify &amp; Reset PIN</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  window.verifyAccountAndResetPin = function() {
+    var em = (document.getElementById("fpVerifyEmail").value || "").trim();
+    var pw = (document.getElementById("fpVerifyPass").value || "").trim();
+    var st = document.getElementById("fpVerifyStatus");
+    if (!em || !pw) {
+      if (st) st.innerText = "Enter both registered email and password.";
+      return;
+    }
+    if (st) st.innerText = "Verifying account on Google Sheet...";
+    if (typeof runBackend === "function") {
+      runBackend("loginAccountOnSheet", [em, pw], function(res) {
+        if (res && res.ok) {
+          localStorage.removeItem(PIN_HASH_KEY);
+          var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
+          localStorage.removeItem(legacyKey);
+          localStorage.setItem(PIN_ATTEMPTS_KEY, "0");
+          localStorage.removeItem(PIN_LOCK_UNTIL_KEY);
+          var ov = document.getElementById("pinLockOverlay");
+          if (ov) ov.style.display = "none";
+          alert("Account verified! Old PIN removed. Set your new 6-digit PIN in Profile > Security.");
+        } else {
+          if (st) st.innerText = (res && res.error) || "Invalid email or password.";
+        }
+      }, function() {
+        if (st) st.innerText = "Unable to verify online right now. Check internet.";
+      });
+    }
+  };
+
+  window.saveProfilePinLock = async function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var p1 = (document.getElementById("profPinNewInput").value || "").trim();
+    var p2 = (document.getElementById("profPinConfirmInput").value || "").trim();
+    var msgEl = document.getElementById("profPinMsg");
+    if (!/^\d{6}$/.test(p1)) {
+      if (msgEl) msgEl.innerHTML = "<span class='text-danger fw-bold'>Enter a valid 6-digit numeric PIN.</span>";
+      return;
+    }
+    if (p1 !== p2) {
+      if (msgEl) msgEl.innerHTML = "<span class='text-danger fw-bold'>Both PIN fields must match.</span>";
+      return;
+    }
+    var hashed = await sha256Hex(p1);
+    localStorage.setItem(PIN_HASH_KEY, hashed);
+    var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
+    localStorage.setItem(legacyKey, "HASHED_PROTECTED");
+    document.getElementById("profPinNewInput").value = "";
+    document.getElementById("profPinConfirmInput").value = "";
+    if (msgEl) msgEl.innerHTML = "<span class='text-success fw-bold'><i class='fa-solid fa-shield-check me-1'></i>6-Digit PIN encrypted (SHA-256) &amp; saved!</span>";
+  };
+
+  window.disableProfilePinLock = function() {
+    localStorage.removeItem(PIN_HASH_KEY);
+    var legacyKey = (typeof PIN_STORAGE_KEY !== "undefined") ? PIN_STORAGE_KEY : "cashbook_app_pin_v1";
+    localStorage.removeItem(legacyKey);
+    var msgEl = document.getElementById("profPinMsg");
+    if (msgEl) msgEl.innerHTML = "<span class='text-warning-emphasis fw-bold'>6-Digit PIN Lock disabled.</span>";
+  };
+
+  // B. ACCOUNT STATEMENT ENHANCEMENTS (Opening Bal, Today Cr/Dr, Monthly Inc/Exp, Sort)
+  function injectStatementSummaryStrip() {
+    var stSec = document.getElementById("statementSection");
+    if (!stSec || document.getElementById("cbStatementSummaryStrip")) return;
+    var firstRow = stSec.querySelector(".row.g-3.mb-3");
+    if (!firstRow) return;
+    var strip = document.createElement("div");
+    strip.id = "cbStatementSummaryStrip";
+    strip.className = "cb-summary-strip";
+    strip.innerHTML =
+      '<div class="cb-mini-stat"><div class="cb-mini-stat-label">Opening Balance</div><div id="cbStatOpening" class="cb-mini-stat-val text-primary">₹0.00</div></div>' +
+      '<div class="cb-mini-stat"><div class="cb-mini-stat-label">Today Credit / Debit</div><div id="cbStatToday" class="cb-mini-stat-val"><span class="text-success">+₹0</span> / <span class="text-danger">-₹0</span></div></div>' +
+      '<div class="cb-mini-stat"><div class="cb-mini-stat-label">Month Income (Excl. Opening)</div><div id="cbStatMonthInc" class="cb-mini-stat-val text-success">₹0.00</div></div>' +
+      '<div class="cb-mini-stat"><div class="cb-mini-stat-label">Month Expense &amp; Sort</div><div class="d-flex justify-content-between align-items-center mt-1"><span id="cbStatMonthExp" class="fw-bold text-danger" style="font-size:14px;">₹0.00</span>' +
+      '<select id="cbSortSelect" class="form-select form-select-sm py-0 px-1" style="width:auto;font-size:11px;" onchange="window.applyStatementSort()">' +
+        '<option value="NEWEST">Newest First</option>' +
+        '<option value="OLDEST">Oldest First</option>' +
+        '<option value="HIGH_AMT">Highest Amount</option>' +
+        '<option value="LOW_AMT">Lowest Amount</option>' +
+      '</select></div></div>';
+    firstRow.insertAdjacentElement("afterend", strip);
+  }
+
+  window.updateStatementSummaryCards = function() {
+    injectStatementSummaryStrip();
+    var list = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
+    var opening = 0;
+    var monthInc = 0;
+    var monthExp = 0;
+    var todayCr = 0;
+    var todayDr = 0;
+    var d = new Date();
+    var todayIso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+
+    list.forEach(function(item) {
+      var cr = Number(item.credit || 0);
+      var dr = Number(item.debit || 0);
+      var isOp = String(item.category || "").toLowerCase().indexOf("opening") !== -1 ||
+                 String(item.description || "").toLowerCase().indexOf("opening balance") !== -1;
+      if (isOp) {
+        opening += (cr - dr);
+      } else {
+        monthInc += cr;
+        monthExp += dr;
+      }
+      if (String(item.rawDate || "").slice(0, 10) === todayIso) {
+        todayCr += cr;
+        todayDr += dr;
+      }
+    });
+
+    var elOp = document.getElementById("cbStatOpening");
+    var elTd = document.getElementById("cbStatToday");
+    var elIn = document.getElementById("cbStatMonthInc");
+    var elEx = document.getElementById("cbStatMonthExp");
+    if (elOp) elOp.innerText = inr(opening);
+    if (elTd) elTd.innerHTML = '<span class="text-success">+' + inr(todayCr) + '</span> / <span class="text-danger">-' + inr(todayDr) + '</span>';
+    if (elIn) elIn.innerText = inr(monthInc);
+    if (elEx) elEx.innerText = inr(monthExp);
+
+    checkBudgetNotifications(monthExp);
+    saveAutomaticLocalBackup();
+  };
+
+  window.applyStatementSort = function() {
+    if (typeof allEntries === "undefined" || !Array.isArray(allEntries)) return;
+    var mode = (document.getElementById("cbSortSelect") || {}).value || "NEWEST";
+    allEntries.sort(function(a, b) {
+      var amtA = Math.max(Number(a.credit || 0), Number(a.debit || 0));
+      var amtB = Math.max(Number(b.credit || 0), Number(b.debit || 0));
+      if (mode === "OLDEST") return Number(a.rowIndex || 0) - Number(b.rowIndex || 0);
+      if (mode === "HIGH_AMT") return amtB - amtA;
+      if (mode === "LOW_AMT") return amtA - amtB;
+      return Number(b.rowIndex || 0) - Number(a.rowIndex || 0);
+    });
+    if (typeof filterTable === "function") filterTable();
+  };
+
+  // C. CASHBOOK NEW ENTRY (Clear Income/Expense Toggle, Numpad, Anti-Duplicate, Validation)
+  function enhanceNewEntryExperience() {
+    var form = document.getElementById("newEntryForm");
+    if (!form || form.dataset.v22Enhanced === "1") return;
+    form.dataset.v22Enhanced = "1";
+
+    var typeHidden = document.getElementById("entryType");
+    if (typeHidden) {
+      var switcher = document.createElement("div");
+      switcher.className = "cb-type-switch";
+      switcher.innerHTML =
+        '<button type="button" id="cbSwitchCreditBtn" class="cb-type-pill active-credit" onclick="window.setNewEntryKind(\'CREDIT\')"><i class="fa-solid fa-circle-arrow-down me-1"></i> + Income (Credit)</button>' +
+        '<button type="button" id="cbSwitchDebitBtn" class="cb-type-pill" onclick="window.setNewEntryKind(\'DEBIT\')"><i class="fa-solid fa-circle-arrow-up me-1"></i> - Expense (Debit)</button>';
+      typeHidden.insertAdjacentElement("afterend", switcher);
+    }
+
+    var amtInp = document.getElementById("newAmount");
+    if (amtInp) {
+      amtInp.setAttribute("inputmode", "decimal");
+      amtInp.setAttribute("min", "0.01");
+      var pad = document.createElement("div");
+      pad.className = "cb-numpad-grid";
+      ["7","8","9","C","4","5","6","⌫","1","2","3","00","0",".","+100","+500"].forEach(function(k) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "cb-numpad-btn";
+        b.innerText = k;
+        b.onclick = function() {
+          var cur = String(amtInp.value || "");
+          if (k === "C") amtInp.value = "";
+          else if (k === "⌫") amtInp.value = cur.slice(0, -1);
+          else if (k === "+100") amtInp.value = ((parseFloat(cur) || 0) + 100).toFixed(2);
+          else if (k === "+500") amtInp.value = ((parseFloat(cur) || 0) + 500).toFixed(2);
+          else amtInp.value = cur + k;
+        };
+        pad.appendChild(b);
+      });
+      amtInp.parentNode.appendChild(pad);
+    }
+  }
+
+  window.setNewEntryKind = function(kind) {
+    var isCr = (kind === "CREDIT");
+    var tEl = document.getElementById("entryType");
+    var hdr = document.getElementById("newEntryHeader");
+    var lbl = document.getElementById("newEntryModalLabel");
+    var aLbl = document.getElementById("newAmountLabel");
+    var sBtn = document.getElementById("newSubmitBtn");
+    var cBtn = document.getElementById("cbSwitchCreditBtn");
+    var dBtn = document.getElementById("cbSwitchDebitBtn");
+    if (tEl) tEl.value = isCr ? "CREDIT" : "DEBIT";
+    if (hdr) hdr.className = "modal-header text-white " + (isCr ? "bg-success" : "bg-danger");
+    if (lbl) lbl.innerText = isCr ? "New Income (Credit +)" : "New Expense (Debit -)";
+    if (aLbl) {
+      aLbl.className = "form-label small fw-bold " + (isCr ? "text-success" : "text-danger");
+      aLbl.innerText = isCr ? "Income Amount (₹)" : "Expense Amount (₹)";
+    }
+    if (sBtn) sBtn.className = "btn px-4 " + (isCr ? "btn-success" : "btn-danger");
+    if (cBtn) cBtn.className = "cb-type-pill" + (isCr ? " active-credit" : "");
+    if (dBtn) dBtn.className = "cb-type-pill" + (!isCr ? " active-debit" : "");
+  };
+
+  var origHandleNewEntrySubmit = window.handleNewEntrySubmit;
+  window.handleNewEntrySubmit = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (isSubmittingNewEntry) return;
+    var amt = parseFloat((document.getElementById("newAmount") || {}).value || "0");
+    if (isNaN(amt) || amt <= 0) {
+      alert("Please enter a valid positive amount greater than 0.");
+      return;
+    }
+    isSubmittingNewEntry = true;
+    setTimeout(function() { isSubmittingNewEntry = false; }, 3500);
+    if (typeof origHandleNewEntrySubmit === "function") {
+      origHandleNewEntrySubmit(e);
+    }
+  };
+
+  // D. EDIT TRANSACTION (Old vs New Diff, Update Confirmation, Edit History, Delete)
+  function enhanceEditModalExperience() {
+    var form = document.getElementById("editForm");
+    if (!form || form.dataset.v22Edit === "1") return;
+    form.dataset.v22Edit = "1";
+
+    var diffBox = document.createElement("div");
+    diffBox.id = "cbEditDiffPreview";
+    diffBox.className = "p-2 rounded-3 bg-white border small mb-3";
+    diffBox.innerHTML = "<div class='fw-bold text-primary mb-1'>Change Preview (Old vs New)</div><div id='cbEditDiffBody' class='text-muted'>Modify any field to see difference.</div>";
+
+    var footer = form.querySelector(".d-flex.justify-content-end");
+    if (footer) {
+      footer.insertAdjacentElement("beforebegin", diffBox);
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-outline-danger me-auto";
+      delBtn.innerHTML = '<i class="fa-solid fa-trash me-1"></i> Delete';
+      delBtn.onclick = function() {
+        var rIdx = (document.getElementById("editRowIndex") || {}).value;
+        if (rIdx && typeof window.deleteEntry === "function") {
+          var mEl = document.getElementById("editModal");
+          if (mEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(mEl).hide();
+          window.deleteEntry(rIdx);
+        }
+      };
+      footer.prepend(delBtn);
+    }
+
+    ["editDate", "editDescription", "editCategory", "editCredit", "editDebit"].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("input", updateEditDiffPreview);
+    });
+  }
+
+  function updateEditDiffPreview() {
+    var rIdx = Number((document.getElementById("editRowIndex") || {}).value || 0);
+    var orig = (typeof allEntries !== "undefined" && Array.isArray(allEntries))
+      ? allEntries.find(function(x) { return Number(x.rowIndex) === rIdx; })
+      : null;
+    var body = document.getElementById("cbEditDiffBody");
+    if (!orig || !body) return;
+    var nDesc = (document.getElementById("editDescription") || {}).value || "";
+    var nCat = (document.getElementById("editCategory") || {}).value || "";
+    var nCr = Number((document.getElementById("editCredit") || {}).value || 0);
+    var nDr = Number((document.getElementById("editDebit") || {}).value || 0);
+    body.innerHTML =
+      "<div><strong>Old:</strong> " + esc(orig.description) + " (" + esc(orig.category) + ") | Cr: " + inr(orig.credit) + " | Dr: " + inr(orig.debit) + "</div>" +
+      "<div class='text-primary mt-1'><strong>New:</strong> " + esc(nDesc) + " (" + esc(nCat) + ") | Cr: " + inr(nCr) + " | Dr: " + inr(nDr) + "</div>";
+  }
+
+  var origHandleEditSubmit = window.handleEditSubmit;
+  window.handleEditSubmit = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!confirm("Confirm updating this transaction on Google Sheet?")) return;
+    var rIdx = Number((document.getElementById("editRowIndex") || {}).value || 0);
+    var orig = (typeof allEntries !== "undefined" && Array.isArray(allEntries))
+      ? allEntries.find(function(x) { return Number(x.rowIndex) === rIdx; })
+      : null;
+    if (orig) {
+      try {
+        var hist = JSON.parse(localStorage.getItem(EDIT_HISTORY_KEY) || "[]");
+        hist.unshift({
+          at: new Date().toLocaleString("en-IN"),
+          rowIndex: rIdx,
+          oldDesc: orig.description,
+          newDesc: (document.getElementById("editDescription") || {}).value || "",
+          oldAmt: Math.max(Number(orig.credit || 0), Number(orig.debit || 0)),
+          newAmt: Math.max(Number((document.getElementById("editCredit") || {}).value || 0), Number((document.getElementById("editDebit") || {}).value || 0))
+        });
+        localStorage.setItem(EDIT_HISTORY_KEY, JSON.stringify(hist.slice(0, 50)));
+      } catch (err) {}
+    }
+    if (typeof origHandleEditSubmit === "function") origHandleEditSubmit(e);
+  };
+
+  window.deleteEntry = function(rowIndex) {
+    if (!confirm("Delete this entry permanently from Google Sheet?")) return;
+    var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
+    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+      window.allEntries = allEntries.filter(function(item) { return Number(item.rowIndex) !== Number(rowIndex); });
+      if (typeof filterTable === "function") filterTable();
+      window.updateStatementSummaryCards();
+    }
+    if (typeof runBackend === "function") {
+      runBackend("deleteTransaction", [rowIndex, m], function(res) {
+        if (!res || res.ok === false) {
+          alert("Server delete error: " + ((res && res.error) || "Unknown"));
+        }
+        if (typeof loadData === "function") loadData();
+      });
+    }
+  };
+
+  // E. UDHAAR KHATA (Party Account View, Partial Payment, WhatsApp Reminder)
+  function enhanceUdhaarSection() {
+    var uBody = document.getElementById("udhaarTableBody");
+    if (!uBody) return;
+    var card = uBody.closest(".ledger-card");
+    var topBar = card ? card.querySelector(".ledger-top-bar") : null;
+    if (topBar && !document.getElementById("cbUdhaarToolsWrap")) {
+      var wrap = document.createElement("div");
+      wrap.id = "cbUdhaarToolsWrap";
+      wrap.className = "d-flex flex-wrap gap-1 ms-auto";
+      wrap.innerHTML =
+        '<button type="button" class="btn btn-sm btn-light fw-bold" onclick="window.togglePartyWiseUdhaarCards()"><i class="fa-solid fa-users me-1"></i> Party Accounts</button>' +
+        '<button type="button" class="btn btn-sm btn-warning fw-bold text-dark" onclick="window.openReportsHub(\'UDHAAR\')"><i class="fa-solid fa-print me-1"></i> Statement / PDF</button>';
+      topBar.appendChild(wrap);
+    }
+
+    uBody.querySelectorAll("tr").forEach(function(tr) {
+      var act = tr.querySelector("td:last-child");
+      if (!act || act.dataset.v22Actions === "1") return;
+      var m = (act.innerHTML || "").match(/['"]([A-Za-z0-9_-]{4,})['"]/);
+      if (!m) return;
+      act.dataset.v22Actions = "1";
+      var id = m[1];
+
+      var pBtn = document.createElement("button");
+      pBtn.type = "button";
+      pBtn.className = "btn btn-sm btn-outline-primary ms-1";
+      pBtn.title = "Partial Payment";
+      pBtn.innerHTML = '<i class="fa-solid fa-coins"></i>';
+      pBtn.onclick = function() { window.udhaarPartialPay(id); };
+      act.appendChild(pBtn);
+
+      var wBtn = document.createElement("button");
+      wBtn.type = "button";
+      wBtn.className = "btn btn-sm btn-outline-success ms-1";
+      wBtn.title = "WhatsApp Reminder";
+      wBtn.innerHTML = '<i class="fa-brands fa-whatsapp"></i>';
+      wBtn.onclick = function() { window.sendWhatsAppUdhaarReminder(id); };
+      act.appendChild(wBtn);
+    });
+  }
+
+  window.udhaarPartialPay = function(entryId) {
+    if (typeof readUdhaarList !== "function" || typeof writeUdhaarList !== "function") return;
+    var list = readUdhaarList();
+    var idx = list.findIndex(function(x) { return String(x.id) === String(entryId); });
+    if (idx === -1) return;
+    var cur = Number(list[idx].amount || 0);
+    var val = prompt("Pending Balance: ₹" + cur + "\nEnter Partial Paid / Received Amount:", "");
+    if (val === null) return;
+    var paid = parseFloat(val);
+    if (isNaN(paid) || paid <= 0 || paid >= cur) {
+      alert("Enter amount > 0 and < ₹" + cur);
+      return;
+    }
+    list[idx].amount = cur - paid;
+    list[idx].note = ((list[idx].note || "") + " [Partial ₹" + paid + " on " + new Date().toLocaleDateString("en-IN") + "]").trim();
+    writeUdhaarList(list);
+    if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+    enhanceUdhaarSection();
+    if (typeof syncUdhaarFromCloud === "function") syncUdhaarFromCloud(true);
+  };
+
+  window.sendWhatsAppUdhaarReminder = function(entryId) {
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var it = list.find(function(x) { return String(x.id) === String(entryId); });
+    if (!it) return;
+    var dir = (it.type === "LENA") ? "aapko ₹" + it.amount + " dene hain (Lena Hai)" : "aapke ₹" + it.amount + " baki hain (Dena Hai)";
+    var msg = "Namaste " + (it.party || "") + " ji,\nMy Cashbook Pro Reminder:\n" + dir + ".\nNote: " + (it.note || "-") + "\nDate: " + (it.dateTime || "") + "\n— Satnam Kait";
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  };
+
+  window.togglePartyWiseUdhaarCards = function() {
+    var existing = document.getElementById("cbPartyUdhaarCards");
+    if (existing) { existing.remove(); return; }
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var map = {};
+    list.forEach(function(r) {
+      if (r.settled) return;
+      var p = String(r.party || "Unknown").trim();
+      if (!map[p]) map[p] = { lena: 0, dena: 0, count: 0 };
+      if (r.type === "LENA") map[p].lena += Number(r.amount || 0);
+      else map[p].dena += Number(r.amount || 0);
+      map[p].count += 1;
+    });
+    var box = document.createElement("div");
+    box.id = "cbPartyUdhaarCards";
+    box.className = "p-3 bg-light border-bottom";
+    var parties = Object.keys(map).sort();
+    box.innerHTML = "<div class='fw-bold small text-primary mb-2'>Party-wise Net Pending Accounts (" + parties.length + ")</div>" +
+      (parties.length ? "<div class='row g-2'>" + parties.map(function(p) {
+        var net = map[p].lena - map[p].dena;
+        return "<div class='col-12 col-md-4'><div class='p-2 bg-white border rounded-3 d-flex justify-content-between align-items-center'>" +
+          "<div><div class='fw-bold small'>" + esc(p) + "</div><div class='text-muted' style='font-size:11px;'>" + map[p].count + " pending entries</div></div>" +
+          "<div class='fw-bold small " + (net >= 0 ? "text-success" : "text-danger") + "'>" + (net >= 0 ? "Lena " : "Dena ") + inr(Math.abs(net)) + "</div>" +
+        "</div></div>";
+      }).join("") + "</div>" : "<div class='small text-muted'>No pending party balances.</div>");
+    var uBody = document.getElementById("udhaarTableBody");
+    var parent = uBody ? uBody.closest(".ledger-body-pad") : null;
+    if (parent) parent.prepend(box);
+  };
+
+  // F. BUDGET PLANNER (50/75/90/100% Alerts)
+  var lastBudgetMilestone = 0;
+  function checkBudgetNotifications(monthExp) {
+    var budget = 0;
+    try {
+      var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
+      budget = Number(localStorage.getItem("cashbook_budget_" + m) || localStorage.getItem("monthlyBudgetLimit") || 0);
+    } catch (e) {}
+    if (!budget || budget <= 0) return;
+    var pct = Math.round((monthExp / budget) * 100);
+    var milestone = pct >= 100 ? 100 : (pct >= 90 ? 90 : (pct >= 75 ? 75 : (pct >= 50 ? 50 : 0)));
+    if (milestone > 0 && milestone > lastBudgetMilestone) {
+      lastBudgetMilestone = milestone;
+      if (typeof showAlert === "function") {
+        showAlert("Budget Alert: You have used " + pct + "% (" + inr(monthExp) + " of " + inr(budget) + ")!");
+      }
+    }
+  }
+
+  // G. CUSTOM CATEGORIES
+  function getCustomCategories() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(CUSTOM_CATS_KEY) || "null");
+      if (Array.isArray(arr) && arr.length) return arr;
+    } catch (e) {}
+    return [
+      { name: "Shop Income", type: "INCOME", icon: "fa-store", color: "#16a34a" },
+      { name: "Salary / Income", type: "INCOME", icon: "fa-wallet", color: "#15803d" },
+      { name: "Electricity Bill", type: "EXPENSE", icon: "fa-bolt", color: "#ea580c" },
+      { name: "Petrol", type: "EXPENSE", icon: "fa-gas-pump", color: "#dc2626" },
+      { name: "Food & Dining", type: "EXPENSE", icon: "fa-utensils", color: "#d97706" },
+      { name: "General", type: "EXPENSE", icon: "fa-tag", color: "#0b49b8" }
+    ];
+  }
+
+  window.openCategoryManagerModal = function() {
+    renderCustomCategoryList();
+    renderEditHistoryList();
+    var mEl = document.getElementById("cbCategoryManagerModal");
+    if (mEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(mEl).show();
+  };
+
+  window.saveCustomCategoryItem = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var name = (document.getElementById("cbCustomCatName").value || "").trim();
+    var type = (document.getElementById("cbCustomCatType").value || "EXPENSE");
+    var icon = (document.getElementById("cbCustomCatIcon").value || "fa-tag");
+    var color = (document.getElementById("cbCustomCatColor").value || "#0b49b8");
+    if (!name) return;
+    var list = getCustomCategories();
+    var idx = list.findIndex(function(c) { return c.name.toLowerCase() === name.toLowerCase(); });
+    if (idx >= 0) list[idx] = { name: name, type: type, icon: icon, color: color };
+    else list.push({ name: name, type: type, icon: icon, color: color });
+    localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
+    document.getElementById("cbCustomCatName").value = "";
+    syncCustomCategoriesToDatalist();
+    renderCustomCategoryList();
+  };
+
+  window.renameCustomCategory = function(idx) {
+    var list = getCustomCategories();
+    if (!list[idx]) return;
+    var next = prompt("Rename Category (existing records remain safe):", list[idx].name);
+    if (next && next.trim()) {
+      list[idx].name = next.trim();
+      localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
+      syncCustomCategoriesToDatalist();
+      renderCustomCategoryList();
+    }
+  };
+
+  window.deleteCustomCategory = function(idx) {
+    var list = getCustomCategories();
+    if (!list[idx]) return;
+    if (!confirm("Delete category '" + list[idx].name + "'? Old entries will stay safe.")) return;
+    list.splice(idx, 1);
+    localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(list));
+    syncCustomCategoriesToDatalist();
+    renderCustomCategoryList();
+  };
+
+  function syncCustomCategoriesToDatalist() {
+    var dl = document.getElementById("catOptions");
+    if (!dl) return;
+    var list = getCustomCategories();
+    var existing = new Set(Array.from(dl.options).map(function(o) { return o.value.toLowerCase(); }));
+    list.forEach(function(c) {
+      if (!existing.has(c.name.toLowerCase())) {
+        var opt = document.createElement("option");
+        opt.value = c.name;
+        dl.appendChild(opt);
+      }
+    });
+  }
+
+  function renderCustomCategoryList() {
+    var box = document.getElementById("cbCustomCatListBox");
+    if (!box) return;
+    var list = getCustomCategories();
+    box.innerHTML = "<div class='fw-bold small text-primary mb-2'>Saved Categories (" + list.length + ")</div>" +
+      "<div class='d-flex flex-wrap gap-2'>" + list.map(function(c, i) {
+        return "<div class='cb-cat-chip' style='border-color:" + esc(c.color) + ";'>" +
+          "<i class='fa-solid " + esc(c.icon) + "' style='color:" + esc(c.color) + ";'></i>" +
+          "<span>" + esc(c.name) + " <small class='text-muted'>(" + esc(c.type) + ")</small></span>" +
+          "<button type='button' class='btn btn-link btn-sm p-0 ms-1 text-primary' onclick='window.renameCustomCategory(" + i + ")'><i class='fa-solid fa-pen'></i></button>" +
+          "<button type='button' class='btn btn-link btn-sm p-0 ms-1 text-danger' onclick='window.deleteCustomCategory(" + i + ")'><i class='fa-solid fa-trash'></i></button>" +
+        "</div>";
+      }).join("") + "</div>";
+  }
+
+  function renderEditHistoryList() {
+    var box = document.getElementById("cbEditHistoryBox");
+    if (!box) return;
+    var hist = [];
+    try { hist = JSON.parse(localStorage.getItem(EDIT_HISTORY_KEY) || "[]"); } catch (e) {}
+    box.innerHTML = "<div class='fw-bold small text-dark mb-2'><i class='fa-solid fa-clock-rotate-left me-1 text-primary'></i>Transaction Edit History (" + hist.length + ")</div>" +
+      (hist.length ? "<div class='table-responsive'><table class='table table-sm table-bordered mb-0' style='font-size:11px;'><thead><tr><th>Time</th><th>Row</th><th>Old</th><th>New</th></tr></thead><tbody>" +
+        hist.slice(0, 15).map(function(h) {
+          return "<tr><td>" + esc(h.at) + "</td><td>#" + esc(h.rowIndex) + "</td><td>" + esc(h.oldDesc) + " (" + inr(h.oldAmt) + ")</td><td>" + esc(h.newDesc) + " (" + inr(h.newAmt) + ")</td></tr>";
+        }).join("") + "</tbody></table></div>" : "<div class='small text-muted'>No edits recorded yet.</div>");
+  }
+
+  // H & I. ALL REPORTS + AUTO-BACKUP + SAFE CLEAR
+  window.openReportsHub = function(kind) {
+    var reportKind = kind || "STATEMENT";
+    var area = document.getElementById("cbUniversalPrintArea");
+    var titleEl = document.getElementById("cbReportModalTitle");
+    if (!area) return;
+
+    var entries = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries.slice() : [];
+    var tabName = (document.getElementById("activeTabBadge") || {}).innerText || "Current Month";
+    var crTot = (document.getElementById("totalCredit") || {}).innerText || "₹0.00";
+    var drTot = (document.getElementById("totalDebit") || {}).innerText || "₹0.00";
+    var balTot = (document.getElementById("netBalance") || {}).innerText || "₹0.00";
+
+    var headerHtml =
+      "<div style='display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0b49b8;padding-bottom:8px;margin-bottom:10px;'>" +
+        "<div><h5 style='margin:0;color:#0b49b8;font-weight:800;'>My Cashbook Pro — " + esc(reportKind) + " REPORT (" + esc(tabName) + ")</h5>" +
+        "<div style='font-size:11px;color:#475569;'>Owner: Satnam Kait | kaitsatnam@gmail.com</div></div>" +
+        "<div style='text-align:right;font-size:11px;color:#64748b;'>Generated: " + esc(new Date().toLocaleString("en-IN")) + "</div>" +
+      "</div>";
+
+    var footerHtml =
+      "<div style='margin-top:10px;font-size:10px;color:#64748b;display:flex;justify-content:space-between;'>" +
+        "<span>My Cashbook Pro Official Financial Report</span>" +
+        "<span>&copy; 2026 Satnam Kait &bull; APK " + VERSION_TAG + "</span>" +
+      "</div>";
+
+    activeReportTitle = "Cashbook-" + reportKind + "-Report";
+    activeReportRows = [];
+
+    if (reportKind === "UDHAAR") {
+      var uList = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+      activeReportRows = [["S.No","Date","Party","Note","Type","Amount","Status"]].concat(
+        uList.map(function(u, i) { return [i+1, u.dateTime, u.party, u.note, u.type, u.amount, u.settled ? "PAID" : "PENDING"]; })
+      );
+      area.innerHTML = headerHtml +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>#</th><th>Date &amp; Time</th><th>Party</th><th>Note</th><th>Type</th><th class='text-end'>Amount</th><th>Status</th></tr></thead><tbody>" +
+        (uList.map(function(u, i) {
+          return "<tr><td>" + (i+1) + "</td><td>" + esc(u.dateTime) + "</td><td>" + esc(u.party) + "</td><td>" + esc(u.note) + "</td><td>" + esc(u.type) + "</td><td class='text-end'>" + inr(u.amount) + "</td><td>" + (u.settled ? "PAID" : "PENDING") + "</td></tr>";
+        }).join("") || "<tr><td colspan='7' class='text-center text-muted'>No Udhaar entries.</td></tr>") +
+        "</tbody></table>" + footerHtml;
+    } else if (reportKind === "CATEGORY") {
+      var cMap = {};
+      entries.forEach(function(e) {
+        var c = e.category || "General";
+        if (!cMap[c]) cMap[c] = { cr: 0, dr: 0, count: 0 };
+        cMap[c].cr += Number(e.credit || 0);
+        cMap[c].dr += Number(e.debit || 0);
+        cMap[c].count += 1;
+      });
+      var cKeys = Object.keys(cMap).sort();
+      activeReportRows = [["Category","Entries","Credit","Debit","Net"]].concat(
+        cKeys.map(function(k) { return [k, cMap[k].count, cMap[k].cr, cMap[k].dr, cMap[k].cr - cMap[k].dr]; })
+      );
+      area.innerHTML = headerHtml +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>Category</th><th class='text-center'>Entries</th><th class='text-end'>Total Credit</th><th class='text-end'>Total Debit</th><th class='text-end'>Net</th></tr></thead><tbody>" +
+        cKeys.map(function(k) {
+          return "<tr><td class='fw-bold'>" + esc(k) + "</td><td class='text-center'>" + cMap[k].count + "</td><td class='text-end text-success'>" + inr(cMap[k].cr) + "</td><td class='text-end text-danger'>" + inr(cMap[k].dr) + "</td><td class='text-end fw-bold'>" + inr(cMap[k].cr - cMap[k].dr) + "</td></tr>";
+        }).join("") + "</tbody></table>" + footerHtml;
+    } else if (reportKind === "MODES") {
+      var mMap = { Cash: { cr: 0, dr: 0 }, UPI: { cr: 0, dr: 0 }, Bank: { cr: 0, dr: 0 }, Other: { cr: 0, dr: 0 } };
+      entries.forEach(function(e) {
+        var dLow = String(e.description || "").toLowerCase();
+        var md = dLow.indexOf("upi") !== -1 ? "UPI" : (dLow.indexOf("bank") !== -1 ? "Bank" : (dLow.indexOf("other") !== -1 ? "Other" : "Cash"));
+        mMap[md].cr += Number(e.credit || 0);
+        mMap[md].dr += Number(e.debit || 0);
+      });
+      activeReportRows = [["Mode","Credit","Debit","Net"]].concat(
+        Object.keys(mMap).map(function(k) { return [k, mMap[k].cr, mMap[k].dr, mMap[k].cr - mMap[k].dr]; })
+      );
+      area.innerHTML = headerHtml +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>Payment Mode</th><th class='text-end'>Total Credit</th><th class='text-end'>Total Debit</th><th class='text-end'>Net</th></tr></thead><tbody>" +
+        Object.keys(mMap).map(function(k) {
+          return "<tr><td class='fw-bold'>" + k + "</td><td class='text-end text-success'>" + inr(mMap[k].cr) + "</td><td class='text-end text-danger'>" + inr(mMap[k].dr) + "</td><td class='text-end fw-bold'>" + inr(mMap[k].cr - mMap[k].dr) + "</td></tr>";
+        }).join("") + "</tbody></table>" + footerHtml;
+    } else if (reportKind === "DAILY" || reportKind === "WEEKLY") {
+      var dMap = {};
+      entries.forEach(function(e) {
+        var key = String(e.rawDate || "").slice(0, 10) || "Unknown";
+        if (reportKind === "WEEKLY" && key.length === 10) {
+          var dt = new Date(key + "T00:00:00");
+          var wk = Math.ceil(dt.getDate() / 7);
+          key = key.slice(0, 7) + " (Week " + wk + ")";
+        }
+        if (!dMap[key]) dMap[key] = { cr: 0, dr: 0, count: 0 };
+        dMap[key].cr += Number(e.credit || 0);
+        dMap[key].dr += Number(e.debit || 0);
+        dMap[key].count += 1;
+      });
+      var dKeys = Object.keys(dMap).sort();
+      activeReportRows = [["Period","Entries","Credit","Debit","Net"]].concat(
+        dKeys.map(function(k) { return [k, dMap[k].count, dMap[k].cr, dMap[k].dr, dMap[k].cr - dMap[k].dr]; })
+      );
+      area.innerHTML = headerHtml +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>" + (reportKind === "WEEKLY" ? "Week" : "Date") + "</th><th class='text-center'>Entries</th><th class='text-end'>Credit</th><th class='text-end'>Debit</th><th class='text-end'>Net</th></tr></thead><tbody>" +
+        dKeys.map(function(k) {
+          return "<tr><td class='fw-bold'>" + esc(k) + "</td><td class='text-center'>" + dMap[k].count + "</td><td class='text-end text-success'>" + inr(dMap[k].cr) + "</td><td class='text-end text-danger'>" + inr(dMap[k].dr) + "</td><td class='text-end fw-bold'>" + inr(dMap[k].cr - dMap[k].dr) + "</td></tr>";
+        }).join("") + "</tbody></table>" + footerHtml;
+    } else if (reportKind === "YEARLY") {
+      area.innerHTML = headerHtml + "<div class='p-3 text-center text-muted'>Loading Yearly multi-month summary from Google Sheet...</div>" + footerHtml;
+      if (typeof runBackend === "function") {
+        runBackend("getAllMonthsOverview", [], function(res) {
+          var ms = (res && res.months) || [];
+          activeReportRows = [["Month Sheet","Total Credit","Total Debit","Closing Balance"]].concat(
+            ms.map(function(m) { return [m.sheetName, m.totalCredit, m.totalDebit, m.totalBalance]; })
+          );
+          area.innerHTML = headerHtml +
+            "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>Month Sheet</th><th class='text-end'>Total Credit</th><th class='text-end'>Total Debit</th><th class='text-end'>Closing Balance</th></tr></thead><tbody>" +
+            ms.map(function(m) {
+              return "<tr><td class='fw-bold'>" + esc(m.sheetName) + "</td><td class='text-end text-success'>" + inr(m.totalCredit) + "</td><td class='text-end text-danger'>" + inr(m.totalDebit) + "</td><td class='text-end fw-bold'>" + inr(m.totalBalance) + "</td></tr>";
+            }).join("") + "</tbody></table>" + footerHtml;
+        });
+      }
+    } else {
+      var filtered = entries;
+      if (reportKind === "INCOME") filtered = entries.filter(function(e) { return Number(e.credit || 0) > 0; });
+      if (reportKind === "EXPENSE") filtered = entries.filter(function(e) { return Number(e.debit || 0) > 0; });
+      activeReportRows = [["S.No","Date","Category","Description","Credit","Debit","Balance"]].concat(
+        filtered.map(function(r, i) { return [i+1, r.date || r.rawDate, r.category, r.description, r.credit, r.debit, r.balance]; })
+      );
+      area.innerHTML = headerHtml +
+        "<div style='display:flex;gap:10px;margin-bottom:10px;font-size:12px;'>" +
+          "<div style='flex:1;padding:6px 10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;'><strong>Credit:</strong> " + esc(crTot) + "</div>" +
+          "<div style='flex:1;padding:6px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;'><strong>Debit:</strong> " + esc(drTot) + "</div>" +
+          "<div style='flex:1;padding:6px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;'><strong>Balance:</strong> " + esc(balTot) + "</div>" +
+        "</div>" +
+        "<table class='table table-bordered table-sm'><thead><tr class='table-primary'><th>#</th><th>Date</th><th>Category</th><th>Description</th><th class='text-end'>Credit</th><th class='text-end'>Debit</th><th class='text-end'>Balance</th></tr></thead><tbody>" +
+        (filtered.map(function(r, i) {
+          return "<tr><td>" + (i+1) + "</td><td>" + esc(r.date || r.rawDate) + "</td><td>" + esc(r.category) + "</td><td>" + esc(r.description) +
+            "</td><td class='text-end text-success'>" + (Number(r.credit) > 0 ? inr(r.credit) : "-") +
+            "</td><td class='text-end text-danger'>" + (Number(r.debit) > 0 ? inr(r.debit) : "-") +
+            "</td><td class='text-end fw-bold'>" + inr(r.balance) + "</td></tr>";
+        }).join("") || "<tr><td colspan='7' class='text-center text-muted'>No entries found.</td></tr>") +
+        "</tbody></table>" + footerHtml;
+    }
+
+    if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-file-invoice me-1 text-warning"></i> ' + esc(reportKind) + ' Report — Print / Save PDF / Excel';
+    var mEl = document.getElementById("cbUniversalReportModal");
+    if (mEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(mEl).show();
+  };
+
+  window.exportActiveReportCsv = function() {
+    if (!activeReportRows || !activeReportRows.length) return;
+    var csv = activeReportRows.map(function(row) {
+      return row.map(function(cell) { return '"' + String(cell === undefined || cell === null ? "" : cell).replace(/"/g, '""') + '"'; }).join(",");
+    }).join("\n");
+    var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = activeReportTitle + "-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  window.printFullMonth = function() {
+    window.openReportsHub("STATEMENT");
+  };
+
+  function saveAutomaticLocalBackup() {
+    try {
+      var snap = {
+        savedAt: new Date().toISOString(),
+        entries: (typeof allEntries !== "undefined") ? allEntries : [],
+        udhaar: (typeof readUdhaarList === "function") ? readUdhaarList() : []
+      };
+      localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(snap));
+    } catch (e) {}
+  }
+
+  window.handleClearMonth = function() {
+    var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
+    if (!confirm("Step 1/2: Do you want to clear all entries in " + m + "? An automatic backup will be saved first.")) return;
+    if (!confirm("Step 2/2 FINAL WARNING: All rows in " + m + " will be deleted (other months stay completely safe). Continue?")) return;
+    saveAutomaticLocalBackup();
+    if (typeof downloadLocalBackupJson === "function") downloadLocalBackupJson();
+    if (typeof runBackend === "function") {
+      runBackend("clearMonthEntries", [m], function(r) {
+        if (typeof showAlert === "function") showAlert((r && r.message) || "Month cleared (backup saved)!");
+        if (typeof loadData === "function") loadData();
+      });
+    }
+  };
+
+  // J. MOBILE INTERFACE (Hindi / English Toggle + Reports & Categories Quick Buttons)
+  window.toggleAppLanguage = function() {
+    var cur = localStorage.getItem(LANG_KEY) || "EN";
+    var next = (cur === "EN") ? "HI" : "EN";
+    localStorage.setItem(LANG_KEY, next);
+    applyLanguageLabels(next);
+  };
+
+  function applyLanguageLabels(lang) {
+    var isHi = (lang === "HI");
+    var map = {
+      btnRangeMonth: isHi ? "इस महीने" : "This Month",
+      btnRangeLastMonth: isHi ? "पिछला महीना" : "Last Month",
+      btnRangeYear: isHi ? "इस साल" : "This Year",
+      btnRangeCustom: isHi ? "तारीख चुनें" : "Custom Range"
+    };
+    Object.keys(map).forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.innerText = map[id];
+    });
+  }
+
+  function injectTopQuickBarButtons() {
+    var topControls = document.querySelector(".top-controls");
+    if (!topControls || document.getElementById("cbReportsHubBtn")) return;
+
+    var repBtn = document.createElement("button");
+    repBtn.type = "button";
+    repBtn.id = "cbReportsHubBtn";
+    repBtn.className = "glass-btn";
+    repBtn.title = "All Reports (PDF / Excel / Print)";
+    repBtn.innerHTML = '<i class="fa-solid fa-chart-pie"></i> Reports';
+    repBtn.onclick = function() { window.openReportsHub("STATEMENT"); };
+    topControls.prepend(repBtn);
+
+    var catBtn = document.createElement("button");
+    catBtn.type = "button";
+    catBtn.id = "cbCatMgrBtn";
+    catBtn.className = "glass-btn";
+    catBtn.title = "Custom Categories & Edit History";
+    catBtn.innerHTML = '<i class="fa-solid fa-tags"></i>';
+    catBtn.onclick = function() { window.openCategoryManagerModal(); };
+    topControls.prepend(catBtn);
+
+    var langBtn = document.createElement("button");
+    langBtn.type = "button";
+    langBtn.id = "cbLangToggleBtn";
+    langBtn.className = "glass-btn";
+    langBtn.title = "Switch Hindi / English";
+    langBtn.innerHTML = 'अ/A';
+    langBtn.onclick = function() { window.toggleAppLanguage(); };
+    topControls.prepend(langBtn);
+  }
+
+  var origRenderTable = window.renderTable;
+  if (typeof origRenderTable === "function") {
+    window.renderTable = function(list) {
+      origRenderTable(list);
+      window.updateStatementSummaryCards();
+    };
+  }
+
+  var origOpenNewEntryModal = window.openNewEntryModal;
+  if (typeof origOpenNewEntryModal === "function") {
+    window.openNewEntryModal = function(type) {
+      origOpenNewEntryModal(type);
+      enhanceNewEntryExperience();
+      syncCustomCategoriesToDatalist();
+      window.setNewEntryKind(type === "DEBIT" ? "DEBIT" : "CREDIT");
+    };
+  }
+
+  var origOpenEditModal = window.openEditModal;
+  if (typeof origOpenEditModal === "function") {
+    window.openEditModal = function(btn) {
+      origOpenEditModal(btn);
+      enhanceEditModalExperience();
+      syncCustomCategoriesToDatalist();
+      setTimeout(updateEditDiffPreview, 50);
+    };
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    injectTopQuickBarButtons();
+    injectStatementSummaryStrip();
+    enhanceNewEntryExperience();
+    enhanceEditModalExperience();
+    enhanceForgotPinVerification();
+    enhanceUdhaarSection();
+    syncCustomCategoriesToDatalist();
+    applyLanguageLabels(localStorage.getItem(LANG_KEY) || "EN");
+  });
+})();
+</script>
+
+</body></html>"
     );
     w.document.close();
     w.focus();
