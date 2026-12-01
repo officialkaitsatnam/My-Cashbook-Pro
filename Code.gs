@@ -11,7 +11,18 @@ function getTargetSpreadsheet_() {
 }
 
 function doGet(e) {
-  ensureNextMonthTabIfDue_();
+  var params = (e && e.parameter) ? e.parameter : {};
+  var action = String(params.action || "").trim();
+  if (!action || (action !== "getInitialBundle" && action !== "getDashboardData" && action !== "getUdhaarEntries")) {
+    try {
+      var tz = Session.getScriptTimeZone() || "Asia/Kolkata";
+      var dayKey = "cb_next_tab_chk_" + Utilities.formatDate(new Date(), tz, "yyyy-MM-dd");
+      if (!cbCacheGet_(dayKey)) {
+        ensureNextMonthTabIfDue_();
+        cbCachePut_(dayKey, 1, 86400);
+      }
+    } catch (eTab) {}
+  }
   var bridged = handleBridgeRequest_(e);
   if (bridged) return bridged;
   return HtmlService.createHtmlOutputFromFile("Index")
@@ -530,10 +541,7 @@ function recalculateMonthSheet_(sh, headerRow) {
   var dataStart = headerRow + 1;
   if (lastRow < dataStart) {
     if (headerRow === 5) {
-      sh.getRange("A3").setValue(0);
-      sh.getRange("C3").setValue(0);
-      sh.getRange("E3").setValue(0);
-      sh.getRange("G3").setValue(0);
+      sh.getRange("A3:G3").setValues([[0, "", 0, "", 0, "", 0]]);
     }
     return;
   }
@@ -544,25 +552,33 @@ function recalculateMonthSheet_(sh, headerRow) {
   var totCr = 0;
   var totDr = 0;
   var validCount = 0;
+  var snoCol = [];
+  var balCol = [];
 
   for (var i = 0; i < rows.length; i++) {
     var desc = String(rows[i][2] || "").trim();
     var cr = parseMoney_(rows[i][3]);
     var dr = parseMoney_(rows[i][4]);
-    if (!desc && cr === 0 && dr === 0) continue;
+    if (!desc && cr === 0 && dr === 0) {
+      snoCol.push([rows[i][0] || ""]);
+      balCol.push([rows[i][5] || 0]);
+      continue;
+    }
     validCount++;
     running += (cr - dr);
     totCr += cr;
     totDr += dr;
-    sh.getRange(dataStart + i, 1).setValue(validCount);
-    sh.getRange(dataStart + i, 6).setValue(running);
+    snoCol.push([validCount]);
+    balCol.push([running]);
+  }
+
+  if (numRows > 0) {
+    sh.getRange(dataStart, 1, numRows, 1).setValues(snoCol);
+    sh.getRange(dataStart, 6, numRows, 1).setValues(balCol);
   }
 
   if (headerRow === 5) {
-    sh.getRange("A3").setValue(totCr);
-    sh.getRange("C3").setValue(totDr);
-    sh.getRange("E3").setValue(running);
-    sh.getRange("G3").setValue(validCount);
+    sh.getRange("A3:G3").setValues([[totCr, "", totDr, "", running, "", validCount]]);
   }
 }
 
@@ -757,6 +773,10 @@ function clearMonthEntries(monthKey) {
 
 function getUdhaarEntries(monthKey) {
   try {
+    var cachedUdh = cbCacheGet_("cb_udh_v16_all");
+    if (cachedUdh && cachedUdh.ok && Array.isArray(cachedUdh.entries)) {
+      return cachedUdh;
+    }
     var ss = getTargetSpreadsheet_();
     var sh = ensureUdhaarSheet_(ss);
     if (sh.getLastRow() < 6) return { ok: true, entries: [] };
@@ -799,7 +819,9 @@ function getUdhaarEntries(monthKey) {
         settledDate: String(r[7] || "").trim()
       });
     }
-    return { ok: true, entries: list.reverse() };
+    var udhRes = { ok: true, entries: list.reverse() };
+    cbCachePut_("cb_udh_v16_all", udhRes, 60);
+    return udhRes;
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
