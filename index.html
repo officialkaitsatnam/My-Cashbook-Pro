@@ -780,7 +780,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v32.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v33.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1730,8 +1730,8 @@
         if (finished) return;
         finished = true;
         cleanup();
-        if (typeof onFailure === "function") onFailure(new Error("Apps Script timeout. Check Web App deployment (Anyone) & New Version."));
-      }, 8000);
+        if (typeof onFailure === "function") onFailure(new Error("Apps Script slow response; retrying..."));
+      }, 25000);
 
       function cleanup() {
         clearTimeout(timer);
@@ -2536,7 +2536,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v32.0.0";
+  var APP_VERSION_STR = "v33.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3191,7 +3191,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v32.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v33.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3386,7 +3386,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v32.0.0",
+    label: "APK v33.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4574,6 +4574,67 @@
       runBackend("settleUdhaarEntry", [id, next, settledAtStr], function() {}, function() {});
     }
   };
+})();
+</script>
+
+
+<script id="cb-v33-statement-reliability-guard">
+(function() {
+  var retryCountByMonth = {};
+
+  function ensureStatementRendered() {
+    var st = document.getElementById("statementSection");
+    if (st && (!st.style.display || st.style.display === "none")) {
+      // Only show if not on another dedicated page
+      var others = ["udhaarSection", "analyticsPageSection", "profilePageSection", "toolsPageSection", "infoPagesSection"];
+      var anyOpen = others.some(function(id) {
+        var el = document.getElementById(id);
+        return el && el.style && el.style.display === "block";
+      });
+      if (!anyOpen) st.style.display = "block";
+    }
+
+    var tb = document.getElementById("tableBody");
+    if (!tb) return;
+    var txt = (tb.textContent || "").trim();
+    var hasEntries = (typeof allEntries !== "undefined" && Array.isArray(allEntries) && allEntries.length > 0);
+
+    if (hasEntries && (!txt || txt.indexOf("Loading") !== -1 || txt.indexOf("No records found") !== -1)) {
+      if (typeof filterTable === "function") {
+        filterTable();
+      } else if (typeof renderTable === "function") {
+        renderTable(allEntries);
+      }
+    }
+  }
+
+  // Wrap loadData so if a network call fails and no entries are displayed yet, it automatically retries once after 1.2s
+  var prevLoadData = window.loadData;
+  if (typeof prevLoadData === "function") {
+    window.loadData = function(forceFresh) {
+      var month = (typeof ensureCurrentMonthSelected === "function")
+        ? ensureCurrentMonthSelected()
+        : new Date().toISOString().slice(0, 7);
+
+      prevLoadData(forceFresh);
+
+      setTimeout(function() {
+        ensureStatementRendered();
+        var tb = document.getElementById("tableBody");
+        var txt = tb ? (tb.textContent || "").trim() : "";
+        var hasEntries = (typeof allEntries !== "undefined" && Array.isArray(allEntries) && allEntries.length > 0);
+        var retries = retryCountByMonth[month] || 0;
+        if (!hasEntries && (txt.indexOf("Loading") !== -1 || txt.indexOf("error") !== -1 || txt.indexOf("timeout") !== -1 || txt.indexOf("retrying") !== -1) && retries < 2) {
+          retryCountByMonth[month] = retries + 1;
+          setTimeout(function() {
+            if (typeof prevLoadData === "function") prevLoadData(true);
+          }, 1200);
+        }
+      }, 2500);
+    };
+  }
+
+  setInterval(ensureStatementRendered, 1500);
 })();
 </script>
 
