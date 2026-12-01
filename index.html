@@ -783,7 +783,7 @@
 
 
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v30.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v31.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1757,7 +1757,7 @@
           "<td class='small'>" + escHtml(r.settled ? (r.settledDate || "-") : "-") + "</td>" +
           "<td class='text-center no-print'>" +
             "<button type='button' class='btn btn-sm btn-outline-primary me-1' onclick='openEditUdhaarModal(\"" + escAttr(r.id) + "\")' title='Edit'><i class='fa-solid fa-pen'></i></button>" +
-            "<button type='button' class='btn btn-sm btn-outline-success me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='Settle / Re-open'><i class='fa-solid fa-check'></i></button>" +
+            "<button type='button' class='btn btn-sm " + (r.settled ? "btn-outline-secondary" : "btn-success fw-bold") + " me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='One-Click Settle / Re-open'>" + (r.settled ? "<i class='fa-solid fa-rotate-left me-1'></i>Re-open" : "<i class='fa-solid fa-bolt me-1'></i>Settle") + "</button>" +
             "<button type='button' class='btn btn-sm btn-outline-danger' onclick='deleteUdhaarEntry(\"" + escAttr(r.id) + "\")' title='Delete'><i class='fa-solid fa-trash'></i></button>" +
           "</td>" +
         "</tr>";
@@ -2634,7 +2634,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v30.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v31.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2842,7 +2842,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v30.0.0</span>
+                <span class="badge bg-dark">APK v31.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2881,7 +2881,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v30.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v31.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2891,7 +2891,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v30.0.0";
+  var APP_VERSION_STR = "v31.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3546,7 +3546,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v30.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v31.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3741,7 +3741,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v30.0.0",
+    label: "APK v31.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4451,6 +4451,335 @@
     window.cbEnsureStatementVisible();
     setTimeout(window.cbEnsureStatementVisible, 600);
   });
+})();
+</script>
+
+
+<script id="cb-v31-instant-sync-edit-delete-udhaar">
+(function() {
+  var DASH_CACHE_PREFIX = "cb_dash_cache_v31_";
+
+  function getCacheKey(monthKey) {
+    return DASH_CACHE_PREFIX + String(monthKey || "CURRENT");
+  }
+
+  function readDashCache(monthKey) {
+    try {
+      var raw = localStorage.getItem(getCacheKey(monthKey));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeDashCache(monthKey, payload) {
+    try {
+      localStorage.setItem(getCacheKey(monthKey), JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function fmtRupee(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDisplayDateIN(isoDate) {
+    var m = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, "0");
+    var mm = String(now.getMinutes()).padStart(2, "0");
+    if (m) return m[3] + "/" + m[2] + "/" + m[1] + " " + hh + ":" + mm;
+    return String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear() + " " + hh + ":" + mm;
+  }
+
+  function recomputeLocalLedgerAndPaint(monthKey) {
+    if (typeof allEntries === "undefined" || !Array.isArray(allEntries)) return;
+    // Sort chronological ascending to compute exact running balance, then keep newest first
+    var asc = allEntries.slice().sort(function(a, b) {
+      var da = String(a.rawDate || "");
+      var db = String(b.rawDate || "");
+      if (da !== db) return da < db ? -1 : 1;
+      return (Number(a.rowIndex) || 0) - (Number(b.rowIndex) || 0);
+    });
+
+    var running = 0, totCr = 0, totDr = 0;
+    for (var i = 0; i < asc.length; i++) {
+      var c = Number(asc[i].credit) || 0;
+      var d = Number(asc[i].debit) || 0;
+      running += (c - d);
+      totCr += c;
+      totDr += d;
+      asc[i].balance = running;
+    }
+
+    allEntries = asc.reverse();
+
+    if (typeof setText === "function") {
+      setText("totalCredit", fmtRupee(totCr));
+      setText("totalDebit", fmtRupee(totDr));
+      setText("netBalance", fmtRupee(running));
+    }
+    if (typeof filterTable === "function") filterTable();
+    if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
+
+    var mKey = monthKey || (typeof ensureCurrentMonthSelected === "function" ? ensureCurrentMonthSelected() : "");
+    if (mKey) {
+      writeDashCache(mKey, {
+        ok: true,
+        month: mKey,
+        totalCredit: totCr,
+        totalDebit: totDr,
+        totalBalance: running,
+        entries: allEntries
+      });
+    }
+  }
+
+  // A) Cache-first ultra-fast loadData (instant paint + background sheet sync)
+  var origLoadData = window.loadData;
+  if (typeof origLoadData === "function") {
+    window.loadData = function(forceSpinner) {
+      var month = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
+      var cached = readDashCache(month);
+      if (cached && Array.isArray(cached.entries) && !forceSpinner) {
+        allEntries = cached.entries;
+        if (typeof setText === "function") {
+          setText("totalCredit", fmtRupee(cached.totalCredit));
+          setText("totalDebit", fmtRupee(cached.totalDebit));
+          setText("netBalance", fmtRupee(cached.totalBalance));
+        }
+        if (typeof filterTable === "function") filterTable();
+        if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
+      }
+
+      if (typeof populateCategoryDatalist === "function") populateCategoryDatalist();
+      if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+
+      var hasGasHost = Boolean(window.google && google.script && google.script.run);
+      var hasGasUrl = Boolean(typeof getConfiguredGasUrl === "function" && getConfiguredGasUrl());
+      if (!hasGasHost && !hasGasUrl) {
+        if (!cached && typeof setHtml === "function") {
+          setHtml("tableBody", "<tr><td colspan='8' class='text-center text-danger py-4'>Apps Script Web App URL is not configured.</td></tr>");
+        }
+        return;
+      }
+
+      if (!cached && typeof setHtml === "function") {
+        setHtml("tableBody", "<tr><td colspan='8' class='text-center py-4 text-muted'><i class='fa-solid fa-spinner fa-spin me-2'></i> Loading sheet data...</td></tr>");
+      }
+
+      runBackend("getDashboardData", [month], function(data) {
+        if (!data || data.ok === false) {
+          if (!cached && typeof setHtml === "function") {
+            setHtml("tableBody", "<tr><td colspan='8' class='text-center text-danger py-4'>Sheet load error <button type='button' class='btn btn-sm btn-primary ms-2' onclick='loadData(true)'>Retry</button></td></tr>");
+          }
+          return;
+        }
+        setText("totalCredit", fmtINR(data.totalCredit));
+        setText("totalDebit", fmtINR(data.totalDebit));
+        setText("netBalance", fmtINR(data.totalBalance));
+        if (data.sheetName) setText("activeTabBadge", data.sheetName);
+        allEntries = (typeof sortDescending === "function")
+          ? sortDescending(Array.isArray(data.entries) ? data.entries : [])
+          : (Array.isArray(data.entries) ? data.entries : []);
+        latestChartData = {
+          credit: Number(data.totalCredit) || 0,
+          debit: Number(data.totalDebit) || 0,
+          categories: data.categoryTotals || {},
+          dailyTrend: data.dailyTrend || {}
+        };
+        writeDashCache(month, {
+          ok: true,
+          month: month,
+          sheetName: data.sheetName || "",
+          totalCredit: Number(data.totalCredit) || 0,
+          totalDebit: Number(data.totalDebit) || 0,
+          totalBalance: Number(data.totalBalance) || 0,
+          entries: allEntries
+        });
+        if (typeof updateBudgetUI === "function") updateBudgetUI();
+        if (typeof filterTable === "function") filterTable();
+        if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
+      });
+    };
+  }
+
+  // B) Immediate Optimistic Add Entry (renders instantly in statement without manual refresh)
+  window.handleNewEntrySubmit = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var type = (document.getElementById("entryType") || {}).value || "CREDIT";
+    var amtRaw = (document.getElementById("newAmount") || {}).value || "0";
+    var amt = parseFloat(amtRaw);
+    if (isNaN(amt) || amt <= 0) {
+      alert("Please enter a valid amount greater than 0.");
+      return;
+    }
+    var rawDate = (document.getElementById("newDate") || {}).value || new Date().toISOString().split("T")[0];
+    var mode = (document.getElementById("newPaymentMode") || {}).value || "Cash";
+    var rawDesc = (document.getElementById("newDescription") || {}).value || "";
+    var descFormatted = (typeof formatDescriptionWithMode === "function")
+      ? formatDescriptionWithMode(rawDesc, mode)
+      : (rawDesc.trim() + " [" + mode + "]");
+    var cat = (typeof cleanText === "function" ? cleanText((document.getElementById("newCategory") || {}).value) : ((document.getElementById("newCategory") || {}).value || "")).trim() || "General";
+    var btn = document.getElementById("newSubmitBtn");
+    if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
+
+    // Optimistic entry object
+    var tempRowId = Date.now();
+    var optimisticItem = {
+      rowIndex: tempRowId,
+      rawDate: rawDate,
+      date: formatDisplayDateIN(rawDate),
+      description: descFormatted,
+      category: cat,
+      credit: type === "CREDIT" ? amt : 0,
+      debit: type === "DEBIT" ? amt : 0,
+      balance: 0
+    };
+
+    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+      allEntries.unshift(optimisticItem);
+      recomputeLocalLedgerAndPaint(rawDate.slice(0, 7));
+    }
+
+    if (typeof newEntryModalInstance !== "undefined" && newEntryModalInstance) {
+      try { newEntryModalInstance.hide(); } catch (errH) {}
+    }
+    if (typeof showAlert === "function") showAlert("Entry added to statement! Syncing...");
+
+    runBackend("saveTransaction", [{
+      rowIndex: "",
+      date: rawDate,
+      description: descFormatted,
+      category: cat,
+      credit: type === "CREDIT" ? amt : "",
+      debit: type === "DEBIT" ? amt : ""
+    }], function(res) {
+      if (btn) { btn.disabled = false; btn.innerText = "Save Entry"; }
+      if (!res || res.ok === false) {
+        alert("Sheet Sync Error: " + ((res && res.error) || "Unknown error"));
+        if (typeof loadData === "function") loadData(true);
+        return;
+      }
+      if (res.rowIndex && optimisticItem) {
+        optimisticItem.rowIndex = Number(res.rowIndex);
+        recomputeLocalLedgerAndPaint(rawDate.slice(0, 7));
+      }
+      if (typeof showAlert === "function") showAlert("Saved & synced!");
+      setTimeout(function() { if (typeof loadData === "function") loadData(false); }, 350);
+    }, function(err) {
+      if (btn) { btn.disabled = false; btn.innerText = "Save Entry"; }
+      alert("Error: " + ((err && err.message) || err));
+    });
+  };
+
+  // C) Reliable Instant Edit Submit
+  window.handleEditSubmit = function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    var rIdx = Number((document.getElementById("editRowIndex") || {}).value || 0);
+    var rawDate = (document.getElementById("editDate") || {}).value || new Date().toISOString().split("T")[0];
+    var mode = (document.getElementById("editPaymentMode") || {}).value || "Cash";
+    var rawDesc = (document.getElementById("editDescription") || {}).value || "";
+    var descFormatted = (typeof formatDescriptionWithMode === "function")
+      ? formatDescriptionWithMode(rawDesc, mode)
+      : (rawDesc.trim() + " [" + mode + "]");
+    var cat = (typeof cleanText === "function" ? cleanText((document.getElementById("editCategory") || {}).value) : ((document.getElementById("editCategory") || {}).value || "")).trim() || "General";
+    var crVal = parseFloat((document.getElementById("editCredit") || {}).value || "0") || 0;
+    var drVal = parseFloat((document.getElementById("editDebit") || {}).value || "0") || 0;
+    var btn = document.getElementById("editSubmitBtn");
+    if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
+
+    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+      for (var i = 0; i < allEntries.length; i++) {
+        if (Number(allEntries[i].rowIndex) === rIdx) {
+          allEntries[i].rawDate = rawDate;
+          allEntries[i].date = formatDisplayDateIN(rawDate);
+          allEntries[i].description = descFormatted;
+          allEntries[i].category = cat;
+          allEntries[i].credit = crVal;
+          allEntries[i].debit = drVal;
+          break;
+        }
+      }
+      recomputeLocalLedgerAndPaint(rawDate.slice(0, 7));
+    }
+
+    if (typeof editModalInstance !== "undefined" && editModalInstance) {
+      try { editModalInstance.hide(); } catch (errH) {}
+    }
+
+    runBackend("saveTransaction", [{
+      rowIndex: rIdx > 1000000 ? "" : rIdx,
+      date: rawDate,
+      description: descFormatted,
+      category: cat,
+      credit: crVal > 0 ? crVal : "",
+      debit: drVal > 0 ? drVal : ""
+    }], function(res) {
+      if (btn) { btn.disabled = false; btn.innerText = "Save Changes"; }
+      if (!res || res.ok === false) {
+        alert("Edit Error: " + ((res && res.error) || "Failed to update"));
+        if (typeof loadData === "function") loadData(true);
+        return;
+      }
+      if (typeof showAlert === "function") showAlert("Entry updated!");
+      setTimeout(function() { if (typeof loadData === "function") loadData(false); }, 350);
+    }, function(err) {
+      if (btn) { btn.disabled = false; btn.innerText = "Save Changes"; }
+      alert("Error: " + ((err && err.message) || err));
+    });
+  };
+
+  // D) Reliable Instant Delete Row
+  window.deleteRow = function(rowIndex) {
+    var rNum = Number(rowIndex);
+    var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
+    if (!confirm("Delete this statement entry?")) return;
+
+    var target = null;
+    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+      var remaining = [];
+      for (var i = 0; i < allEntries.length; i++) {
+        if (Number(allEntries[i].rowIndex) === rNum && !target) {
+          target = allEntries[i];
+        } else {
+          remaining.push(allEntries[i]);
+        }
+      }
+      allEntries = remaining;
+      recomputeLocalLedgerAndPaint(m);
+    }
+
+    if (rNum > 1000000) {
+      if (typeof showAlert === "function") showAlert("Deleted!");
+      return;
+    }
+
+    runBackend("deleteTransaction", [rNum, m], function(res) {
+      if (!res || res.ok === false) {
+        alert("Delete Error: " + ((res && res.error) || "Could not delete row"));
+        if (typeof loadData === "function") loadData(true);
+        return;
+      }
+      if (typeof lastDeletedEntry !== "undefined") lastDeletedEntry = target;
+      if (typeof showAlert === "function") showAlert("Deleted!", Boolean(target));
+      setTimeout(function() { if (typeof loadData === "function") loadData(false); }, 350);
+    }, function(err) {
+      alert("Delete failed: " + ((err && err.message) || err));
+      if (typeof loadData === "function") loadData(true);
+    });
+  };
+
+  // E) Instant One-Click Udhaar Settlement sync with statement table & balance
+  var origToggleUdhaar = window.toggleSettleUdhaar;
+  if (typeof origToggleUdhaar === "function") {
+    window.toggleSettleUdhaar = function(id) {
+      origToggleUdhaar(id);
+      setTimeout(function() {
+        recomputeLocalLedgerAndPaint();
+        if (typeof showAlert === "function") showAlert("Udhaar settled & statement updated in one click!");
+      }, 40);
+    };
+  }
 })();
 </script>
 
