@@ -756,7 +756,8 @@ function clearMonthEntries(monthKey) {
   try {
     var ss = getTargetSpreadsheet_();
     var sh = ss.getSheetByName(monthKeyToTabName_(monthKey));
-    if (!sh) return { ok: true, message: "No sheet found for this month." };
+    if (!sh) try { cbCacheBustAll_(""); } catch (eCb) {}
+    return { ok: true, message: "No sheet found for this month." };
     var headerRow = findHeaderRow_(sh);
     var lastRow = sh.getLastRow();
     var count = 0;
@@ -781,7 +782,6 @@ function getUdhaarEntries(monthKey) {
     var sh = ensureUdhaarSheet_(ss);
     if (sh.getLastRow() < 6) return { ok: true, entries: [] };
 
-    var targetMonth = String(monthKey || "").trim();
     var rows = sh.getRange(6, 1, sh.getLastRow() - 5, 9).getValues();
     var list = [];
 
@@ -799,8 +799,6 @@ function getUdhaarEntries(monthKey) {
       if (mIso) isoMonth = mIso[1];
       else if (mDmy) isoMonth = mDmy[2] + "-" + (mDmy[1].length === 1 ? "0" + mDmy[1] : mDmy[1]);
 
-      if (targetMonth && isoMonth && isoMonth !== targetMonth) continue;
-
       var isDena = denaAmt > 0 && lenaAmt === 0;
       var statusLow = String(r[6] || "").trim().toLowerCase();
       var isSettled = (statusLow.indexOf("settled") !== -1);
@@ -810,16 +808,20 @@ function getUdhaarEntries(monthKey) {
         id: String(r[8] || ("UDH-" + (i + 1))).trim(),
         dateTime: dtInfo.displayStr,
         dateTimeInput: dtInfo.isoLocal,
-        month: isoMonth || targetMonth,
+        month: isoMonth,
         party: partyVal,
         type: isDena ? "DENA" : "LENA",
         amount: isDena ? denaAmt : lenaAmt,
         note: String(r[3] || "").trim(),
         settled: isSettled,
-        settledDate: String(r[7] || "").trim()
+        settledDate: String(r[7] || "").trim(),
+        _origOrder: i
       });
     }
-    var udhRes = { ok: true, entries: list.reverse() };
+
+    // Newest entries first (reverse sheet append order so latest added entry appears at top)
+    list.reverse();
+    var udhRes = { ok: true, entries: list };
     cbCachePut_("cb_udh_v16_all", udhRes, 60);
     return udhRes;
   } catch (err) {
@@ -863,6 +865,7 @@ function saveUdhaarEntry(item) {
     }
 
     formatUdhaarSheetRows_(sh);
+    try { cbCacheBustAll_(""); } catch (eCb) {}
     return { ok: true, updated: updated, dateTime: dtInfo.displayStr };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -904,6 +907,7 @@ function settleUdhaarEntry(id, settledBool, settledDateStr) {
 
     formatUdhaarSheetRows_(sh);
     syncUdhaarSettlementToCashbook_(ss, id, party, note, typeCode, amount, Boolean(settledBool), nowDt);
+    try { cbCacheBustAll_(""); } catch (eCb) {}
     return { ok: true, settledDate: settledDisplay };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -925,6 +929,7 @@ function deleteUdhaarEntryOnSheet(id) {
     }
     syncUdhaarSettlementToCashbook_(ss, id, "", "", "LENA", 0, false, new Date());
     formatUdhaarSheetRows_(sh);
+    try { cbCacheBustAll_(""); } catch (eCb) {}
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };

@@ -362,12 +362,21 @@
           <div class="col-6 col-md-3"><button type="button" id="btnRangeCustom" class="range-pill-btn" onclick="toggleDateRangeBar()"><i class="fa-solid fa-calendar-days me-1"></i> Custom Range</button></div>
         </div>
 
-        <div class="row g-2 mb-3">
-          <div class="col-12">
-            <button type="button" id="cbSingleAddEntryBtn" class="big-credit-btn" style="background:linear-gradient(90deg,#0b49b8 0%,#16a34a 55%,#dc2626 100%);" onclick="window.cbOpenUnifiedEntryPopup()">
+        <div class="row g-2 mb-3" id="cbMainCreditDebitRow">
+          <div class="col-6">
+            <button type="button" id="cbBtnCreditEntry" class="big-credit-btn w-100" style="background:#16a34a;color:#fff;border:none;border-radius:14px;padding:12px 14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(22,163,74,0.25);cursor:pointer;" onclick="window.cbDirectOpenEntryModal('CREDIT', this)">
               <span class="d-flex align-items-center gap-2">
-                <span class="btn-circle-icon"><i class="fa-solid fa-plus-minus"></i></span>
-                <span>+ Add Entry (Credit / Debit, Category &amp; Description)</span>
+                <span class="btn-circle-icon" style="background:rgba(255,255,255,0.22);width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-plus"></i></span>
+                <span>Credit (+)</span>
+              </span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" id="cbBtnDebitEntry" class="big-debit-btn w-100" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:12px 14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(220,38,38,0.25);cursor:pointer;" onclick="window.cbDirectOpenEntryModal('DEBIT', this)">
+              <span class="d-flex align-items-center gap-2">
+                <span class="btn-circle-icon" style="background:rgba(255,255,255,0.22);width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;"><i class="fa-solid fa-minus"></i></span>
+                <span>Debit (-)</span>
               </span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
@@ -780,7 +789,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v37.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v38.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -2485,7 +2494,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v37.0.0";
+  var APP_VERSION_STR = "v38.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3140,7 +3149,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v37.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v38.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3335,7 +3344,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v37.0.0",
+    label: "APK v38.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4206,6 +4215,69 @@
       }
     }, 120);
   }, true);
+})();
+</script>
+
+
+<script id="cb-v38-reliable-credit-debit-buttons">
+(function() {
+  window.cbDirectOpenEntryModal = function(entryKind, triggerEl) {
+    var kind = (String(entryKind || "").toUpperCase() === "DEBIT") ? "DEBIT" : "CREDIT";
+    var origHtml = triggerEl ? triggerEl.innerHTML : "";
+    if (triggerEl) {
+      triggerEl.disabled = true;
+      triggerEl.innerHTML = "<span class='d-flex align-items-center gap-2'><i class='fa-solid fa-spinner fa-spin'></i><span>Opening...</span></span>";
+    }
+
+    function openNow() {
+      var formEl = document.getElementById("newEntryForm");
+      if (formEl) { try { formEl.reset(); } catch (e0) {} }
+      var typeEl = document.getElementById("entryType");
+      if (typeEl) typeEl.value = kind;
+      var dateEl = document.getElementById("newDate");
+      if (dateEl) dateEl.value = new Date().toISOString().split("T")[0];
+      var payEl = document.getElementById("newPaymentMode");
+      if (payEl) payEl.value = "Cash";
+      var hdrEl = document.getElementById("newEntryHeader");
+      if (hdrEl) hdrEl.className = "modal-header text-white " + (kind === "CREDIT" ? "bg-success" : "bg-danger");
+      var lblEl = document.getElementById("newEntryModalLabel");
+      if (lblEl) lblEl.textContent = (kind === "CREDIT") ? "Add Credit Entry (+)" : "Add Debit Entry (-)";
+      var subBtn = document.getElementById("newSubmitBtn");
+      if (subBtn) subBtn.className = "btn px-4 " + (kind === "CREDIT" ? "btn-success" : "btn-danger");
+
+      var modalEl = document.getElementById("newEntryModal");
+      if (modalEl) {
+        try {
+          if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+            var inst = bootstrap.Modal.getOrCreateInstance(modalEl);
+            inst.show();
+          } else {
+            modalEl.classList.add("show");
+            modalEl.style.display = "block";
+            modalEl.removeAttribute("aria-hidden");
+          }
+        } catch (errM) {
+          modalEl.classList.add("show");
+          modalEl.style.display = "block";
+          modalEl.removeAttribute("aria-hidden");
+        }
+      }
+
+      setTimeout(function() {
+        if (triggerEl) {
+          triggerEl.disabled = false;
+          triggerEl.innerHTML = origHtml;
+        }
+        var amtEl = document.getElementById("newAmount");
+        if (amtEl) { try { amtEl.focus(); } catch (errF) {} }
+      }, 150);
+    }
+
+    if (typeof switchView === "function") {
+      try { switchView("STATEMENT", "navHomeBtn"); } catch (eSw) {}
+    }
+    openNow();
+  };
 })();
 </script>
 
