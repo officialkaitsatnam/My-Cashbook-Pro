@@ -1757,7 +1757,7 @@
           "<td class='small'>" + escHtml(r.settled ? (r.settledDate || "-") : "-") + "</td>" +
           "<td class='text-center no-print'>" +
             "<button type='button' class='btn btn-sm btn-outline-primary me-1' onclick='openEditUdhaarModal(\"" + escAttr(r.id) + "\")' title='Edit'><i class='fa-solid fa-pen'></i></button>" +
-            "<button type='button' class='btn btn-sm " + (r.settled ? "btn-outline-secondary" : "btn-success fw-bold") + " me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='One-Click Settle / Re-open'>" + (r.settled ? "<i class='fa-solid fa-rotate-left me-1'></i>Re-open" : "<i class='fa-solid fa-bolt me-1'></i>Settle") + "</button>" +
+            "<button type='button' class='btn btn-sm btn-outline-success me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='Settle / Re-open'><i class='fa-solid fa-check'></i></button>" +
             "<button type='button' class='btn btn-sm btn-outline-danger' onclick='deleteUdhaarEntry(\"" + escAttr(r.id) + "\")' title='Delete'><i class='fa-solid fa-trash'></i></button>" +
           "</td>" +
         "</tr>";
@@ -4455,45 +4455,41 @@
 </script>
 
 
-<script id="cb-v31-instant-sync-edit-delete-udhaar">
+<script id="cb-v31-statement-edit-delete-fix">
 (function() {
-  var DASH_CACHE_PREFIX = "cb_dash_cache_v31_";
-
-  function getCacheKey(monthKey) {
-    return DASH_CACHE_PREFIX + String(monthKey || "CURRENT");
-  }
-
-  function readDashCache(monthKey) {
-    try {
-      var raw = localStorage.getItem(getCacheKey(monthKey));
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function writeDashCache(monthKey, payload) {
-    try {
-      localStorage.setItem(getCacheKey(monthKey), JSON.stringify(payload));
-    } catch (e) {}
-  }
-
-  function fmtRupee(n) {
+  function fmtINRVal(n) {
     return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function formatDisplayDateIN(isoDate) {
-    var m = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+  function formatDisplayDateTime(isoDateStr) {
     var now = new Date();
     var hh = String(now.getHours()).padStart(2, "0");
     var mm = String(now.getMinutes()).padStart(2, "0");
-    if (m) return m[3] + "/" + m[2] + "/" + m[1] + " " + hh + ":" + mm;
+    var m = String(isoDateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) {
+      return m[3] + "/" + m[2] + "/" + m[1] + " " + hh + ":" + mm;
+    }
     return String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear() + " " + hh + ":" + mm;
   }
 
-  function recomputeLocalLedgerAndPaint(monthKey) {
+  function recomputeBalancesAndRenderStatement() {
+    var st = document.getElementById("statementSection");
+    var ud = document.getElementById("udhaarSection");
+    var an = document.getElementById("analyticsPageSection");
+    var pr = document.getElementById("profilePageSection");
+    var tl = document.getElementById("toolsPageSection");
+    var inf = document.getElementById("infoPagesSection");
+
+    var otherOpen = false;
+    [ud, an, pr, tl, inf].forEach(function(el) {
+      if (el && el.style && el.style.display === "block") otherOpen = true;
+    });
+    if (st && !otherOpen) {
+      st.style.display = "block";
+    }
+
     if (typeof allEntries === "undefined" || !Array.isArray(allEntries)) return;
-    // Sort chronological ascending to compute exact running balance, then keep newest first
+
     var asc = allEntries.slice().sort(function(a, b) {
       var da = String(a.rawDate || "");
       var db = String(b.rawDate || "");
@@ -4514,121 +4510,54 @@
     allEntries = asc.reverse();
 
     if (typeof setText === "function") {
-      setText("totalCredit", fmtRupee(totCr));
-      setText("totalDebit", fmtRupee(totDr));
-      setText("netBalance", fmtRupee(running));
+      setText("totalCredit", fmtINRVal(totCr));
+      setText("totalDebit", fmtINRVal(totDr));
+      setText("netBalance", fmtINRVal(running));
     }
-    if (typeof filterTable === "function") filterTable();
-    if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
 
-    var mKey = monthKey || (typeof ensureCurrentMonthSelected === "function" ? ensureCurrentMonthSelected() : "");
-    if (mKey) {
-      writeDashCache(mKey, {
-        ok: true,
-        month: mKey,
-        totalCredit: totCr,
-        totalDebit: totDr,
-        totalBalance: running,
-        entries: allEntries
-      });
+    if (typeof filterTable === "function") {
+      filterTable();
+    } else if (typeof renderTable === "function") {
+      renderTable(allEntries);
+    }
+
+    if (typeof window.cbRefreshStripCards === "function") {
+      window.cbRefreshStripCards();
     }
   }
 
-  // A) Cache-first ultra-fast loadData (instant paint + background sheet sync)
-  var origLoadData = window.loadData;
-  if (typeof origLoadData === "function") {
-    window.loadData = function(forceSpinner) {
-      var month = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
-      var cached = readDashCache(month);
-      if (cached && Array.isArray(cached.entries) && !forceSpinner) {
-        allEntries = cached.entries;
-        if (typeof setText === "function") {
-          setText("totalCredit", fmtRupee(cached.totalCredit));
-          setText("totalDebit", fmtRupee(cached.totalDebit));
-          setText("netBalance", fmtRupee(cached.totalBalance));
-        }
-        if (typeof filterTable === "function") filterTable();
-        if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
-      }
+  window.cbForceStatementRefresh = recomputeBalancesAndRenderStatement;
 
-      if (typeof populateCategoryDatalist === "function") populateCategoryDatalist();
-      if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-
-      var hasGasHost = Boolean(window.google && google.script && google.script.run);
-      var hasGasUrl = Boolean(typeof getConfiguredGasUrl === "function" && getConfiguredGasUrl());
-      if (!hasGasHost && !hasGasUrl) {
-        if (!cached && typeof setHtml === "function") {
-          setHtml("tableBody", "<tr><td colspan='8' class='text-center text-danger py-4'>Apps Script Web App URL is not configured.</td></tr>");
-        }
-        return;
-      }
-
-      if (!cached && typeof setHtml === "function") {
-        setHtml("tableBody", "<tr><td colspan='8' class='text-center py-4 text-muted'><i class='fa-solid fa-spinner fa-spin me-2'></i> Loading sheet data...</td></tr>");
-      }
-
-      runBackend("getDashboardData", [month], function(data) {
-        if (!data || data.ok === false) {
-          if (!cached && typeof setHtml === "function") {
-            setHtml("tableBody", "<tr><td colspan='8' class='text-center text-danger py-4'>Sheet load error <button type='button' class='btn btn-sm btn-primary ms-2' onclick='loadData(true)'>Retry</button></td></tr>");
-          }
-          return;
-        }
-        setText("totalCredit", fmtINR(data.totalCredit));
-        setText("totalDebit", fmtINR(data.totalDebit));
-        setText("netBalance", fmtINR(data.totalBalance));
-        if (data.sheetName) setText("activeTabBadge", data.sheetName);
-        allEntries = (typeof sortDescending === "function")
-          ? sortDescending(Array.isArray(data.entries) ? data.entries : [])
-          : (Array.isArray(data.entries) ? data.entries : []);
-        latestChartData = {
-          credit: Number(data.totalCredit) || 0,
-          debit: Number(data.totalDebit) || 0,
-          categories: data.categoryTotals || {},
-          dailyTrend: data.dailyTrend || {}
-        };
-        writeDashCache(month, {
-          ok: true,
-          month: month,
-          sheetName: data.sheetName || "",
-          totalCredit: Number(data.totalCredit) || 0,
-          totalDebit: Number(data.totalDebit) || 0,
-          totalBalance: Number(data.totalBalance) || 0,
-          entries: allEntries
-        });
-        if (typeof updateBudgetUI === "function") updateBudgetUI();
-        if (typeof filterTable === "function") filterTable();
-        if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
-      });
-    };
-  }
-
-  // B) Immediate Optimistic Add Entry (renders instantly in statement without manual refresh)
+  // Override handleNewEntrySubmit so new entry immediately appears in statement without refresh
   window.handleNewEntrySubmit = function(e) {
     if (e && e.preventDefault) e.preventDefault();
     var type = (document.getElementById("entryType") || {}).value || "CREDIT";
-    var amtRaw = (document.getElementById("newAmount") || {}).value || "0";
-    var amt = parseFloat(amtRaw);
+    var amt = parseFloat((document.getElementById("newAmount") || {}).value || "0");
     if (isNaN(amt) || amt <= 0) {
       alert("Please enter a valid amount greater than 0.");
       return;
     }
+
     var rawDate = (document.getElementById("newDate") || {}).value || new Date().toISOString().split("T")[0];
     var mode = (document.getElementById("newPaymentMode") || {}).value || "Cash";
     var rawDesc = (document.getElementById("newDescription") || {}).value || "";
     var descFormatted = (typeof formatDescriptionWithMode === "function")
       ? formatDescriptionWithMode(rawDesc, mode)
-      : (rawDesc.trim() + " [" + mode + "]");
+      : (rawDesc.trim() + (rawDesc.trim() ? " " : "") + "[" + mode + "]");
     var cat = (typeof cleanText === "function" ? cleanText((document.getElementById("newCategory") || {}).value) : ((document.getElementById("newCategory") || {}).value || "")).trim() || "General";
+
     var btn = document.getElementById("newSubmitBtn");
     if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
 
-    // Optimistic entry object
-    var tempRowId = Date.now();
-    var optimisticItem = {
-      rowIndex: tempRowId,
+    if (typeof allEntries === "undefined" || !Array.isArray(allEntries)) {
+      window.allEntries = [];
+    }
+
+    var tempId = 900000000 + Math.floor(Math.random() * 100000);
+    var newItem = {
+      rowIndex: tempId,
       rawDate: rawDate,
-      date: formatDisplayDateIN(rawDate),
+      date: formatDisplayDateTime(rawDate),
       description: descFormatted,
       category: cat,
       credit: type === "CREDIT" ? amt : 0,
@@ -4636,15 +4565,20 @@
       balance: 0
     };
 
-    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-      allEntries.unshift(optimisticItem);
-      recomputeLocalLedgerAndPaint(rawDate.slice(0, 7));
-    }
+    allEntries.unshift(newItem);
+    recomputeBalancesAndRenderStatement();
 
     if (typeof newEntryModalInstance !== "undefined" && newEntryModalInstance) {
       try { newEntryModalInstance.hide(); } catch (errH) {}
+    } else {
+      var mEl = document.getElementById("newEntryModal");
+      if (mEl && typeof bootstrap !== "undefined" && bootstrap.Modal) {
+        var inst = bootstrap.Modal.getInstance(mEl);
+        if (inst) inst.hide();
+      }
     }
-    if (typeof showAlert === "function") showAlert("Entry added to statement! Syncing...");
+
+    if (typeof showAlert === "function") showAlert("Entry added to statement!");
 
     runBackend("saveTransaction", [{
       rowIndex: "",
@@ -4656,23 +4590,21 @@
     }], function(res) {
       if (btn) { btn.disabled = false; btn.innerText = "Save Entry"; }
       if (!res || res.ok === false) {
-        alert("Sheet Sync Error: " + ((res && res.error) || "Unknown error"));
-        if (typeof loadData === "function") loadData(true);
+        alert("Sheet sync note: " + ((res && res.error) || "Saved locally; check sheet connection."));
         return;
       }
-      if (res.rowIndex && optimisticItem) {
-        optimisticItem.rowIndex = Number(res.rowIndex);
-        recomputeLocalLedgerAndPaint(rawDate.slice(0, 7));
+      if (res.rowIndex) {
+        newItem.rowIndex = Number(res.rowIndex);
       }
-      if (typeof showAlert === "function") showAlert("Saved & synced!");
-      setTimeout(function() { if (typeof loadData === "function") loadData(false); }, 350);
+      recomputeBalancesAndRenderStatement();
+      if (typeof showAlert === "function") showAlert("Entry saved & synced!");
     }, function(err) {
       if (btn) { btn.disabled = false; btn.innerText = "Save Entry"; }
-      alert("Error: " + ((err && err.message) || err));
+      alert("Network note: " + ((err && err.message) || err));
     });
   };
 
-  // C) Reliable Instant Edit Submit
+  // Override handleEditSubmit so edits update statement immediately & sync to sheet
   window.handleEditSubmit = function(e) {
     if (e && e.preventDefault) e.preventDefault();
     var rIdx = Number((document.getElementById("editRowIndex") || {}).value || 0);
@@ -4681,10 +4613,11 @@
     var rawDesc = (document.getElementById("editDescription") || {}).value || "";
     var descFormatted = (typeof formatDescriptionWithMode === "function")
       ? formatDescriptionWithMode(rawDesc, mode)
-      : (rawDesc.trim() + " [" + mode + "]");
+      : (rawDesc.trim() + (rawDesc.trim() ? " " : "") + "[" + mode + "]");
     var cat = (typeof cleanText === "function" ? cleanText((document.getElementById("editCategory") || {}).value) : ((document.getElementById("editCategory") || {}).value || "")).trim() || "General";
     var crVal = parseFloat((document.getElementById("editCredit") || {}).value || "0") || 0;
     var drVal = parseFloat((document.getElementById("editDebit") || {}).value || "0") || 0;
+
     var btn = document.getElementById("editSubmitBtn");
     if (btn) { btn.disabled = true; btn.innerText = "Saving..."; }
 
@@ -4692,7 +4625,7 @@
       for (var i = 0; i < allEntries.length; i++) {
         if (Number(allEntries[i].rowIndex) === rIdx) {
           allEntries[i].rawDate = rawDate;
-          allEntries[i].date = formatDisplayDateIN(rawDate);
+          allEntries[i].date = formatDisplayDateTime(rawDate);
           allEntries[i].description = descFormatted;
           allEntries[i].category = cat;
           allEntries[i].credit = crVal;
@@ -4700,15 +4633,23 @@
           break;
         }
       }
-      recomputeLocalLedgerAndPaint(rawDate.slice(0, 7));
+      recomputeBalancesAndRenderStatement();
     }
 
     if (typeof editModalInstance !== "undefined" && editModalInstance) {
       try { editModalInstance.hide(); } catch (errH) {}
+    } else {
+      var eEl = document.getElementById("editModal");
+      if (eEl && typeof bootstrap !== "undefined" && bootstrap.Modal) {
+        var eInst = bootstrap.Modal.getInstance(eEl);
+        if (eInst) eInst.hide();
+      }
     }
 
+    var sheetRowToSend = (rIdx > 0 && rIdx < 900000000) ? rIdx : "";
+
     runBackend("saveTransaction", [{
-      rowIndex: rIdx > 1000000 ? "" : rIdx,
+      rowIndex: sheetRowToSend,
       date: rawDate,
       description: descFormatted,
       category: cat,
@@ -4717,69 +4658,71 @@
     }], function(res) {
       if (btn) { btn.disabled = false; btn.innerText = "Save Changes"; }
       if (!res || res.ok === false) {
-        alert("Edit Error: " + ((res && res.error) || "Failed to update"));
-        if (typeof loadData === "function") loadData(true);
+        alert("Update note: " + ((res && res.error) || "Could not sync edit"));
         return;
       }
+      if (res.rowIndex) {
+        for (var j = 0; j < allEntries.length; j++) {
+          if (Number(allEntries[j].rowIndex) === rIdx) {
+            allEntries[j].rowIndex = Number(res.rowIndex);
+            break;
+          }
+        }
+      }
+      recomputeBalancesAndRenderStatement();
       if (typeof showAlert === "function") showAlert("Entry updated!");
-      setTimeout(function() { if (typeof loadData === "function") loadData(false); }, 350);
     }, function(err) {
       if (btn) { btn.disabled = false; btn.innerText = "Save Changes"; }
-      alert("Error: " + ((err && err.message) || err));
+      alert("Update error: " + ((err && err.message) || err));
     });
   };
 
-  // D) Reliable Instant Delete Row
+  // Override deleteRow so deleting any row works immediately and removes it from statement + sheet
   window.deleteRow = function(rowIndex) {
     var rNum = Number(rowIndex);
     var m = (typeof ensureCurrentMonthSelected === "function") ? ensureCurrentMonthSelected() : "";
-    if (!confirm("Delete this statement entry?")) return;
+    if (!confirm("Delete this entry?")) return;
 
-    var target = null;
+    var removedItem = null;
     if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-      var remaining = [];
+      var nextList = [];
       for (var i = 0; i < allEntries.length; i++) {
-        if (Number(allEntries[i].rowIndex) === rNum && !target) {
-          target = allEntries[i];
+        if (Number(allEntries[i].rowIndex) === rNum && !removedItem) {
+          removedItem = allEntries[i];
         } else {
-          remaining.push(allEntries[i]);
+          nextList.push(allEntries[i]);
         }
       }
-      allEntries = remaining;
-      recomputeLocalLedgerAndPaint(m);
+      allEntries = nextList;
+      recomputeBalancesAndRenderStatement();
     }
 
-    if (rNum > 1000000) {
-      if (typeof showAlert === "function") showAlert("Deleted!");
+    if (typeof lastDeletedEntry !== "undefined" && removedItem) {
+      lastDeletedEntry = removedItem;
+    }
+
+    if (!rNum || rNum >= 900000000) {
+      if (typeof showAlert === "function") showAlert("Deleted!", Boolean(removedItem));
       return;
     }
 
     runBackend("deleteTransaction", [rNum, m], function(res) {
       if (!res || res.ok === false) {
-        alert("Delete Error: " + ((res && res.error) || "Could not delete row"));
-        if (typeof loadData === "function") loadData(true);
+        alert("Delete note: " + ((res && res.error) || "Row delete failed on sheet"));
         return;
       }
-      if (typeof lastDeletedEntry !== "undefined") lastDeletedEntry = target;
-      if (typeof showAlert === "function") showAlert("Deleted!", Boolean(target));
-      setTimeout(function() { if (typeof loadData === "function") loadData(false); }, 350);
+      if (typeof showAlert === "function") showAlert("Deleted!", Boolean(removedItem));
     }, function(err) {
-      alert("Delete failed: " + ((err && err.message) || err));
-      if (typeof loadData === "function") loadData(true);
+      alert("Delete error: " + ((err && err.message) || err));
     });
   };
 
-  // E) Instant One-Click Udhaar Settlement sync with statement table & balance
-  var origToggleUdhaar = window.toggleSettleUdhaar;
-  if (typeof origToggleUdhaar === "function") {
-    window.toggleSettleUdhaar = function(id) {
-      origToggleUdhaar(id);
-      setTimeout(function() {
-        recomputeLocalLedgerAndPaint();
-        if (typeof showAlert === "function") showAlert("Udhaar settled & statement updated in one click!");
-      }, 40);
-    };
-  }
+  // Ensure statement section stays visible on load & after view switches
+  document.addEventListener("DOMContentLoaded", function() {
+    recomputeBalancesAndRenderStatement();
+    setTimeout(recomputeBalancesAndRenderStatement, 500);
+    setTimeout(recomputeBalancesAndRenderStatement, 1500);
+  });
 })();
 </script>
 

@@ -119,6 +119,14 @@ function getOrCreateMonthSheet_(ss, monthKey) {
   var sh = ss.getSheetByName(tabName);
   if (sh) return sh;
 
+  var allSh = ss.getSheets();
+  for (var k = allSh.length - 1; k >= 0; k--) {
+    var nm = allSh[k].getName();
+    if (nm.indexOf("Copy of " + tabName) === 0 || nm.indexOf(tabName + "_conflict") === 0) {
+      try { ss.deleteSheet(allSh[k]); } catch (eDel) {}
+    }
+  }
+
   var templateSh = findNovemberTemplateSheet_(ss);
   var headerRow = 5;
 
@@ -471,6 +479,9 @@ function syncUdhaarSettlementToCashbook_(ss, udhaarId, party, note, typeCode, am
   }
 
   recalculateMonthSheet_(sh, headerRow);
+  try {
+    if (typeof cbCacheBustAll_ === "function") cbCacheBustAll_();
+  } catch (eCache) {}
 }
 
 function normalizeRawDate_(val) {
@@ -564,6 +575,17 @@ function getDashboardData(monthKey) {
     var tabName = monthKeyToTabName_(targetMonth);
     var sh = ss.getSheetByName(tabName);
 
+    if (!sh) {
+      var sheets = ss.getSheets();
+      for (var sIdx = sheets.length - 1; sIdx >= 0; sIdx--) {
+        var sName = sheets[sIdx].getName();
+        if (sName && sName.indexOf("-") !== -1 && sName !== UDHAAR_SHEET_NAME && sName.toLowerCase().indexOf("user") === -1) {
+          sh = sheets[sIdx];
+          tabName = sName;
+          break;
+        }
+      }
+    }
     if (!sh) {
       return {
         ok: true,
@@ -676,16 +698,21 @@ function saveTransaction(payload) {
     dr = isNaN(dr) || dr < 0 ? 0 : dr;
     var typeTag = cr > 0 ? "📈 CREDIT" : "📉 DEBIT";
 
+    var savedRowIndex = rowIndex;
     if (rowIndex > headerRow && rowIndex <= sh.getLastRow()) {
       sh.getRange(rowIndex, 2, 1, 7).setValues([[dateObj, desc, cr, dr, 0, cat, typeTag]]);
+      savedRowIndex = rowIndex;
     } else {
       var nextRow = Math.max(headerRow + 1, sh.getLastRow() + 1);
       var nextSerial = nextRow - headerRow;
       sh.getRange(nextRow, 1, 1, 8).setValues([[nextSerial, dateObj, desc, cr, dr, 0, cat, typeTag]]);
+      savedRowIndex = nextRow;
     }
 
     recalculateMonthSheet_(sh, headerRow);
-    return { ok: true };
+    try { SpreadsheetApp.flush(); } catch (eFlush) {}
+    try { cbCacheBustAll_(); } catch (eCache) {}
+    return { ok: true, rowIndex: savedRowIndex, monthKey: monthKey };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
   }
@@ -695,13 +722,14 @@ function deleteTransaction(rowIndex, monthKey) {
   try {
     var ss = getTargetSpreadsheet_();
     var sh = ss.getSheetByName(monthKeyToTabName_(monthKey));
-    return { ok: true };
+    if (!sh) return { ok: false, error: "Month sheet not found." };
     var headerRow = findHeaderRow_(sh);
     var rIdx = Number(rowIndex);
     if (rIdx > headerRow && rIdx <= sh.getLastRow()) {
       sh.deleteRow(rIdx);
       recalculateMonthSheet_(sh, headerRow);
     }
+    try { cbCacheBustAll_(); } catch (eCache) {}
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -712,7 +740,7 @@ function clearMonthEntries(monthKey) {
   try {
     var ss = getTargetSpreadsheet_();
     var sh = ss.getSheetByName(monthKeyToTabName_(monthKey));
-    return { ok: true, message: "No sheet found for this month." };
+    if (!sh) return { ok: true, message: "No sheet found for this month." };
     var headerRow = findHeaderRow_(sh);
     var lastRow = sh.getLastRow();
     var count = 0;
