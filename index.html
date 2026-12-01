@@ -780,7 +780,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v36.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v37.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1258,13 +1258,41 @@
 
     function applyQuickTag(desc, cat) { var d = document.getElementById("newDescription"); d.value = !d.value.trim() ? desc : cleanText(d.value + " - " + desc); if (cat) document.getElementById("newCategory").value = cat; }
     function openNewEntryModal(type) {
-      populateCategoryDatalist(); document.getElementById("newEntryForm").reset(); document.getElementById("entryType").value = type;
-      document.getElementById("newDate").value = new Date().toISOString().split("T")[0]; document.getElementById("newPaymentMode").value = "Cash";
-      document.getElementById("newEntryHeader").className = "modal-header text-white " + (type === "CREDIT" ? "bg-success" : "bg-danger");
-      setText("newEntryModalLabel", type === "CREDIT" ? "Add Credit Entry (+)" : "Add Debit Entry (-)");
-      document.getElementById("newSubmitBtn").className = "btn px-4 " + (type === "CREDIT" ? "btn-success" : "btn-danger");
-      if (!newEntryModalInstance && typeof bootstrap !== "undefined") newEntryModalInstance = new bootstrap.Modal(document.getElementById("newEntryModal"));
-      newEntryModalInstance.show();
+      var modeType = (type === "DEBIT") ? "DEBIT" : "CREDIT";
+      try { if (typeof populateCategoryDatalist === "function") populateCategoryDatalist(); } catch (e0) {}
+      var formEl = document.getElementById("newEntryForm");
+      if (formEl) { try { formEl.reset(); } catch (e1) {} }
+      var typeEl = document.getElementById("entryType");
+      if (typeEl) typeEl.value = modeType;
+      var dateEl = document.getElementById("newDate");
+      if (dateEl) dateEl.value = new Date().toISOString().split("T")[0];
+      var payEl = document.getElementById("newPaymentMode");
+      if (payEl) payEl.value = "Cash";
+      var hdrEl = document.getElementById("newEntryHeader");
+      if (hdrEl) hdrEl.className = "modal-header text-white " + (modeType === "CREDIT" ? "bg-success" : "bg-danger");
+      setText("newEntryModalLabel", modeType === "CREDIT" ? "Add Credit Entry (+)" : "Add Debit Entry (-)");
+      var subBtn = document.getElementById("newSubmitBtn");
+      if (subBtn) subBtn.className = "btn px-4 " + (modeType === "CREDIT" ? "btn-success" : "btn-danger");
+
+      var modalEl = document.getElementById("newEntryModal");
+      if (modalEl) {
+        try {
+          if (typeof bootstrap !== "undefined" && bootstrap.Modal) {
+            newEntryModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            newEntryModalInstance.show();
+          } else {
+            modalEl.classList.add("show");
+            modalEl.style.display = "block";
+          }
+        } catch (eMod) {
+          modalEl.classList.add("show");
+          modalEl.style.display = "block";
+        }
+      }
+      setTimeout(function() {
+        var amtInput = document.getElementById("newAmount");
+        if (amtInput) { try { amtInput.focus(); } catch (eF) {} }
+      }, 60);
     }
     function handleNewEntrySubmit(e) {
       e.preventDefault(); var type = document.getElementById("entryType").value, amt = document.getElementById("newAmount").value, mode = document.getElementById("newPaymentMode").value, btn = document.getElementById("newSubmitBtn");
@@ -2457,7 +2485,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v36.0.0";
+  var APP_VERSION_STR = "v37.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3112,7 +3140,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v36.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v37.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3307,7 +3335,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v36.0.0",
+    label: "APK v37.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4153,6 +4181,31 @@
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
     }, 350);
   };
+})();
+</script>
+
+
+<script id="cb-v37-entry-button-guard">
+(function() {
+  document.addEventListener("click", function(ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button, a") : null;
+    if (!btn) return;
+    var oc = btn.getAttribute("onclick") || "";
+    var match = oc.match(/openNewEntryModal\s*\(\s*['"]?(CREDIT|DEBIT)['"]?\s*\)/i);
+    if (!match) return;
+    var t = match[1].toUpperCase();
+    var modalEl = document.getElementById("newEntryModal");
+    setTimeout(function() {
+      if (modalEl && modalEl.style.display !== "block" && !modalEl.classList.contains("show")) {
+        if (typeof openNewEntryModal === "function") {
+          openNewEntryModal(t);
+        } else if (modalEl) {
+          modalEl.classList.add("show");
+          modalEl.style.display = "block";
+        }
+      }
+    }, 120);
+  }, true);
 })();
 </script>
 
