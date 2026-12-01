@@ -257,8 +257,8 @@
         <button type="button" id="navHomeBtn" class="side-nav-btn active" onclick="switchView('STATEMENT', 'navHomeBtn')"><i class="fa-solid fa-house"></i><span>Home</span></button>
         <button type="button" id="navReportsBtn" class="side-nav-btn" onclick="switchView('UDHAAR', 'navReportsBtn')"><i class="fa-solid fa-book-open"></i><span>Udhaar</span></button>
         <button type="button" id="navAnalyticsBtn" class="side-nav-btn" onclick="switchView('ANALYTICS', 'navAnalyticsBtn')"><i class="fa-solid fa-chart-pie"></i><span>Analytics</span></button>
-        <button type="button" id="navToolsBtn" class="side-nav-btn" onclick="openBudgetModal()"><i class="fa-solid fa-wrench"></i><span>Tools</span></button>
-        <button type="button" id="navProfileBtn" class="side-nav-btn" onclick="openUserProfileModal()"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button><button type="button" id="navAboutBtn" class="side-nav-btn" onclick="switchView('ABOUT', 'navAboutBtn')"><i class="fa-solid fa-circle-info"></i><span>About Us</span></button>
+        <button type="button" id="navToolsBtn" class="side-nav-btn" onclick="switchView('TOOLS', 'navToolsBtn')"><i class="fa-solid fa-wrench"></i><span>Tools</span></button>
+        <button type="button" id="navProfileBtn" class="side-nav-btn" onclick="switchView('PROFILE', 'navProfileBtn')"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button><button type="button" id="navAboutBtn" class="side-nav-btn" onclick="switchView('ABOUT', 'navAboutBtn')"><i class="fa-solid fa-circle-info"></i><span>About Us</span></button>
         <button type="button" id="navContactBtn" class="side-nav-btn" onclick="switchView('CONTACT', 'navContactBtn')"><i class="fa-solid fa-address-book"></i><span>Contact Us</span></button>
         <button type="button" id="navPrivacyBtn" class="side-nav-btn" onclick="switchView('PRIVACY', 'navPrivacyBtn')"><i class="fa-solid fa-user-shield"></i><span>Privacy Policy</span></button>
         <button type="button" id="navTermsBtn" class="side-nav-btn" onclick="switchView('TERMS', 'navTermsBtn')"><i class="fa-solid fa-file-contract"></i><span>Terms &amp; Conditions</span></button>
@@ -649,9 +649,134 @@
         </div>
       </div>
 
+      <!-- FULL PAGE PROFILE SECTION (v29.0.0) -->
+      <div id="profilePageSection" style="display:none;">
+        <div class="card border-0 shadow-sm rounded-4 mb-3" style="background:linear-gradient(100deg,#062873 0%,#0b49b8 65%,#1574f2 100%);color:#fff;">
+          <div class="card-body p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="fa-solid fa-user-shield me-2 text-warning"></i>Account Profile, Business Identity &amp; Security</h5>
+              <div class="small opacity-90">Full-page profile settings, quick stats, PIN lock &amp; session controls</div>
+            </div>
+            <button type="button" class="btn btn-warning btn-sm fw-bold text-dark" onclick="switchView('STATEMENT','navHomeBtn')"><i class="fa-solid fa-arrow-left me-1"></i>Back to Statement</button>
+          </div>
+        </div>
+
+        <!-- Live Account Summary Cards -->
+        <div id="cbPageProfileStats" class="row g-2 mb-3"></div>
+
+        <div class="row g-3">
+          <div class="col-12 col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 h-100">
+              <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-id-card me-1"></i> Profile &amp; Shop / Business Details</h6>
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">Full Name</label>
+                  <input type="text" id="cbPageProfName" class="form-control form-control-sm" placeholder="Satnam Kait">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">Email / Account ID</label>
+                  <input type="email" id="cbPageProfEmail" class="form-control form-control-sm" placeholder="kaitsatnam@gmail.com">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">Shop / Business / Role</label>
+                  <input type="text" id="cbPageProfRole" class="form-control form-control-sm" placeholder="CSC / Online Form & Cashbook">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">Phone / Contact Number</label>
+                  <input type="text" id="cbPageProfPhone" class="form-control form-control-sm" placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">District / Location</label>
+                  <input type="text" id="cbPageProfLocation" class="form-control form-control-sm" placeholder="Kurukshetra, Haryana">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold mb-1">Default Currency Symbol</label>
+                  <input type="text" id="cbPageProfCurrency" class="form-control form-control-sm" value="₹">
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-bold mb-1">Address / Footer Note on Print</label>
+                  <input type="text" id="cbPageProfAddress" class="form-control form-control-sm" placeholder="Shop / Office address for statement print">
+                </div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-primary btn-sm fw-bold" onclick="window.cbSaveFullProfilePage()"><i class="fa-solid fa-floppy-disk me-1"></i>Save Profile</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="window.cbCopyProfileInfo()"><i class="fa-regular fa-copy me-1"></i>Copy Profile Summary</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 h-100">
+              <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-lock me-1"></i> Security, PIN &amp; App Preferences</h6>
+              <div class="p-3 bg-light rounded-3 border mb-3">
+                <div class="small fw-bold text-dark mb-1">6-Digit App PIN Lock</div>
+                <div class="input-group input-group-sm mb-2">
+                  <input type="password" id="cbPagePinInput" maxlength="6" class="form-control" placeholder="Enter 4-6 digit PIN">
+                  <button type="button" class="btn btn-success fw-bold" onclick="window.cbUpdatePagePin()">Set / Update PIN</button>
+                  <button type="button" class="btn btn-outline-danger fw-bold" onclick="window.cbClearPagePin()">Clear</button>
+                </div>
+                <div id="cbPagePinStatus" class="small text-muted">PIN status: Checking...</div>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-dark btn-sm fw-bold" onclick="if(typeof toggleDarkMode==='function') toggleDarkMode();"><i class="fa-solid fa-moon me-1"></i>Toggle Dark Mode</button>
+                <button type="button" class="btn btn-outline-danger btn-sm fw-bold" onclick="if(typeof logoutUser==='function') logoutUser();"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FULL PAGE TOOLS SECTION (v29.0.0) -->
+      <div id="toolsPageSection" style="display:none;">
+        <div class="card border-0 shadow-sm rounded-4 mb-3" style="background:linear-gradient(100deg,#062873 0%,#0b49b8 65%,#1574f2 100%);color:#fff;">
+          <div class="card-body p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="fa-solid fa-wrench me-2 text-warning"></i>Cashbook Tools, Budget &amp; Quick Actions</h5>
+              <div class="small opacity-90">Full-page budget planning, category manager, quick exports &amp; instant entry shortcuts</div>
+            </div>
+            <button type="button" class="btn btn-warning btn-sm fw-bold text-dark" onclick="switchView('STATEMENT','navHomeBtn')"><i class="fa-solid fa-arrow-left me-1"></i>Back to Statement</button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 h-100">
+              <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-bullseye me-1"></i> Monthly Expense Budget Target</h6>
+              <div class="input-group input-group-sm mb-2">
+                <span class="input-group-text">₹</span>
+                <input type="number" id="cbPageBudgetInput" class="form-control" placeholder="Enter monthly budget">
+                <button type="button" class="btn btn-primary fw-bold" onclick="window.cbSavePageBudget()">Save Budget</button>
+              </div>
+              <div id="cbPageBudgetStatus" class="small text-muted">Track monthly debit against your budget target.</div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4 h-100">
+              <h6 class="fw-bold text-success mb-2"><i class="fa-solid fa-bolt me-1"></i> Fast Cashbook Shortcuts</h6>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-success btn-sm fw-bold" onclick="switchView('STATEMENT','navHomeBtn'); setTimeout(function(){ if(typeof openNewEntryModal==='function') openNewEntryModal('CREDIT'); }, 80);">+ Quick Credit (+)</button>
+                <button type="button" class="btn btn-danger btn-sm fw-bold" onclick="switchView('STATEMENT','navHomeBtn'); setTimeout(function(){ if(typeof openNewEntryModal==='function') openNewEntryModal('DEBIT'); }, 80);">- Quick Debit (-)</button>
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold" onclick="if(typeof exportExcel==='function') exportExcel();">Export Excel</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" onclick="if(typeof printStatement==='function') printStatement();">Print Statement</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 p-md-4">
+          <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-tags me-1"></i> Add Custom Category</h6>
+          <div class="input-group input-group-sm" style="max-width:460px;">
+            <input type="text" id="cbPageNewCategoryInput" class="form-control" placeholder="e.g. CSC Commission, Electricity Bill">
+            <button type="button" class="btn btn-dark fw-bold" onclick="window.cbAddPageCategory()">Add Category</button>
+          </div>
+          <div id="cbPageCategoriesList" class="mt-3 d-flex flex-wrap gap-2"></div>
+        </div>
+      </div>
 
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v28.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+
+
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v29.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -660,7 +785,7 @@
     <button type="button" onclick="switchView('UDHAAR', 'navReportsBtn')"><i class="fa-solid fa-book-open"></i><span>Udhaar</span></button>
     <button type="button" onclick="openNewEntryModal('CREDIT')" class="btn btn-primary rounded-circle text-white" style="width:42px;height:42px;padding:0;"><i class="fa-solid fa-plus"></i></button>
     <button type="button" onclick="switchView(\'ANALYTICS\', \'navAnalyticsBtn\')"><i class="fa-solid fa-chart-pie"></i><span>Charts</span></button>
-    <button type="button" id="dockProfileBtn" onclick="openUserProfileModal()"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button><button type="button" id="dockLogoutBtn" class="text-danger" onclick="logoutCurrentUserSession()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
+    <button type="button" id="dockProfileBtn" onclick="switchView('PROFILE', 'navProfileBtn')"><i class="fa-solid fa-user-shield"></i><span>Profile</span></button><button type="button" id="dockLogoutBtn" class="text-danger" onclick="logoutCurrentUserSession()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></button>
   </nav>
 
   <!-- Add Statement Entry Modal -->
@@ -938,13 +1063,19 @@
       var stEl = document.getElementById("statementSection");
       var udEl = document.getElementById("udhaarSection");
       var anEl = document.getElementById("analyticsPageSection");
+      var prEl = document.getElementById("profilePageSection");
+      var tlEl = document.getElementById("toolsPageSection");
       var infEl = document.getElementById("infoPagesSection");
-      if (stEl) stEl.style.display = (view === "UDHAAR" || view === "ANALYTICS" || isInfo) ? "none" : "block";
+
+      var hideMain = (view === "UDHAAR" || view === "ANALYTICS" || view === "PROFILE" || view === "TOOLS" || isInfo);
+      if (stEl) stEl.style.display = hideMain ? "none" : "block";
       if (udEl) udEl.style.display = view === "UDHAAR" ? "block" : "none";
       if (anEl) anEl.style.display = view === "ANALYTICS" ? "block" : "none";
+      if (prEl) prEl.style.display = view === "PROFILE" ? "block" : "none";
+      if (tlEl) tlEl.style.display = view === "TOOLS" ? "block" : "none";
       if (infEl) infEl.style.display = isInfo ? "block" : "none";
 
-      ["navHomeBtn", "navReportsBtn", "navAnalyticsBtn", "navToolsBtn", "navSettingsBtn", "navAboutBtn", "navContactBtn", "navPrivacyBtn", "navTermsBtn"].forEach(function(id) {
+      ["navHomeBtn", "navReportsBtn", "navAnalyticsBtn", "navToolsBtn", "navProfileBtn", "navSettingsBtn", "navAboutBtn", "navContactBtn", "navPrivacyBtn", "navTermsBtn"].forEach(function(id) {
         var b = document.getElementById(id);
         if (b) b.className = "side-nav-btn" + (id === btnId ? " active" : "");
       });
@@ -955,6 +1086,10 @@
         syncUdhaarFromCloud(false);
       } else if (view === "ANALYTICS") {
         if (typeof window.cbRenderFullAnalyticsPage === "function") window.cbRenderFullAnalyticsPage();
+      } else if (view === "PROFILE") {
+        if (typeof window.cbRenderFullProfilePage === "function") window.cbRenderFullProfilePage();
+      } else if (view === "TOOLS") {
+        if (typeof window.cbRenderFullToolsPage === "function") window.cbRenderFullToolsPage();
       } else if (isInfo) {
         if (typeof window.cbShowInfoPageTab === "function") window.cbShowInfoPageTab(view);
       } else {
@@ -2492,7 +2627,7 @@
             </div>
             <div>
               <h5 class="modal-title fw-bold m-0" style="font-size:1.05rem;">Executive Profile &amp; Security Hub</h5>
-              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v28.0.0</strong></div>
+              <div class="small opacity-75" style="font-size:11px;">Account, Biometric Fingerprint, 6-Digit PIN &amp; Data Tools &bull; <strong>APK v29.0.0</strong></div>
             </div>
           </div>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -2700,7 +2835,7 @@
             <div class="p-3 rounded-3 border bg-light mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <div class="fw-bold text-dark small"><i class="fa-solid fa-database text-success me-1"></i> Data Export, Backup &amp; Cache</div>
-                <span class="badge bg-dark">APK v28.0.0</span>
+                <span class="badge bg-dark">APK v29.0.0</span>
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-success btn-sm rounded-pill fw-semibold" onclick="exportCashbookCsv()">
@@ -2739,7 +2874,7 @@
           <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold" onclick="logoutCurrentUserSession()">
             <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
           </button>
-          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v28.0.0</strong></div>
+          <div class="small text-muted" style="font-size:11px;">&copy; 2026 Satnam Kait &bull; <strong>APK v29.0.0</strong></div>
           <button type="button" class="btn btn-secondary btn-sm rounded-pill px-3" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -2749,7 +2884,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v28.0.0";
+  var APP_VERSION_STR = "v29.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3404,7 +3539,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v28.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v29.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3599,7 +3734,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v28.0.0",
+    label: "APK v29.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4017,6 +4152,185 @@
       mw.appendChild(footer);
     }
   });
+})();
+</script>
+
+
+<script id="cb-fast-entry-profile-tools-v29">
+(function() {
+  var PROFILE_EXT_KEY = "cb_full_profile_v29";
+
+  function fmtInr(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c;
+    });
+  }
+
+  // Fast instant focus & zero-delay modal open for Add Credit (+) and Add Debit (-)
+  var origOpenNewEntry = window.openNewEntryModal;
+  if (typeof origOpenNewEntry === "function") {
+    window.openNewEntryModal = function(type) {
+      origOpenNewEntry(type);
+      setTimeout(function() {
+        var amtEl = document.getElementById("newAmount") || document.querySelector("#newEntryModal input[type='number']");
+        if (amtEl) {
+          try { amtEl.focus(); } catch (e) {}
+        }
+      }, 60);
+    };
+  }
+
+  // Instant optimistic balance & table refresh helper when adding entries
+  window.cbInstantRecalcEntries = function() {
+    if (typeof allEntries === "undefined" || !Array.isArray(allEntries)) return;
+    var bal = 0, cr = 0, dr = 0;
+    for (var i = 0; i < allEntries.length; i++) {
+      var c = Number(allEntries[i].credit || 0);
+      var d = Number(allEntries[i].debit || 0);
+      bal += (c - d);
+      cr += c;
+      dr += d;
+      allEntries[i].balance = bal;
+    }
+    if (typeof setText === "function") {
+      setText("totalCredit", fmtInr(cr));
+      setText("totalDebit", fmtInr(dr));
+      setText("netBalance", fmtInr(bal));
+      setText("entryCountBadge", allEntries.length + " Entries");
+    }
+    if (typeof filterTable === "function") filterTable();
+    if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
+  };
+
+  // Profile page helpers
+  function readExtProfile() {
+    try { return JSON.parse(localStorage.getItem(PROFILE_EXT_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function writeExtProfile(obj) {
+    try { localStorage.setItem(PROFILE_EXT_KEY, JSON.stringify(obj || {})); } catch (e) {}
+  }
+
+  window.cbRenderFullProfilePage = function() {
+    var ext = readExtProfile();
+    var setV = function(id, val) { var el = document.getElementById(id); if (el) el.value = val || ""; };
+    setV("cbPageProfName", ext.name || "Satnam Kait");
+    setV("cbPageProfEmail", ext.email || "kaitsatnam@gmail.com");
+    setV("cbPageProfRole", ext.role || "CSC / Online Form & Cashbook");
+    setV("cbPageProfPhone", ext.phone || "");
+    setV("cbPageProfLocation", ext.location || "Kurukshetra, Haryana");
+    setV("cbPageProfCurrency", ext.currency || "₹");
+    setV("cbPageProfAddress", ext.address || "");
+
+    var list = (typeof allEntries !== "undefined" && Array.isArray(allEntries)) ? allEntries : [];
+    var totCr = 0, totDr = 0;
+    for (var i = 0; i < list.length; i++) {
+      totCr += Number(list[i].credit || 0);
+      totDr += Number(list[i].debit || 0);
+    }
+    var udList = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var statsEl = document.getElementById("cbPageProfileStats");
+    if (statsEl) {
+      statsEl.innerHTML =
+        '<div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-muted fw-bold">TOTAL ENTRIES</div><div class="fs-6 fw-bold text-primary mt-1">' + list.length + '</div></div></div>' +
+        '<div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-muted fw-bold">TOTAL CREDIT</div><div class="fs-6 fw-bold text-success mt-1">' + fmtInr(totCr) + '</div></div></div>' +
+        '<div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-muted fw-bold">TOTAL DEBIT</div><div class="fs-6 fw-bold text-danger mt-1">' + fmtInr(totDr) + '</div></div></div>' +
+        '<div class="col-6 col-md-3"><div class="card border-0 shadow-sm rounded-4 p-3"><div class="small text-muted fw-bold">UDHAAR RECORDS</div><div class="fs-6 fw-bold text-warning-emphasis mt-1">' + udList.length + '</div></div></div>';
+    }
+
+    var pinSt = document.getElementById("cbPagePinStatus");
+    var hasPin = false;
+    try { hasPin = Boolean(localStorage.getItem("cashbook_app_pin_v1")); } catch (e) {}
+    if (pinSt) pinSt.innerText = "PIN status: " + (hasPin ? "Active (Protected)" : "Not Set");
+  };
+
+  window.cbSaveFullProfilePage = function() {
+    var getV = function(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    var prof = {
+      name: getV("cbPageProfName"),
+      email: getV("cbPageProfEmail"),
+      role: getV("cbPageProfRole"),
+      phone: getV("cbPageProfPhone"),
+      location: getV("cbPageProfLocation"),
+      currency: getV("cbPageProfCurrency") || "₹",
+      address: getV("cbPageProfAddress")
+    };
+    writeExtProfile(prof);
+    if (typeof showAlert === "function") showAlert("Profile details saved!");
+    window.cbRenderFullProfilePage();
+  };
+
+  window.cbCopyProfileInfo = function() {
+    var p = readExtProfile();
+    var txt = "Name: " + (p.name || "Satnam Kait") + " | Email: " + (p.email || "kaitsatnam@gmail.com") + (p.phone ? " | Phone: " + p.phone : "");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(function() {});
+    }
+    if (typeof showAlert === "function") showAlert("Profile summary copied!");
+  };
+
+  window.cbUpdatePagePin = function() {
+    var inp = document.getElementById("cbPagePinInput");
+    var val = inp ? inp.value.trim() : "";
+    if (!/^\d{4,6}$/.test(val)) {
+      if (typeof showAlert === "function") showAlert("Enter a 4 to 6 digit numeric PIN.");
+      return;
+    }
+    try { localStorage.setItem("cashbook_app_pin_v1", val); } catch (e) {}
+    if (inp) inp.value = "";
+    if (typeof showAlert === "function") showAlert("PIN lock updated!");
+    window.cbRenderFullProfilePage();
+  };
+
+  window.cbClearPagePin = function() {
+    try { localStorage.removeItem("cashbook_app_pin_v1"); } catch (e) {}
+    if (typeof showAlert === "function") showAlert("PIN lock cleared.");
+    window.cbRenderFullProfilePage();
+  };
+
+  // Tools page helpers
+  window.cbRenderFullToolsPage = function() {
+    var bInp = document.getElementById("cbPageBudgetInput");
+    var savedBudget = 0;
+    try { savedBudget = Number(localStorage.getItem("cashbook_monthly_budget_v1") || 0); } catch (e) {}
+    if (bInp) bInp.value = savedBudget > 0 ? savedBudget : "";
+    var bSt = document.getElementById("cbPageBudgetStatus");
+    if (bSt) bSt.innerText = savedBudget > 0 ? ("Current Monthly Target: " + fmtInr(savedBudget)) : "No monthly target set yet.";
+
+    var cats = (typeof getAllCategories === "function") ? getAllCategories() : ["Shop Income", "General", "Udhaar Settlement"];
+    var cWrap = document.getElementById("cbPageCategoriesList");
+    if (cWrap) {
+      cWrap.innerHTML = cats.map(function(c) {
+        return '<span class="badge bg-light text-dark border px-2 py-1">' + esc(c) + '</span>';
+      }).join("");
+    }
+  };
+
+  window.cbSavePageBudget = function() {
+    var bInp = document.getElementById("cbPageBudgetInput");
+    var num = Math.max(0, parseFloat((bInp && bInp.value) || "0") || 0);
+    try { localStorage.setItem("cashbook_monthly_budget_v1", String(num)); } catch (e) {}
+    if (typeof showAlert === "function") showAlert("Monthly budget target saved: " + fmtInr(num));
+    window.cbRenderFullToolsPage();
+  };
+
+  window.cbAddPageCategory = function() {
+    var inp = document.getElementById("cbPageNewCategoryInput");
+    var name = inp ? inp.value.trim() : "";
+    if (!name) return;
+    if (typeof readCustomCategories === "function" && typeof writeCustomCategories === "function") {
+      var cur = readCustomCategories();
+      if (cur.indexOf(name) === -1) {
+        cur.push(name);
+        writeCustomCategories(cur);
+      }
+    }
+    if (inp) inp.value = "";
+    if (typeof showAlert === "function") showAlert("Category added: " + name);
+    window.cbRenderFullToolsPage();
+  };
 })();
 </script>
 

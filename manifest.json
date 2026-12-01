@@ -22,8 +22,8 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "28.0.0",
-  "version_name": "v28.0.0",
+  "version": "29.0.0",
+  "version_name": "v29.0.0",
   "baseline_locked": true,
   "base_version": "27.0.0"
 }
