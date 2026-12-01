@@ -711,7 +711,7 @@ function saveTransaction(payload) {
 
     recalculateMonthSheet_(sh, headerRow);
     try { SpreadsheetApp.flush(); } catch (eFlush) {}
-    try { cbCacheBustAll_(); } catch (eCache) {}
+    try { cbCacheBustAll_(monthKey); } catch (eCache) {}
     return { ok: true, rowIndex: savedRowIndex, monthKey: monthKey };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -729,7 +729,7 @@ function deleteTransaction(rowIndex, monthKey) {
       sh.deleteRow(rIdx);
       recalculateMonthSheet_(sh, headerRow);
     }
-    try { cbCacheBustAll_(); } catch (eCache) {}
+    try { cbCacheBustAll_(monthKey); } catch (eCache) {}
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
@@ -1382,9 +1382,15 @@ function cbCachePut_(key, obj, sec) {
   } catch (e) {}
 }
 
-function cbCacheBustAll_() {
+function cbCacheBustAll_(monthKey) {
   try {
-    CacheService.getScriptCache().removeAll(["cb_udh_v16_all"]);
+    var tz = Session.getScriptTimeZone() || "Asia/Kolkata";
+    var curMk = Utilities.formatDate(new Date(), tz, "yyyy-MM");
+    var keys = ["cb_udh_v16_all", "cb_dash_v16_" + curMk];
+    if (monthKey && String(monthKey).trim()) {
+      keys.push("cb_dash_v16_" + String(monthKey).trim());
+    }
+    CacheService.getScriptCache().removeAll(keys);
   } catch (e) {}
 }
 
