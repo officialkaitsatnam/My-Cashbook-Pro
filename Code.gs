@@ -1367,6 +1367,20 @@ function handleBridgeRequest_(e) {
         };
       }
       result = updateUserProfileOnSheet(profP);
+    } else if (action === "sendContactNoteEmail") {
+      var noteP = params.payload;
+      if (typeof noteP === "string") {
+        try { noteP = JSON.parse(noteP); } catch (erNote) { noteP = null; }
+      }
+      if (!noteP || typeof noteP !== "object") {
+        noteP = {
+          name: params.name || "",
+          email: params.email || "",
+          topic: params.topic || "General Support",
+          message: params.message || ""
+        };
+      }
+      result = sendContactNoteEmail(noteP);
     }
   } catch (err) {
     result = { ok: false, error: err && err.message ? err.message : String(err) };
@@ -1380,6 +1394,92 @@ function handleBridgeRequest_(e) {
   }
   return ContentService.createTextOutput(jsonStr)
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+
+function sendContactNoteEmail(payload) {
+  try {
+    var data = (payload && typeof payload === "object") ? payload : {};
+    if (typeof payload === "string") {
+      try { data = JSON.parse(payload); } catch (e0) { data = {}; }
+    }
+    var senderName = String(data.name || "").trim();
+    var senderEmail = String(data.email || "").trim();
+    var topic = String(data.topic || "General Support").trim();
+    var message = String(data.message || "").trim();
+
+    if (!senderName || !senderEmail || !message) {
+      return { ok: false, error: "Please fill Name, Email, and Message." };
+    }
+
+    var recipient = "kaitsatnam@gmail.com";
+    var slaWindow = "within 24 hours (1 business day)";
+    var tz = Session.getScriptTimeZone() || "Asia/Kolkata";
+    var nowStr = Utilities.formatDate(new Date(), tz, "dd/MM/yyyy HH:mm:ss");
+    var subject = "[My Cashbook Pro] " + topic + " — from " + senderName;
+    var body =
+      "New Quick Support Note received from My Cashbook Pro\n" +
+      "--------------------------------------------------\n" +
+      "Time       : " + nowStr + "\n" +
+      "Name       : " + senderName + "\n" +
+      "Email      : " + senderEmail + "\n" +
+      "Topic      : " + topic + "\n" +
+      "--------------------------------------------------\n" +
+      "Message:\n" + message + "\n";
+
+    MailApp.sendEmail({
+      to: recipient,
+      replyTo: senderEmail,
+      subject: subject,
+      body: body
+    });
+
+    var autoReplySent = false;
+    var autoReplyNote = "";
+    try {
+      var replySubject = "We received your support request — My Cashbook Pro (" + topic + ")";
+      var replyBody =
+        "Namaste " + senderName + ",\n\n" +
+        "Thank you for contacting My Cashbook Pro Support.\n" +
+        "We have received your message regarding \"" + topic + "\" on " + nowStr + ".\n\n" +
+        "Expected Response Time:\n" +
+        "Our support team will review your request and get back to you " + slaWindow + ".\n\n" +
+        "Your Submitted Message:\n" +
+        "--------------------------------------------------\n" +
+        message + "\n" +
+        "--------------------------------------------------\n\n" +
+        "For urgent updates, you can also visit:\n" +
+        "https://officialkaitsatnam.github.io/My-Cashbook-Pro/\n\n" +
+        "Warm regards,\n" +
+        "My Cashbook Pro Support Team (Satnam Kait)\n" +
+        "Support Email: " + recipient;
+
+      MailApp.sendEmail({
+        to: senderEmail,
+        replyTo: recipient,
+        name: "My Cashbook Pro Support",
+        subject: replySubject,
+        body: replyBody
+      });
+      autoReplySent = true;
+    } catch (arErr) {
+      autoReplySent = false;
+      autoReplyNote = " (Auto-reply skipped: " + (arErr && arErr.message ? arErr.message : String(arErr)) + ")";
+    }
+
+    var finalMsg = autoReplySent
+      ? ("Support note sent to " + recipient + "! A confirmation email has also been sent to " + senderEmail + " (response " + slaWindow + ").")
+      : ("Support note sent to " + recipient + "!" + autoReplyNote);
+
+    return {
+      ok: true,
+      autoReplySent: autoReplySent,
+      sla: slaWindow,
+      message: finalMsg
+    };
+  } catch (err) {
+    return { ok: false, error: err && err.message ? err.message : String(err) };
+  }
 }
 
 function doPost(e) {
