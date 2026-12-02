@@ -789,7 +789,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v38.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v40.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1876,56 +1876,212 @@
     position: fixed;
     inset: 0;
     z-index: 9995;
-    background: linear-gradient(135deg, #051c52 0%, #0b49b8 52%, #1574f2 100%);
+    background:
+      radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.26) 0%, transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.28) 0%, transparent 46%),
+      linear-gradient(135deg, #041338 0%, #0a388c 48%, #0f56d1 100%);
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: 16px;
     overflow-y: auto;
   }
-  .cb-login-card {
+  .cb-auth-shell {
     width: 100%;
-    max-width: 395px;
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: 1fr 1.06fr;
     background: #ffffff;
-    color: #0f172a;
-    border-radius: 22px;
-    padding: 22px 22px 18px;
-    box-shadow: 0 24px 54px rgba(2, 12, 38, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 28px 68px rgba(2, 10, 32, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    animation: cbAuthFadeIn 0.28s ease-out;
   }
-  body.dark-mode .cb-login-card {
-    background: #0f1a2e;
-    color: #f8fafc;
-    border-color: rgba(148, 163, 184, 0.22);
+  @keyframes cbAuthFadeIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .cb-auth-brand-pane {
+    background:
+      radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.24) 0%, transparent 50%),
+      linear-gradient(155deg, #06215c 0%, #0b49b8 60%, #1665e8 100%);
+    color: #ffffff;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cb-auth-brand-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cb-login-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    object-fit: cover;
+    box-shadow: 0 10px 24px rgba(2, 12, 38, 0.35);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    flex-shrink: 0;
   }
   .cb-login-badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #eff6ff;
-    color: #0b49b8;
-    font-size: 11px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #e0f2fe;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-size: 10.5px;
     font-weight: 800;
+    letter-spacing: 0.5px;
     padding: 4px 11px;
     border-radius: 999px;
-    margin-bottom: 10px;
   }
-  .cb-login-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
-    object-fit: cover;
-    box-shadow: 0 10px 22px rgba(11, 73, 184, 0.28);
-    border: 2px solid #e2e8f0;
-    margin-bottom: 8px;
+  .cb-auth-feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 22px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cb-auth-feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(241, 245, 249, 0.94);
+  }
+  .cb-auth-feat-ico {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #7dd3fc;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .cb-auth-trust-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 12px;
+    font-size: 11.5px;
+    color: rgba(226, 232, 240, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cb-login-card {
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 26px 28px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  body.dark-mode .cb-auth-shell,
+  body.dark-mode .cb-login-card {
+    background: #0f1a2e;
+    color: #f8fafc;
+  }
+  .cb-auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 14px;
+    margin: 14px 0 14px;
+    border: 1px solid #e2e8f0;
+  }
+  body.dark-mode .cb-auth-tabs {
+    background: #17253d;
+    border-color: #293854;
+  }
+  .cb-auth-tab-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    transition: all 0.18s ease;
+    cursor: pointer;
+  }
+  .cb-auth-tab-btn.active {
+    background: #ffffff;
+    color: #0b49b8;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  }
+  body.dark-mode .cb-auth-tab-btn { color: #94a3b8; }
+  body.dark-mode .cb-auth-tab-btn.active {
+    background: #0b49b8;
+    color: #ffffff;
+  }
+  .cb-input-wrap {
+    position: relative;
+  }
+  .cb-input-wrap .cb-field-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .cb-input-wrap input.form-control {
+    padding-left: 36px;
+    padding-right: 38px;
+    height: 41px;
+    font-size: 13.5px;
+    border-radius: 12px !important;
+    border: 1.5px solid #cbd5e1;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .cb-input-wrap input.form-control:focus {
+    border-color: #0b49b8;
+    box-shadow: 0 0 0 3px rgba(11, 73, 184, 0.14);
+  }
+  .cb-eye-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #64748b;
+    padding: 4px 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .cb-eye-btn:hover { color: #0b49b8; }
+  .cb-auth-submit-btn {
+    height: 43px;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+    box-shadow: 0 8px 20px rgba(11, 73, 184, 0.26);
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
+  }
+  .cb-auth-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 11px 24px rgba(11, 73, 184, 0.34);
   }
   .cb-divider {
     display: flex;
     align-items: center;
     text-align: center;
     color: #64748b;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
+    letter-spacing: 0.5px;
     margin: 12px 0;
   }
   .cb-divider::before, .cb-divider::after {
@@ -1946,6 +2102,22 @@
   }
   .cb-link-btn:hover { text-decoration: underline; }
   body.dark-mode .cb-link-btn { color: #60a5fa; }
+  @media (max-width: 768px) {
+    .cb-auth-shell {
+      grid-template-columns: 1fr;
+      max-width: 410px;
+      border-radius: 22px;
+    }
+    .cb-auth-brand-pane {
+      padding: 18px 20px;
+    }
+    .cb-auth-feature-list, .cb-auth-trust-footer {
+      display: none;
+    }
+    .cb-login-card {
+      padding: 20px 20px 18px;
+    }
+  }
 
   /* Compact spacing so more rows/data fit on initial open */
   .main-workspace { padding: 8px 12px 20px !important; }
@@ -1964,100 +2136,175 @@
 </style>
 
 <div id="cbLoginGateOverlay">
-  <div class="cb-login-card">
-    <div class="text-center mb-2">
-      <div class="cb-login-badge"><i class="fa-solid fa-shield-check"></i> MY CASHBOOK PRO</div>
-      <div><img src="icon.png" alt="My Cashbook Pro Icon" class="cb-login-icon"></div>
-      <h4 id="cbAuthTitle" class="fw-bold m-0" style="font-size:1.25rem;">Sign In to Cashbook</h4>
-      <div id="cbAuthSubtitle" class="small text-muted mt-1">Enter your credentials to continue</div>
+  <div class="cb-auth-shell">
+    <!-- Left Executive Brand & Trust Pane -->
+    <div class="cb-auth-brand-pane">
+      <div>
+        <div class="cb-auth-brand-top">
+          <img src="icon.png" alt="My Cashbook Pro" class="cb-login-icon">
+          <div>
+            <div class="cb-login-badge mb-1"><i class="fa-solid fa-shield-halved"></i> MY CASHBOOK PRO</div>
+            <div class="fw-bold" style="font-size:1.15rem;line-height:1.2;">Smart Business &amp; Udhaar Ledger</div>
+          </div>
+        </div>
+        <ul class="cb-auth-feature-list">
+          <li>
+            <span class="cb-auth-feat-ico"><i class="fa-solid fa-bolt"></i></span>
+            <span><strong>Instant Credit &amp; Debit Tracking</strong><br><small style="opacity:0.85;">Real-time daily &amp; monthly closing balance with Google Sheets sync.</small></span>
+          </li>
+          <li>
+            <span class="cb-auth-feat-ico"><i class="fa-solid fa-book-open"></i></span>
+            <span><strong>Party-wise Udhaar Khata</strong><br><small style="opacity:0.85;">Track Lena/Dena balances &amp; send 1-tap WhatsApp reminders.</small></span>
+          </li>
+          <li>
+            <span class="cb-auth-feat-ico"><i class="fa-solid fa-lock"></i></span>
+            <span><strong>PIN, Biometric &amp; OTP Security</strong><br><small style="opacity:0.85;">Protected cloud ledger with statement export &amp; print layout.</small></span>
+          </li>
+        </ul>
+      </div>
+      <div class="cb-auth-trust-footer">
+        <span><i class="fa-solid fa-circle-check text-info me-1"></i>Cloud Sync Ready</span>
+        <span>© 2026 Satnam Kait</span>
+      </div>
     </div>
 
-    <div id="cbAuthAlert" class="alert alert-danger py-2 px-3 small rounded-3 mt-2 mb-2" style="display:none;"></div>
+    <!-- Right Interactive Auth Form Card -->
+    <div class="cb-login-card">
+      <div>
+        <h4 id="cbAuthTitle" class="fw-bold m-0" style="font-size:1.3rem;">Welcome Back</h4>
+        <div id="cbAuthSubtitle" class="small text-muted mt-1">Sign in to manage your Cashbook &amp; Udhaar Khata</div>
+      </div>
 
-    <div id="cbGoogleAuthBlock">
-      <div class="d-flex justify-content-center my-2">
-        <div id="cbGoogleBtnContainer"></div>
+      <!-- Segmented Sign In / Create Account Switcher -->
+      <div class="cb-auth-tabs" id="cbAuthTabsBar">
+        <button type="button" id="cbTabLoginBtn" class="cb-auth-tab-btn active" onclick="cbSwitchAuthMode('LOGIN')">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In
+        </button>
+        <button type="button" id="cbTabRegBtn" class="cb-auth-tab-btn" onclick="cbSwitchAuthMode('REGISTER')">
+          <i class="fa-solid fa-user-plus me-1"></i> Create Account
+        </button>
       </div>
-      <div class="cb-divider"><span>OR SIGN IN WITH EMAIL</span></div>
-    </div>
 
-    <!-- LOGIN FORM -->
-    <form id="cbLoginForm" onsubmit="cbSubmitLogin(event)">
-      <div class="mb-2">
-        <label class="form-label small fw-bold mb-1">Email Address</label>
-        <input type="email" id="cbLoginEmail" class="form-control rounded-3" placeholder="kaitsatnam@gmail.com" required>
-      </div>
-      <div class="mb-2">
-        <div class="d-flex justify-content-between align-items-center mb-1">
-          <label class="form-label small fw-bold m-0">Password</label>
-          <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('OTP')">Forgot Password?</button>
-        </div>
-        <input type="password" id="cbLoginPassword" class="form-control rounded-3" placeholder="Enter password" required>
-      </div>
-      <button type="submit" id="cbLoginSubmitBtn" class="btn btn-primary w-100 fw-bold rounded-pill py-2 mt-2">
-        <i class="fa-solid fa-right-to-bracket me-1"></i> Login
-      </button>
-      <div class="text-center mt-3 small text-muted">
-        Don't have an account? <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('REGISTER')">Create Account</button>
-      </div>
-    </form>
+      <div id="cbAuthAlert" class="alert alert-danger py-2 px-3 small rounded-3 mb-2" style="display:none;"></div>
 
-    <!-- CREATE ACCOUNT FORM -->
-    <form id="cbRegisterForm" onsubmit="cbSubmitRegister(event)" style="display:none;">
-      <div class="mb-2">
-        <label class="form-label small fw-bold mb-1">Full Name</label>
-        <input type="text" id="cbRegName" class="form-control rounded-3" placeholder="Your full name" required>
-      </div>
-      <div class="mb-2">
-        <label class="form-label small fw-bold mb-1">Email Address</label>
-        <input type="email" id="cbRegEmail" class="form-control rounded-3" placeholder="name@example.com" required>
-      </div>
-      <div class="row g-2 mb-2">
-        <div class="col-6">
-          <label class="form-label small fw-bold mb-1">Mobile No.</label>
-          <input type="text" id="cbRegPhone" class="form-control rounded-3" placeholder="Optional">
+      <div id="cbGoogleAuthBlock">
+        <div class="d-flex justify-content-center my-1">
+          <div id="cbGoogleBtnContainer"></div>
         </div>
-        <div class="col-6">
-          <label class="form-label small fw-bold mb-1">Shop / Business</label>
-          <input type="text" id="cbRegBusiness" class="form-control rounded-3" placeholder="Optional">
-        </div>
+        <div class="cb-divider"><span>OR CONTINUE WITH EMAIL</span></div>
       </div>
-      <div class="mb-3">
-        <label class="form-label small fw-bold mb-1">Create Password</label>
-        <input type="password" id="cbRegPassword" class="form-control rounded-3" placeholder="Minimum 4 characters" required>
-      </div>
-      <button type="submit" id="cbRegSubmitBtn" class="btn btn-success w-100 fw-bold rounded-pill py-2">
-        <i class="fa-solid fa-user-plus me-1"></i> Create Account
-      </button>
-      <div class="text-center mt-3 small text-muted">
-        Already registered? <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('LOGIN')">Back to Login</button>
-      </div>
-    </form>
 
-    <!-- FORGOT PASSWORD / 6-DIGIT OTP RESET -->
-    <div id="cbOtpResetForm" style="display:none;">
-      <div class="mb-2">
-        <label class="form-label small fw-bold mb-1">Registered Email</label>
-        <div class="input-group">
-          <input type="email" id="cbOtpEmail" class="form-control" placeholder="kaitsatnam@gmail.com">
-          <button type="button" id="cbSendOtpBtn" class="btn btn-outline-primary fw-bold" onclick="cbSendResetOtp()">Send OTP</button>
-        </div>
-      </div>
-      <form onsubmit="cbSubmitOtpReset(event)">
+      <!-- LOGIN FORM -->
+      <form id="cbLoginForm" onsubmit="cbSubmitLogin(event)">
         <div class="mb-2">
-          <label class="form-label small fw-bold mb-1">6-Digit OTP</label>
-          <input type="text" id="cbOtpCode" maxlength="6" class="form-control text-center fw-bold rounded-3" placeholder="Enter 6-digit OTP" required>
+          <label class="form-label small fw-bold mb-1">Email Address</label>
+          <div class="cb-input-wrap">
+            <i class="fa-regular fa-envelope cb-field-icon"></i>
+            <input type="email" id="cbLoginEmail" class="form-control" placeholder="name@example.com" required>
+          </div>
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-bold mb-1">New Password</label>
-          <input type="password" id="cbOtpNewPass" class="form-control rounded-3" placeholder="Enter new password" required>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label class="form-label small fw-bold m-0">Password</label>
+            <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('OTP')">Forgot Password?</button>
+          </div>
+          <div class="cb-input-wrap">
+            <i class="fa-solid fa-key cb-field-icon"></i>
+            <input type="password" id="cbLoginPassword" class="form-control" placeholder="Enter your password" required>
+            <button type="button" class="cb-eye-btn" aria-label="Show password" onclick="cbTogglePassVis('cbLoginPassword', this)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
         </div>
-        <button type="submit" id="cbOtpSubmitBtn" class="btn btn-primary w-100 fw-bold rounded-pill py-2">
-          <i class="fa-solid fa-key me-1"></i> Reset Password
+        <button type="submit" id="cbLoginSubmitBtn" class="btn btn-primary w-100 fw-bold rounded-pill cb-auth-submit-btn">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Sign In to Dashboard
         </button>
+        <div class="text-center mt-3 small text-muted">
+          New to My Cashbook Pro? <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('REGISTER')">Create Free Account</button>
+        </div>
       </form>
-      <div class="text-center mt-3">
-        <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('LOGIN')"><i class="fa-solid fa-arrow-left me-1"></i>Back to Login</button>
+
+      <!-- CREATE ACCOUNT FORM -->
+      <form id="cbRegisterForm" onsubmit="cbSubmitRegister(event)" style="display:none;">
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Full Name</label>
+          <div class="cb-input-wrap">
+            <i class="fa-regular fa-user cb-field-icon"></i>
+            <input type="text" id="cbRegName" class="form-control" placeholder="Enter your full name" required>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Email Address</label>
+          <div class="cb-input-wrap">
+            <i class="fa-regular fa-envelope cb-field-icon"></i>
+            <input type="email" id="cbRegEmail" class="form-control" placeholder="name@example.com" required>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-bold mb-1">Mobile No.</label>
+            <div class="cb-input-wrap">
+              <i class="fa-solid fa-phone cb-field-icon"></i>
+              <input type="text" id="cbRegPhone" class="form-control" placeholder="Optional">
+            </div>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-bold mb-1">Shop / Business</label>
+            <div class="cb-input-wrap">
+              <i class="fa-solid fa-store cb-field-icon"></i>
+              <input type="text" id="cbRegBusiness" class="form-control" placeholder="Optional">
+            </div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold mb-1">Create Password</label>
+          <div class="cb-input-wrap">
+            <i class="fa-solid fa-lock cb-field-icon"></i>
+            <input type="password" id="cbRegPassword" class="form-control" placeholder="Minimum 4 characters" required>
+            <button type="button" class="cb-eye-btn" aria-label="Show password" onclick="cbTogglePassVis('cbRegPassword', this)">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="cbRegSubmitBtn" class="btn btn-success w-100 fw-bold rounded-pill cb-auth-submit-btn">
+          <i class="fa-solid fa-user-plus me-1"></i> Create Account &amp; Continue
+        </button>
+        <div class="text-center mt-3 small text-muted">
+          Already have an account? <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('LOGIN')">Sign In Here</button>
+        </div>
+      </form>
+
+      <!-- FORGOT PASSWORD / 6-DIGIT OTP RESET -->
+      <div id="cbOtpResetForm" style="display:none;">
+        <div class="mb-2">
+          <label class="form-label small fw-bold mb-1">Registered Email</label>
+          <div class="input-group">
+            <input type="email" id="cbOtpEmail" class="form-control" placeholder="name@example.com">
+            <button type="button" id="cbSendOtpBtn" class="btn btn-outline-primary fw-bold" onclick="cbSendResetOtp()">Send OTP</button>
+          </div>
+        </div>
+        <form onsubmit="cbSubmitOtpReset(event)">
+          <div class="mb-2">
+            <label class="form-label small fw-bold mb-1">6-Digit OTP</label>
+            <input type="text" id="cbOtpCode" maxlength="6" class="form-control text-center fw-bold rounded-3" style="letter-spacing:4px;font-size:16px;" placeholder="••••••" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold mb-1">New Password</label>
+            <div class="cb-input-wrap">
+              <i class="fa-solid fa-key cb-field-icon"></i>
+              <input type="password" id="cbOtpNewPass" class="form-control" placeholder="Enter new password" required>
+              <button type="button" class="cb-eye-btn" aria-label="Show password" onclick="cbTogglePassVis('cbOtpNewPass', this)">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="cbOtpSubmitBtn" class="btn btn-primary w-100 fw-bold rounded-pill cb-auth-submit-btn">
+            <i class="fa-solid fa-key me-1"></i> Verify OTP &amp; Reset Password
+          </button>
+        </form>
+        <div class="text-center mt-3">
+          <button type="button" class="cb-link-btn" onclick="cbSwitchAuthMode('LOGIN')"><i class="fa-solid fa-arrow-left me-1"></i>Back to Sign In</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2102,6 +2349,8 @@
     var s = document.getElementById("cbAuthSubtitle");
     var tabL = document.getElementById("cbTabLoginBtn");
     var tabR = document.getElementById("cbTabRegBtn");
+    var tabsBar = document.getElementById("cbAuthTabsBar");
+    if (tabsBar) tabsBar.style.display = mode === "OTP" ? "none" : "grid";
     if (lf) lf.style.display = mode === "LOGIN" ? "block" : "none";
     if (rf) rf.style.display = mode === "REGISTER" ? "block" : "none";
     if (of) of.style.display = mode === "OTP" ? "block" : "none";
@@ -2494,7 +2743,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v38.0.0";
+  var APP_VERSION_STR = "v40.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3149,7 +3398,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v38.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v40.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3344,7 +3593,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v38.0.0",
+    label: "APK v40.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4278,6 +4527,251 @@
     }
     openNow();
   };
+})();
+</script>
+
+
+<script id="cb-v39-locked-safe-addons">
+(function() {
+  window.CB_LOCKED_BASELINE = Object.freeze({
+    baseVersion: "v38.0.0",
+    currentVersion: "v40.0.0",
+    status: "LOCKED_SAFE"
+  });
+
+  function fmtInr39(n) {
+    return "₹" + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function esc39(s) {
+    return String(s || "").replace(/[&<>"']/g, function(c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] || c;
+    });
+  }
+
+  // --- Feature 1: Daily & Monthly Closing Snapshot Bar (non-invasive, reads window.allEntries) ---
+  function renderClosingSnapshot39() {
+    var stSec = document.getElementById("statementSection");
+    if (!stSec) return;
+    var box = document.getElementById("cbV39ClosingSnapshotBar");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "cbV39ClosingSnapshotBar";
+      box.className = "card border-0 shadow-sm rounded-3 mb-2 no-print";
+      box.style.background = "linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%)";
+      var searchRow = document.getElementById("searchInput");
+      var targetAnchor = searchRow ? searchRow.closest(".row") : null;
+      if (targetAnchor && targetAnchor.parentNode) {
+        targetAnchor.parentNode.insertBefore(box, targetAnchor);
+      } else {
+        stSec.prepend(box);
+      }
+    }
+
+    var list = Array.isArray(window.allEntries) ? window.allEntries : [];
+    var todayIso = new Date().toISOString().split("T")[0];
+    var todayCr = 0, todayDr = 0, monthCr = 0, monthDr = 0;
+    for (var i = 0; i < list.length; i++) {
+      var c = Number(list[i].credit) || 0;
+      var d = Number(list[i].debit) || 0;
+      monthCr += c;
+      monthDr += d;
+      if (String(list[i].rawDate || "").slice(0, 10) === todayIso) {
+        todayCr += c;
+        todayDr += d;
+      }
+    }
+    var todayNet = todayCr - todayDr;
+    var monthClosing = monthCr - monthDr;
+
+    box.innerHTML =
+      '<div class="card-body py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2 small">' +
+        '<div class="d-flex flex-wrap align-items-center gap-3">' +
+          '<span><strong class="text-dark"><i class="fa-regular fa-calendar-check text-primary me-1"></i>Today (' + todayIso + '):</strong> ' +
+            '<span class="text-success fw-bold">+' + fmtInr39(todayCr) + '</span> / ' +
+            '<span class="text-danger fw-bold">-' + fmtInr39(todayDr) + '</span> ' +
+            '<span class="badge ' + (todayNet >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger') + '">Net ' + fmtInr39(todayNet) + '</span>' +
+          '</span>' +
+          '<span class="text-muted d-none d-md-inline">|</span>' +
+          '<span><strong class="text-dark"><i class="fa-solid fa-vault text-primary me-1"></i>Month Closing:</strong> ' +
+            '<span class="fw-bold text-primary">' + fmtInr39(monthClosing) + '</span> (' + list.length + ' entries)' +
+          '</span>' +
+        '</div>' +
+        '<div class="d-flex align-items-center gap-1">' +
+          '<select id="cbV39ModeFilter" class="form-select form-select-sm" style="width:auto;min-width:118px;font-size:12px;" title="Filter by Payment Mode">' +
+            '<option value="">Mode: All</option>' +
+            '<option value="[Cash]">Cash</option>' +
+            '<option value="[UPI]">UPI</option>' +
+            '<option value="[Bank]">Bank</option>' +
+            '<option value="[Card]">Card</option>' +
+          '</select>' +
+          '<select id="cbV39CatFilter" class="form-select form-select-sm" style="width:auto;min-width:128px;font-size:12px;" title="Filter by Category">' +
+            '<option value="">Category: All</option>' +
+          '</select>' +
+        '</div>' +
+      '</div>';
+
+    // Populate distinct categories from loaded entries
+    var catSel = document.getElementById("cbV39CatFilter");
+    var modeSel = document.getElementById("cbV39ModeFilter");
+    if (catSel) {
+      var prevCat = catSel.getAttribute("data-selected") || "";
+      var cats = {};
+      for (var j = 0; j < list.length; j++) {
+        var ct = String(list[j].category || "").trim();
+        if (ct) cats[ct] = true;
+      }
+      var opts = '<option value="">Category: All</option>';
+      Object.keys(cats).sort().forEach(function(k) {
+        opts += '<option value="' + esc39(k) + '"' + (k === prevCat ? ' selected' : '') + '>' + esc39(k) + '</option>';
+      });
+      catSel.innerHTML = opts;
+      catSel.onchange = function() {
+        catSel.setAttribute("data-selected", catSel.value);
+        applyV39TableRowFilter();
+      };
+    }
+    if (modeSel) {
+      var prevMode = modeSel.getAttribute("data-selected") || "";
+      if (prevMode) modeSel.value = prevMode;
+      modeSel.onchange = function() {
+        modeSel.setAttribute("data-selected", modeSel.value);
+        applyV39TableRowFilter();
+      };
+    }
+  }
+
+  // --- Feature 2: Quick Mode & Category Filter on rendered #tableBody rows (zero touch to allEntries) ---
+  function applyV39TableRowFilter() {
+    var tbody = document.getElementById("tableBody");
+    if (!tbody) return;
+    var modeVal = ((document.getElementById("cbV39ModeFilter") || {}).value || "").toLowerCase();
+    var catVal = ((document.getElementById("cbV39CatFilter") || {}).value || "").toLowerCase();
+    var rows = tbody.querySelectorAll("tr");
+    rows.forEach(function(tr) {
+      var txt = (tr.innerText || "").toLowerCase();
+      if (!modeVal && !catVal) {
+        tr.style.display = "";
+        return;
+      }
+      var okMode = !modeVal || txt.indexOf(modeVal) !== -1;
+      var okCat = !catVal || txt.indexOf(catVal) !== -1;
+      tr.style.display = (okMode && okCat) ? "" : "none";
+    });
+  }
+
+  // --- Feature 3: Party-wise Udhaar Summary Card + WhatsApp Share Reminder ---
+  window.cbShareUdhaarWhatsApp39 = function(partyName, lenaAmt, denaAmt) {
+    var net = Number(lenaAmt || 0) - Number(denaAmt || 0);
+    var msg = "";
+    if (net > 0) {
+      msg = "Namaste " + partyName + " ji, My Cashbook Pro ke hisab se aapki taraf ₹" + net.toLocaleString("en-IN") + " (Lena) balance pending hai. Kripya suvidha anusar clear kar dein. Dhanyavaad!";
+    } else if (net < 0) {
+      msg = "Namaste " + partyName + " ji, My Cashbook Pro ke hisab se hamari taraf ₹" + Math.abs(net).toLocaleString("en-IN") + " (Dena) balance pending hai. Dhanyavaad!";
+    } else {
+      msg = "Namaste " + partyName + " ji, My Cashbook Pro ke hisab se aapka Udhaar hisab clear (₹0) hai. Dhanyavaad!";
+    }
+    var waUrl = "https://wa.me/?text=" + encodeURIComponent(msg);
+    window.open(waUrl, "_blank");
+  };
+
+  function renderPartySummary39() {
+    var udhSec = document.getElementById("udhaarSection");
+    if (!udhSec) return;
+    var uBody = document.getElementById("udhaarTableBody");
+    if (!uBody) return;
+
+    var cardBox = document.getElementById("cbV39PartySummaryCard");
+    if (!cardBox) {
+      cardBox = document.createElement("div");
+      cardBox.id = "cbV39PartySummaryCard";
+      cardBox.className = "card border-0 shadow-sm rounded-3 mb-3 no-print";
+      var tableCard = uBody.closest(".card") || uBody.closest(".ledger-card");
+      if (tableCard && tableCard.parentNode) {
+        tableCard.parentNode.insertBefore(cardBox, tableCard);
+      } else {
+        udhSec.prepend(cardBox);
+      }
+    }
+
+    var rawList = [];
+    try {
+      rawList = JSON.parse(localStorage.getItem("cb_v32_udh_all") || "[]");
+      if (!Array.isArray(rawList)) rawList = [];
+    } catch (e) { rawList = []; }
+
+    var partyMap = {};
+    for (var i = 0; i < rawList.length; i++) {
+      var it = rawList[i];
+      if (!it || it.settled) continue;
+      var pName = String(it.party || "Unknown").trim() || "Unknown";
+      if (!partyMap[pName]) partyMap[pName] = { party: pName, lena: 0, dena: 0, count: 0 };
+      var amt = Number(it.amount) || 0;
+      if (it.type === "DENA") partyMap[pName].dena += amt;
+      else partyMap[pName].lena += amt;
+      partyMap[pName].count++;
+    }
+
+    var parties = Object.keys(partyMap).map(function(k) { return partyMap[k]; });
+    parties.sort(function(a, b) {
+      return Math.abs(b.lena - b.dena) - Math.abs(a.lena - a.dena);
+    });
+
+    if (!parties.length) {
+      cardBox.innerHTML =
+        '<div class="card-body py-2 px-3 small text-muted d-flex align-items-center justify-content-between">' +
+          '<span><i class="fa-solid fa-users text-primary me-1"></i><strong>Party-wise Open Udhaar Summary:</strong> Abhi koi open balance pending nahi hai.</span>' +
+          '<span class="badge bg-light text-dark border">v39 Locked Safe</span>' +
+        '</div>';
+      return;
+    }
+
+    var pillsHtml = parties.map(function(p) {
+      var net = p.lena - p.dena;
+      var badgeCls = net >= 0 ? "bg-success-subtle text-success border-success-subtle" : "bg-danger-subtle text-danger border-danger-subtle";
+      var lbl = net >= 0 ? ("Lena: " + fmtInr39(net)) : ("Dena: " + fmtInr39(Math.abs(net)));
+      return '<div class="border rounded-3 px-2 py-1 bg-white d-inline-flex align-items-center gap-2 shadow-xs">' +
+        '<span class="fw-bold text-dark">' + esc39(p.party) + '</span>' +
+        '<span class="badge border ' + badgeCls + '">' + lbl + '</span>' +
+        '<button type="button" class="btn btn-sm btn-outline-success py-0 px-1" style="font-size:11px;" title="Send WhatsApp Reminder" ' +
+          'onclick="window.cbShareUdhaarWhatsApp39(\'' + esc39(p.party).replace(/'/g, "\\'") + '\',' + p.lena + ',' + p.dena + ')">' +
+          '<i class="fa-brands fa-whatsapp"></i>' +
+        '</button>' +
+      '</div>';
+    }).join("");
+
+    cardBox.innerHTML =
+      '<div class="card-body py-2 px-3">' +
+        '<div class="d-flex align-items-center justify-content-between mb-2">' +
+          '<span class="small fw-bold text-primary"><i class="fa-solid fa-users me-1"></i>Party-wise Open Udhaar Summary &amp; WhatsApp Reminder (' + parties.length + ' Parties)</span>' +
+          '<span class="badge bg-primary-subtle text-primary" style="font-size:10px;">Tap <i class="fa-brands fa-whatsapp"></i> to Remind</span>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-2">' + pillsHtml + '</div>' +
+      '</div>';
+  }
+
+  // Observe DOM table updates cleanly without hooking or altering any v38 functions
+  document.addEventListener("DOMContentLoaded", function() {
+    renderClosingSnapshot39();
+    renderPartySummary39();
+
+    var stBody = document.getElementById("tableBody");
+    if (stBody && typeof MutationObserver !== "undefined") {
+      var obsSt = new MutationObserver(function() {
+        renderClosingSnapshot39();
+        applyV39TableRowFilter();
+      });
+      obsSt.observe(stBody, { childList: true });
+    }
+
+    var udhBody = document.getElementById("udhaarTableBody");
+    if (udhBody && typeof MutationObserver !== "undefined") {
+      var obsUdh = new MutationObserver(function() {
+        renderPartySummary39();
+      });
+      obsUdh.observe(udhBody, { childList: true });
+    }
+  });
 })();
 </script>
 

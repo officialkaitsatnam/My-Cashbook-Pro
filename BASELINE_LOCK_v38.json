@@ -1,0 +1,16 @@
+{
+  "lockedBaselineVersion": "v38.0.0",
+  "upgradedRelease": "v39.0.0",
+  "lockedAt": "2026-12-02",
+  "protectedCore": [
+    "cbDirectOpenEntryModal",
+    "handleNewEntrySubmit",
+    "handleEditSubmit",
+    "deleteRow",
+    "getDashboardData",
+    "getUdhaarEntries",
+    "saveTransaction",
+    "deleteTransaction"
+  ],
+  "notes": "v38.0.0 core locked; v39.0.0 adds non-invasive client-side Party-wise Udhaar Summary, Quick Mode/Category Filter, Daily/Monthly Closing Snapshot, and WhatsApp Share Reminder."
+}
