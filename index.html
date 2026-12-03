@@ -422,6 +422,28 @@
             </div>
           </div>
         </div>
+        <!-- Official Stamp & Signature Block (Visible on Statement & Printout) -->
+        <div id="cbV49StatementStampBlock" class="cb-v49-stamp-box mt-3">
+          <div class="cb-v49-stamp-left">
+            <div class="fw-bold text-primary small"><i class="fa-solid fa-shield-check me-1"></i>Statement Verification</div>
+            <div class="small text-muted">Generated via My Cashbook Pro • Jan Sewa Kender, Guldehra</div>
+          </div>
+          <div id="cbV49StampGraphicSlot" class="cb-v49-stamp-center" aria-label="Official Stamp Placeholder">
+            <div class="cb-v49-official-seal">
+              <div class="cb-v49-seal-ring">
+                <div class="cb-v49-seal-top">JAN SEWA KENDER</div>
+                <div class="cb-v49-seal-mid">VERIFIED • GULDEHRA</div>
+                <div class="cb-v49-seal-bot">CASHBOOK LEDGER</div>
+              </div>
+            </div>
+          </div>
+          <div id="cbV49SignatureSlot" class="cb-v49-stamp-right">
+            <div class="cb-v49-sign-line">Satnam Kait</div>
+            <div class="small fw-bold text-dark">Authorized Signature</div>
+            <div class="text-muted" style="font-size:11px;">Jan Sewa Kender, Guldehra</div>
+          </div>
+        </div>
+
       </div>
 
       <!-- UDHAAR KHATA SECTION -->
@@ -821,7 +843,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v48.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v49.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -2746,7 +2768,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v48.0.0";
+  var APP_VERSION_STR = "v49.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3401,7 +3423,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v48.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v49.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3596,7 +3618,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v48.0.0",
+    label: "APK v49.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4538,7 +4560,7 @@
 (function() {
   window.CB_LOCKED_BASELINE = Object.freeze({
     baseVersion: "v38.0.0",
-    currentVersion: "v48.0.0",
+    currentVersion: "v49.0.0",
     status: "LOCKED_SAFE"
   });
 
@@ -4723,7 +4745,7 @@
     if (!parties.length) {
       cardBox.innerHTML =
         '<div class="card-body py-2 px-3 small text-muted d-flex align-items-center justify-content-between">' +
-          '<span><i class="fa-solid fa-users text-primary me-1"></i><strong>Party-wise Open Udhaar Summary:</strong> Abhi koi open balance pending nahi hai.</span>' +
+          '<span><i class="fa-solid fa-book-open text-primary me-1"></i><strong>Udhaar Khata:</strong> Active party ledger ready — use <strong>Add Udhaar Entry</strong> popup or filter toolbar below.</span>' +
           '<span class="badge bg-light text-dark border">v39 Locked Safe</span>' +
         '</div>';
       return;
@@ -4933,7 +4955,7 @@
 </script>
 
 
-<style id="cb-v48-pro-suite">
+<style id="cb-v49-pro-suite">
   /* Hardware-accelerated smooth transitions for APK & mobile */
   #udhaarSection .ledger-card,
   #statementSection .ledger-card,
@@ -4949,6 +4971,105 @@
     }
     .cb-v48-kpi-strip > div {
       padding: 8px 10px !important;
+    }
+  }
+
+  /* Statement Stamp & Signature Card */
+  .cb-v49-stamp-box {
+    background: linear-gradient(150deg, #ffffff 0%, #f8fbff 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .cb-v49-stamp-left {
+    flex: 1 1 200px;
+  }
+  .cb-v49-stamp-center {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cb-v49-official-seal {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    border: 2.5px dashed #1d4ed8;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-8deg);
+    opacity: 0.9;
+  }
+  .cb-v49-seal-ring {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 1.5px solid #1d4ed8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #1d4ed8;
+    padding: 4px;
+  }
+  .cb-v49-seal-top {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+  .cb-v49-seal-mid {
+    font-size: 7.5px;
+    font-weight: 700;
+    margin: 3px 0;
+    border-top: 1px solid rgba(29, 78, 216, 0.35);
+    border-bottom: 1px solid rgba(29, 78, 216, 0.35);
+    padding: 2px 0;
+    width: 88%;
+  }
+  .cb-v49-seal-bot {
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+  }
+  .cb-v49-stamp-right {
+    flex: 0 1 210px;
+    text-align: center;
+  }
+  .cb-v49-sign-line {
+    font-family: "Brush Script MT", "Segoe Script", cursive;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1.5px solid #334155;
+    padding: 0 14px 3px 14px;
+    margin-bottom: 4px;
+    display: inline-block;
+  }
+
+  @media print {
+    .cb-v49-stamp-box {
+      display: flex !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      border: 1px solid #64748b !important;
+      box-shadow: none !important;
+      margin-top: 10px !important;
+      padding: 8px 12px !important;
+      background: #ffffff !important;
+    }
+    .cb-v49-official-seal {
+      width: 84px !important;
+      height: 84px !important;
     }
   }
 
@@ -5165,62 +5286,62 @@
   </div>
 </div>
 
-<script id="cb-v48-pro-engine">
+<script id="cb-v49-pro-engine">
 (function() {
-  var V48_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
-  var V48_PHONE_BOOK_KEY = "cb_v48_party_phones_v1";
+  var V49_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
+  var V49_PHONE_BOOK_KEY = "cb_v48_party_phones_v1";
   var busyActionIds = {};
   var rafScheduled = false;
   var currentUdhaarFilter = "ALL"; // ALL | LENA | DENA | HIGH
 
-  function getPhoneBook48() {
+  function getPhoneBook49() {
     try {
-      var raw = localStorage.getItem(V48_PHONE_BOOK_KEY);
+      var raw = localStorage.getItem(V49_PHONE_BOOK_KEY);
       var obj = raw ? JSON.parse(raw) : {};
       return (obj && typeof obj === "object") ? obj : {};
     } catch (e) { return {}; }
   }
 
-  function savePartyPhone48(party, phone) {
+  function savePartyPhone49(party, phone) {
     var p = String(party || "").trim().toLowerCase();
     var digits = String(phone || "").replace(/[^0-9]/g, "");
     if (!p || digits.length < 10) return;
-    var book = getPhoneBook48();
+    var book = getPhoneBook49();
     book[p] = digits.slice(-10);
-    try { localStorage.setItem(V48_PHONE_BOOK_KEY, JSON.stringify(book)); } catch (e) {}
+    try { localStorage.setItem(V49_PHONE_BOOK_KEY, JSON.stringify(book)); } catch (e) {}
   }
 
-  function lookupPartyPhone48(party, explicitPhone) {
+  function lookupPartyPhone49(party, explicitPhone) {
     var d1 = String(explicitPhone || "").replace(/[^0-9]/g, "");
     if (d1.length >= 10) return d1.slice(-10);
     var p = String(party || "").trim().toLowerCase();
-    var book = getPhoneBook48();
+    var book = getPhoneBook49();
     return book[p] || "";
   }
 
-  function getArchivedUdhaar48() {
+  function getArchivedUdhaar49() {
     try {
-      var raw = localStorage.getItem(V48_ARCHIVED_KEY);
+      var raw = localStorage.getItem(V49_ARCHIVED_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
 
-  function saveArchivedUdhaar48(arr) {
+  function saveArchivedUdhaar49(arr) {
     try {
-      localStorage.setItem(V48_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+      localStorage.setItem(V49_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
     } catch (e) {}
   }
 
-  function upsertArchivedUdhaar48(item) {
+  function upsertArchivedUdhaar49(item) {
     if (!item || !item.id) return;
-    var list = getArchivedUdhaar48().filter(function(x) { return String(x.id) !== String(item.id); });
+    var list = getArchivedUdhaar49().filter(function(x) { return String(x.id) !== String(item.id); });
     list.unshift(item);
-    saveArchivedUdhaar48(list);
+    saveArchivedUdhaar49(list);
   }
 
-  function popArchivedUdhaar48(id) {
-    var list = getArchivedUdhaar48();
+  function popArchivedUdhaar49(id) {
+    var list = getArchivedUdhaar49();
     var found = null;
     var rest = [];
     for (var i = 0; i < list.length; i++) {
@@ -5230,8 +5351,35 @@
         rest.push(list[i]);
       }
     }
-    saveArchivedUdhaar48(rest);
+    saveArchivedUdhaar49(rest);
     return found;
+  }
+
+  // Recalculate main Credit, Debit & Net Balance directly from allEntries so partial payments & mutations reflect immediately
+  function refreshMainTotals49() {
+    if (!Array.isArray(window.allEntries)) return;
+    var cr = 0, dr = 0;
+    for (var i = 0; i < window.allEntries.length; i++) {
+      cr += Number(window.allEntries[i].credit || 0);
+      dr += Number(window.allEntries[i].debit || 0);
+    }
+    if (typeof setText === "function" && typeof fmtINR === "function") {
+      setText("totalCredit", fmtINR(cr));
+      setText("totalDebit", fmtINR(dr));
+      setText("netBalance", fmtINR(cr - dr));
+    }
+  }
+
+  // Keep statement table rendered cleanly without losing rows after add/delete/print
+  function ensureStatementRendered49() {
+    var stBody = document.getElementById("tableBody");
+    if (!stBody) return;
+    var txt = (stBody.innerText || "").trim();
+    if ((!txt || txt.indexOf("Loading sheet data") !== -1) && Array.isArray(window.allEntries) && window.allEntries.length > 0) {
+      if (typeof window.filterTable === "function") window.filterTable();
+    }
+    cleanAndDecorateStatementRows49();
+    refreshMainTotals49();
   }
 
   // Upgrade WhatsApp Reminder opener to open direct customer chat if 10-digit mobile number is saved
@@ -5239,14 +5387,14 @@
     var msg = (typeof window.cbBuildProWhatsAppReminder41 === "function")
       ? window.cbBuildProWhatsAppReminder41(partyName, lenaAmt, denaAmt, noteText)
       : ("Namaste " + partyName + " ji, Jan Sewa Kender, Guldehra se aapka Udhaar reminder.");
-    var phone10 = lookupPartyPhone48(partyName, explicitPhone);
+    var phone10 = lookupPartyPhone49(partyName, explicitPhone);
     var url = phone10
       ? ("https://wa.me/91" + phone10 + "?text=" + encodeURIComponent(msg))
       : ("https://wa.me/?text=" + encodeURIComponent(msg));
     window.open(url, "_blank");
   };
 
-  function refreshPartyAutocomplete48() {
+  function refreshPartyAutocomplete49() {
     var dl = document.getElementById("cbV47PartySuggestions");
     if (!dl) return;
     var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
@@ -5263,8 +5411,7 @@
     dl.innerHTML = opts.join("");
   }
 
-  // Live Offline/Cloud Sync Status Badge in Udhaar Header
-  function updateSyncStatusBadge48() {
+  function updateSyncStatusBadge49() {
     var uSec = document.getElementById("udhaarSection");
     if (!uSec) return;
     var topBar = uSec.querySelector(".ledger-top-bar");
@@ -5291,7 +5438,7 @@
     }
   }
 
-  function ensureUdhaarQuickToolbar48() {
+  function ensureUdhaarQuickToolbar49() {
     var udhSec = document.getElementById("udhaarSection");
     var tbody = document.getElementById("udhaarTableBody");
     if (!udhSec || !tbody) return;
@@ -5299,6 +5446,10 @@
     var legacyBox = document.getElementById("cbV44PartySummaryBox");
     if (legacyBox && legacyBox.parentNode) {
       legacyBox.parentNode.removeChild(legacyBox);
+    }
+    var v39Box = document.getElementById("cbV39PartySummaryCard");
+    if (v39Box && v39Box.parentNode) {
+      v39Box.parentNode.removeChild(v39Box);
     }
 
     var ledgerCard = tbody.closest(".ledger-card");
@@ -5340,14 +5491,14 @@
       if (searchInp) {
         searchInp.addEventListener("input", function() {
           if (clearBtn) clearBtn.classList.toggle("d-none", !searchInp.value);
-          applyUdhaarFilterAndSort48();
+          applyUdhaarFilterAndSort49();
         });
       }
       if (clearBtn && searchInp) {
         clearBtn.addEventListener("click", function() {
           searchInp.value = "";
           clearBtn.classList.add("d-none");
-          applyUdhaarFilterAndSort48();
+          applyUdhaarFilterAndSort49();
         });
       }
       bar.querySelectorAll(".cb-v47-chip").forEach(function(chip) {
@@ -5359,19 +5510,22 @@
           if (currentUdhaarFilter === "LENA") chip.classList.add("active-green");
           else if (currentUdhaarFilter === "DENA") chip.classList.add("active-red");
           else chip.classList.add("active");
-          applyUdhaarFilterAndSort48();
+          applyUdhaarFilterAndSort49();
         });
       });
       var printBtn = document.getElementById("cbV47PrintUdhaarBtn");
       if (printBtn) {
-        printBtn.addEventListener("click", function() {
-          window.print();
-        });
+        printBtn.addEventListener("click", function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof window.cbV49SafePrint === "function") window.cbV49SafePrint();
+          else window.print();
+        }, true);
       }
     }
   }
 
-  function applyUdhaarFilterAndSort48() {
+  function applyUdhaarFilterAndSort49() {
     var tbody = document.getElementById("udhaarTableBody");
     if (!tbody) return;
     var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
@@ -5429,20 +5583,21 @@
     }
   }
 
-  function scheduleSmoothUI48() {
+  function scheduleSmoothUI49() {
     if (rafScheduled) return;
     rafScheduled = true;
     requestAnimationFrame(function() {
       rafScheduled = false;
-      ensureUdhaarQuickToolbar48();
-      applyUdhaarFilterAndSort48();
-      cleanAndDecorateStatementRows48();
-      updateSyncStatusBadge48();
+      ensureUdhaarQuickToolbar49();
+      applyUdhaarFilterAndSort49();
+      cleanAndDecorateStatementRows49();
+      refreshMainTotals49();
+      updateSyncStatusBadge49();
     });
   }
 
   window.cbV44OpenAddUdhaarPopup = function() {
-    refreshPartyAutocomplete48();
+    refreshPartyAutocomplete49();
     var dtEl = document.getElementById("cbV44PopDateTime");
     if (dtEl && typeof getNowIsoLocal === "function") {
       dtEl.value = getNowIsoLocal();
@@ -5455,7 +5610,7 @@
       pEl.value = "";
       pEl.oninput = function() {
         if (phEl && !phEl.value) {
-          var known = lookupPartyPhone48(pEl.value, "");
+          var known = lookupPartyPhone49(pEl.value, "");
           if (known) phEl.value = known;
         }
       };
@@ -5486,9 +5641,9 @@
     if (!partyVal || !(amtVal > 0)) return;
 
     if (phoneVal.length === 10) {
-      savePartyPhone48(partyVal, phoneVal);
+      savePartyPhone49(partyVal, phoneVal);
     } else {
-      phoneVal = lookupPartyPhone48(partyVal, "");
+      phoneVal = lookupPartyPhone49(partyVal, "");
     }
 
     if (sBtn) {
@@ -5527,7 +5682,7 @@
 
     requestAnimationFrame(function() {
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI48();
+      scheduleSmoothUI49();
       if (sBtn) {
         sBtn.disabled = false;
         sBtn.innerHTML = "<i class='fa-solid fa-circle-check me-1'></i> Save Entry";
@@ -5542,7 +5697,7 @@
     }
   };
 
-  // Partial Payment / Jama modal handlers
+  // Partial Payment / Jama modal handlers with immediate Main Balance + Statement update
   window.cbV48OpenPartialPayModal = function(udhId) {
     var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
     var target = null;
@@ -5593,34 +5748,31 @@
     var remainAmt = Math.max(0, Number((origAmt - paidNow).toFixed(2)));
     var isLena = (target.type !== "DENA");
 
-    // 1. Add partial payment entry into Main Statement
-    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-      var nowD = new Date();
-      var isoD = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
-      var timeStr = nowD.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
-      var desc = "Udhaar Part Payment (" + (isLena ? "Received from " : "Paid to ") + target.party +
-                 (payNote ? " - " + payNote : "") + " | Bal: ₹" + remainAmt.toLocaleString("en-IN") + ")";
-      allEntries.unshift({
-        rowIndex: 0,
-        date: isoD,
-        time: timeStr,
-        description: desc,
-        credit: isLena ? paidNow : 0,
-        debit: isLena ? 0 : paidNow,
-        category: "Udhaar Part Payment",
-        typeTag: isLena ? "📈 CREDIT" : "📉 DEBIT"
-      });
-      if (typeof renderStatement === "function") renderStatement();
-      if (typeof updateKpis === "function") updateKpis();
-    }
+    if (!Array.isArray(window.allEntries)) window.allEntries = [];
+    var nowD = new Date();
+    var isoD = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+    var timeStr = nowD.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    var desc = "Udhaar Part Payment (" + (isLena ? "Received from " : "Paid to ") + target.party +
+               (payNote ? " - " + payNote : "") + " | Bal: ₹" + remainAmt.toLocaleString("en-IN") + ")";
 
-    // 2. Update or remove from Udhaar Khata if remaining is 0
+    window.allEntries.unshift({
+      rowIndex: 0,
+      date: isoD,
+      rawDate: isoD,
+      time: timeStr,
+      description: desc,
+      credit: isLena ? paidNow : 0,
+      debit: isLena ? 0 : paidNow,
+      category: "Udhaar Part Payment",
+      typeTag: isLena ? "📈 CREDIT" : "📉 DEBIT"
+    });
+
     if (remainAmt <= 0.001) {
       var archivedCopy = Object.assign({}, target, {
         settled: true,
         settledDate: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN")
       });
-      upsertArchivedUdhaar48(archivedCopy);
+      upsertArchivedUdhaar49(archivedCopy);
       list.splice(idx, 1);
       if (typeof writeUdhaarList === "function") writeUdhaarList(list);
       if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
@@ -5648,10 +5800,12 @@
     }
 
     requestAnimationFrame(function() {
+      if (typeof window.filterTable === "function") window.filterTable();
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI48();
+      refreshMainTotals49();
+      scheduleSmoothUI49();
       if (typeof showAlert === "function") {
-        showAlert(remainAmt <= 0 ? (target.party + " full settled!") : ("₹" + paidNow.toLocaleString("en-IN") + " recorded! Remaining: ₹" + remainAmt.toLocaleString("en-IN")));
+        showAlert(remainAmt <= 0 ? (target.party + " full settled!") : ("₹" + paidNow.toLocaleString("en-IN") + " jama ho gaya! Remaining: ₹" + remainAmt.toLocaleString("en-IN")));
       }
     });
   };
@@ -5691,39 +5845,39 @@
       settled: true,
       settledDate: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN")
     });
-    upsertArchivedUdhaar48(archivedCopy);
+    upsertArchivedUdhaar49(archivedCopy);
 
     var remaining = list.filter(function(x) { return String(x.id) !== String(udhId); });
     if (typeof writeUdhaarList === "function") writeUdhaarList(remaining);
 
-    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-      var marker = "[UDH_SETTLE:" + target.id + "]";
-      var cleaned = allEntries.filter(function(item) {
-        return String(item.description || "").indexOf(marker) === -1;
-      });
-      var amt = Number(target.amount || 0);
-      var isLena = (target.type !== "DENA");
-      var nowD = new Date();
-      var isoD = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
-      var timeStr = nowD.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
-      cleaned.unshift({
-        rowIndex: 0,
-        date: isoD,
-        time: timeStr,
-        description: "Udhaar Settled (" + (isLena ? "Received from " : "Paid to ") + target.party + (target.note ? " - " + target.note : "") + ") " + marker,
-        credit: isLena ? amt : 0,
-        debit: isLena ? 0 : amt,
-        category: "Udhaar Settlement",
-        typeTag: isLena ? "📈 CREDIT" : "📉 DEBIT"
-      });
-      allEntries = cleaned;
-      if (typeof renderStatement === "function") renderStatement();
-      if (typeof updateKpis === "function") updateKpis();
-    }
+    if (!Array.isArray(window.allEntries)) window.allEntries = [];
+    var marker = "[UDH_SETTLE:" + target.id + "]";
+    var cleaned = window.allEntries.filter(function(item) {
+      return String(item.description || "").indexOf(marker) === -1;
+    });
+    var amt = Number(target.amount || 0);
+    var isLena = (target.type !== "DENA");
+    var nowD = new Date();
+    var isoD = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+    var timeStr = nowD.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    cleaned.unshift({
+      rowIndex: 0,
+      date: isoD,
+      rawDate: isoD,
+      time: timeStr,
+      description: "Udhaar Settled (" + (isLena ? "Received from " : "Paid to ") + target.party + (target.note ? " - " + target.note : "") + ") " + marker,
+      credit: isLena ? amt : 0,
+      debit: isLena ? 0 : amt,
+      category: "Udhaar Settlement",
+      typeTag: isLena ? "📈 CREDIT" : "📉 DEBIT"
+    });
+    window.allEntries = cleaned;
 
     requestAnimationFrame(function() {
+      if (typeof window.filterTable === "function") window.filterTable();
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI48();
+      refreshMainTotals49();
+      scheduleSmoothUI49();
       if (typeof showAlert === "function") showAlert(target.party + " settled & moved to Main Statement!");
     });
 
@@ -5756,7 +5910,7 @@
       btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Moving...';
     }
 
-    var archived = popArchivedUdhaar48(udhId);
+    var archived = popArchivedUdhaar49(udhId);
     var restoredItem = archived ? Object.assign({}, archived, { settled: false, settledDate: "" }) : null;
 
     if (!restoredItem && ev && ev.target) {
@@ -5787,12 +5941,11 @@
     }
 
     var marker = "[UDH_SETTLE:" + udhId + "]";
-    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-      allEntries = allEntries.filter(function(item) {
+    if (Array.isArray(window.allEntries)) {
+      window.allEntries = window.allEntries.filter(function(item) {
         return String(item.description || "").indexOf(marker) === -1;
       });
-      if (typeof renderStatement === "function") renderStatement();
-      if (typeof updateKpis === "function") updateKpis();
+      if (typeof window.filterTable === "function") window.filterTable();
     }
 
     if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
@@ -5814,13 +5967,13 @@
         switchView("UDHAAR", "navUdhaarBtn");
       }
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI48();
+      refreshMainTotals49();
+      scheduleSmoothUI49();
       if (typeof showAlert === "function") showAlert("Moved back to Udhaar Khata!");
     });
   };
 
-  // Hide raw [UDH_SETTLE:...] code from Statement rows and attach clean "Move to Udhaar" button
-  function cleanAndDecorateStatementRows48() {
+  function cleanAndDecorateStatementRows49() {
     var stBody = document.getElementById("tableBody") || document.getElementById("statementTableBody") || document.querySelector("#statementSection tbody");
     if (!stBody) return;
     var rows = stBody.querySelectorAll("tr");
@@ -5833,7 +5986,6 @@
 
       tr.setAttribute("data-udh-id", udhId);
 
-      // Strip the technical [UDH_SETTLE:...] tag from visible cells so statement looks clean
       if (m) {
         tr.querySelectorAll("td").forEach(function(td) {
           if (td.innerHTML.indexOf("[UDH_SETTLE:") !== -1) {
@@ -5862,53 +6014,75 @@
     });
   }
 
-  function hookRenderers48() {
-    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v48Wrapped) {
+  // Reliable print helper that expands all entries for print and restores without hiding active section
+  window.cbV49SafePrint = function() {
+    ensureStatementRendered49();
+    var wasAll = (typeof window.showAllEntries !== "undefined") ? window.showAllEntries : true;
+    if (typeof window.showAllEntries !== "undefined" && !wasAll && Array.isArray(window.allEntries) && window.allEntries.length > (window.DEFAULT_VISIBLE_LIMIT || 50)) {
+      window.showAllEntries = true;
+      if (typeof window.filterTable === "function") window.filterTable();
+      cleanAndDecorateStatementRows49();
+    }
+    setTimeout(function() {
+      window.print();
+      setTimeout(function() {
+        if (typeof window.showAllEntries !== "undefined" && !wasAll) {
+          window.showAllEntries = false;
+          if (typeof window.filterTable === "function") window.filterTable();
+          cleanAndDecorateStatementRows49();
+        }
+      }, 200);
+    }, 80);
+  };
+
+  function hookRenderers49() {
+    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v49Wrapped) {
       var origUdh = window.renderUdhaarKhata;
       window.renderUdhaarKhata = function() {
         var r = origUdh.apply(this, arguments);
-        scheduleSmoothUI48();
+        scheduleSmoothUI49();
         return r;
       };
-      window.renderUdhaarKhata._v48Wrapped = true;
+      window.renderUdhaarKhata._v49Wrapped = true;
     }
-    if (typeof window.renderStatement === "function" && !window.renderStatement._v48Wrapped) {
-      var origStmt = window.renderStatement;
-      window.renderStatement = function() {
-        var r = origStmt.apply(this, arguments);
-        cleanAndDecorateStatementRows48();
+    if (typeof window.renderTable === "function" && !window.renderTable._v49Wrapped) {
+      var origTbl = window.renderTable;
+      window.renderTable = function() {
+        var r = origTbl.apply(this, arguments);
+        cleanAndDecorateStatementRows49();
+        refreshMainTotals49();
         return r;
       };
-      window.renderStatement._v48Wrapped = true;
+      window.renderTable._v49Wrapped = true;
     }
-    if (typeof window.updateUdhaarQueueButtonState === "function" && !window.updateUdhaarQueueButtonState._v48Wrapped) {
+    if (typeof window.updateUdhaarQueueButtonState === "function" && !window.updateUdhaarQueueButtonState._v49Wrapped) {
       var origQ = window.updateUdhaarQueueButtonState;
       window.updateUdhaarQueueButtonState = function() {
         var r = origQ.apply(this, arguments);
-        updateSyncStatusBadge48();
+        updateSyncStatusBadge49();
         return r;
       };
-      window.updateUdhaarQueueButtonState._v48Wrapped = true;
+      window.updateUdhaarQueueButtonState._v49Wrapped = true;
     }
-    if (typeof window.openEditUdhaarModal === "function" && !window.openEditUdhaarModal._v48Wrapped) {
+    if (typeof window.openEditUdhaarModal === "function" && !window.openEditUdhaarModal._v49Wrapped) {
       var origEditOpen = window.openEditUdhaarModal;
       window.openEditUdhaarModal = function(id) {
         var r = origEditOpen.apply(this, arguments);
         var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
         var found = list.find(function(x) { return String(x.id) === String(id); });
         var phInp = document.getElementById("editUdhaarPhone");
-        if (phInp) phInp.value = found ? lookupPartyPhone48(found.party, found.phone) : "";
+        if (phInp) phInp.value = found ? lookupPartyPhone49(found.party, found.phone) : "";
         return r;
       };
-      window.openEditUdhaarModal._v48Wrapped = true;
+      window.openEditUdhaarModal._v49Wrapped = true;
     }
-    if (typeof window.handleEditUdhaarSubmit === "function" && !window.handleEditUdhaarSubmit._v48Wrapped) {
+    if (typeof window.handleEditUdhaarSubmit === "function" && !window.handleEditUdhaarSubmit._v49Wrapped) {
       var origEditSub = window.handleEditUdhaarSubmit;
       window.handleEditUdhaarSubmit = function(ev) {
         var idVal = (document.getElementById("editUdhaarId") || {}).value || "";
         var partyVal = (document.getElementById("editUdhaarParty") || {}).value || "";
         var phVal = ((document.getElementById("editUdhaarPhone") || {}).value || "").replace(/[^0-9]/g, "").slice(-10);
-        if (partyVal && phVal.length === 10) savePartyPhone48(partyVal, phVal);
+        if (partyVal && phVal.length === 10) savePartyPhone49(partyVal, phVal);
         var r = origEditSub.apply(this, arguments);
         if (idVal && phVal.length === 10 && typeof readUdhaarList === "function" && typeof writeUdhaarList === "function") {
           var list = readUdhaarList();
@@ -5920,21 +6094,30 @@
         }
         return r;
       };
-      window.handleEditUdhaarSubmit._v48Wrapped = true;
+      window.handleEditUdhaarSubmit._v49Wrapped = true;
     }
   }
 
-  window.addEventListener("online", updateSyncStatusBadge48);
-  window.addEventListener("offline", updateSyncStatusBadge48);
+  // Intercept Print button clicks cleanly so print never blanks the screen
+  document.addEventListener("click", function(ev) {
+    var pBtn = ev.target && ev.target.closest ? ev.target.closest("button[onclick*='print'], #printBtn, #cbV47PrintUdhaarBtn") : null;
+    if (!pBtn) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    window.cbV49SafePrint();
+  }, true);
+
+  window.addEventListener("online", updateSyncStatusBadge49);
+  window.addEventListener("offline", updateSyncStatusBadge49);
 
   document.addEventListener("DOMContentLoaded", function() {
-    hookRenderers48();
-    scheduleSmoothUI48();
+    hookRenderers49();
+    scheduleSmoothUI49();
   });
 
   window.addEventListener("load", function() {
-    hookRenderers48();
-    scheduleSmoothUI48();
+    hookRenderers49();
+    scheduleSmoothUI49();
   });
 })();
 </script>
