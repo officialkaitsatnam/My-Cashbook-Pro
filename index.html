@@ -821,7 +821,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v46.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v47.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -2785,7 +2785,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v46.0.0";
+  var APP_VERSION_STR = "v47.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3440,7 +3440,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v46.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v47.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3635,7 +3635,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v46.0.0",
+    label: "APK v47.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4577,7 +4577,7 @@
 (function() {
   window.CB_LOCKED_BASELINE = Object.freeze({
     baseVersion: "v38.0.0",
-    currentVersion: "v46.0.0",
+    currentVersion: "v47.0.0",
     status: "LOCKED_SAFE"
   });
 
@@ -4972,7 +4972,7 @@
 </script>
 
 
-<style id="cb-v46-smooth-udh">
+<style id="cb-v47-smooth-udh">
   /* Hardware-accelerated smooth transitions for APK & mobile */
   #udhaarSection .ledger-card,
   #statementSection .ledger-card,
@@ -4990,64 +4990,63 @@
     filter: brightness(1.06);
     transform: translateY(-1px);
   }
-  .cb-v45-summary-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 10px;
-  }
-  .cb-v45-party-card {
-    background: linear-gradient(155deg, #ffffff 0%, #f4f8ff 100%);
+
+  /* Compact Smart Search, Filter & Print Toolbar for Udhaar Khata */
+  .cb-v47-toolbar {
+    background: linear-gradient(155deg, #ffffff 0%, #f8fbff 100%);
     border: 1px solid #dbeafe;
-    border-left: 4px solid #0b49b8;
-    border-radius: 14px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
   }
-  .cb-v45-party-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 18px rgba(11, 73, 184, 0.1);
-  }
-  .cb-v45-party-card.is-dena {
-    border-left-color: #dc2626;
-    background: linear-gradient(155deg, #ffffff 0%, #fff5f5 100%);
-    border-color: #fee2e2;
-  }
-  body.dark-mode .cb-v45-party-card {
+  body.dark-mode .cb-v47-toolbar {
     background: #132036;
     border-color: #263856;
     color: #f8fafc;
   }
-  .cb-v45-party-name {
-    font-weight: 800;
-    font-size: 13px;
-    line-height: 1.25;
-  }
-  .cb-v45-party-amt {
-    font-weight: 800;
-    font-size: 14px;
-    margin-top: 2px;
-  }
-  .cb-v45-wa-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: none;
-    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
-    color: #fff;
-    display: inline-flex;
+  .cb-v47-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
     align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    flex-shrink: 0;
-    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
-    cursor: pointer;
   }
-  .cb-v45-wa-btn:hover { filter: brightness(1.06); }
+  .cb-v47-chip {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .cb-v47-chip:hover {
+    border-color: #0b49b8;
+    color: #0b49b8;
+  }
+  .cb-v47-chip.active {
+    background: linear-gradient(135deg, #062873 0%, #0b49b8 100%);
+    color: #ffffff;
+    border-color: #0b49b8;
+    box-shadow: 0 2px 8px rgba(11, 73, 184, 0.22);
+  }
+  .cb-v47-chip.active-green {
+    background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+    color: #ffffff;
+    border-color: #16a34a;
+  }
+  .cb-v47-chip.active-red {
+    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
+    color: #ffffff;
+    border-color: #dc2626;
+  }
+  body.dark-mode .cb-v47-chip:not(.active):not(.active-green):not(.active-red) {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
 
   /* Professional Statement Return Button ("Move to Udhaar") */
   .cb-v45-return-btn {
@@ -5079,7 +5078,7 @@
   }
 </style>
 
-<!-- Professional Popup Modal for Adding Udhaar Entry -->
+<!-- Professional Popup Modal for Adding Udhaar Entry (with Party Autocomplete) -->
 <div class="modal fade" id="cbV44AddUdhaarModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
@@ -5096,7 +5095,8 @@
             <label class="form-label small fw-bold text-uppercase text-muted mb-1">Party / Customer Name *</label>
             <div class="input-group">
               <span class="input-group-text bg-light"><i class="fa-solid fa-user text-primary"></i></span>
-              <input type="text" id="cbV44PopParty" class="form-control fw-semibold" placeholder="e.g. Baldev Singh / ग्राहक" required>
+              <input type="text" id="cbV44PopParty" list="cbV47PartySuggestions" class="form-control fw-semibold" placeholder="Type or select existing party..." autocomplete="off" required>
+              <datalist id="cbV47PartySuggestions"></datalist>
             </div>
           </div>
           <div class="row g-3 mb-3">
@@ -5135,35 +5135,36 @@
   </div>
 </div>
 
-<script id="cb-v46-udhaar-smooth">
+<script id="cb-v47-udhaar-smooth">
 (function() {
-  var V46_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
+  var V47_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
   var busyActionIds = {};
   var rafScheduled = false;
+  var currentUdhaarFilter = "ALL"; // ALL | LENA | DENA | HIGH
 
-  function getArchivedUdhaar46() {
+  function getArchivedUdhaar47() {
     try {
-      var raw = localStorage.getItem(V46_ARCHIVED_KEY);
+      var raw = localStorage.getItem(V47_ARCHIVED_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
 
-  function saveArchivedUdhaar46(arr) {
+  function saveArchivedUdhaar47(arr) {
     try {
-      localStorage.setItem(V46_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+      localStorage.setItem(V47_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
     } catch (e) {}
   }
 
-  function upsertArchivedUdhaar46(item) {
+  function upsertArchivedUdhaar47(item) {
     if (!item || !item.id) return;
-    var list = getArchivedUdhaar46().filter(function(x) { return String(x.id) !== String(item.id); });
+    var list = getArchivedUdhaar47().filter(function(x) { return String(x.id) !== String(item.id); });
     list.unshift(item);
-    saveArchivedUdhaar46(list);
+    saveArchivedUdhaar47(list);
   }
 
-  function popArchivedUdhaar46(id) {
-    var list = getArchivedUdhaar46();
+  function popArchivedUdhaar47(id) {
+    var list = getArchivedUdhaar47();
     var found = null;
     var rest = [];
     for (var i = 0; i < list.length; i++) {
@@ -5173,22 +5174,179 @@
         rest.push(list[i]);
       }
     }
-    saveArchivedUdhaar46(rest);
+    saveArchivedUdhaar47(rest);
     return found;
   }
 
-  function scheduleSmoothUI46() {
+  function refreshPartyAutocomplete47() {
+    var dl = document.getElementById("cbV47PartySuggestions");
+    if (!dl) return;
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var seen = {};
+    var opts = [];
+    list.forEach(function(r) {
+      var p = String(r && r.party ? r.party : "").trim();
+      var key = p.toLowerCase();
+      if (p && !seen[key]) {
+        seen[key] = true;
+        opts.push('<option value="' + p.replace(/"/g, "&quot;") + '"></option>');
+      }
+    });
+    dl.innerHTML = opts.join("");
+  }
+
+  function ensureUdhaarQuickToolbar47() {
+    var udhSec = document.getElementById("udhaarSection");
+    var tbody = document.getElementById("udhaarTableBody");
+    if (!udhSec || !tbody) return;
+
+    // Remove legacy v44/v45/v46 Open Party summary box if present
+    var legacyBox = document.getElementById("cbV44PartySummaryBox");
+    if (legacyBox && legacyBox.parentNode) {
+      legacyBox.parentNode.removeChild(legacyBox);
+    }
+
+    var ledgerCard = tbody.closest(".ledger-card");
+    if (!ledgerCard || !ledgerCard.parentNode) return;
+
+    var bar = document.getElementById("cbV47UdhaarToolbar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "cbV47UdhaarToolbar";
+      bar.className = "cb-v47-toolbar no-print";
+      bar.innerHTML =
+        '<div class="row g-2 align-items-center">' +
+          '<div class="col-12 col-md-4">' +
+            '<div class="input-group input-group-sm">' +
+              '<span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-primary"></i></span>' +
+              '<input type="search" id="cbV47UdhaarSearchInput" class="form-control border-start-0" placeholder="Search party, note or amount...">' +
+              '<button type="button" id="cbV47ClearSearchBtn" class="btn btn-outline-secondary d-none" title="Clear"><i class="fa-solid fa-xmark"></i></button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-12 col-md-5">' +
+            '<div class="cb-v47-chip-group">' +
+              '<button type="button" class="cb-v47-chip active" data-filter="ALL">All</button>' +
+              '<button type="button" class="cb-v47-chip" data-filter="LENA">Lena (+)</button>' +
+              '<button type="button" class="cb-v47-chip" data-filter="DENA">Dena (-)</button>' +
+              '<button type="button" class="cb-v47-chip" data-filter="HIGH">₹1,000+</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="col-12 col-md-3 d-flex align-items-center justify-content-md-end justify-content-between gap-2">' +
+            '<span id="cbV47FilterTotalBadge" class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1">Showing: ₹0</span>' +
+            '<button type="button" id="cbV47PrintUdhaarBtn" class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-semibold" title="Print / Save Udhaar Khata PDF">' +
+              '<i class="fa-solid fa-print me-1"></i> Print' +
+            '</button>' +
+          '</div>' +
+        '</div>';
+      ledgerCard.parentNode.insertBefore(bar, ledgerCard);
+
+      var searchInp = document.getElementById("cbV47UdhaarSearchInput");
+      var clearBtn = document.getElementById("cbV47ClearSearchBtn");
+      if (searchInp) {
+        searchInp.addEventListener("input", function() {
+          if (clearBtn) clearBtn.classList.toggle("d-none", !searchInp.value);
+          applyUdhaarFilterAndSort47();
+        });
+      }
+      if (clearBtn && searchInp) {
+        clearBtn.addEventListener("click", function() {
+          searchInp.value = "";
+          clearBtn.classList.add("d-none");
+          applyUdhaarFilterAndSort47();
+        });
+      }
+      bar.querySelectorAll(".cb-v47-chip").forEach(function(chip) {
+        chip.addEventListener("click", function() {
+          currentUdhaarFilter = chip.getAttribute("data-filter") || "ALL";
+          bar.querySelectorAll(".cb-v47-chip").forEach(function(c) {
+            c.classList.remove("active", "active-green", "active-red");
+          });
+          if (currentUdhaarFilter === "LENA") chip.classList.add("active-green");
+          else if (currentUdhaarFilter === "DENA") chip.classList.add("active-red");
+          else chip.classList.add("active");
+          applyUdhaarFilterAndSort47();
+        });
+      });
+      var printBtn = document.getElementById("cbV47PrintUdhaarBtn");
+      if (printBtn) {
+        printBtn.addEventListener("click", function() {
+          window.print();
+        });
+      }
+    }
+  }
+
+  function applyUdhaarFilterAndSort47() {
+    var tbody = document.getElementById("udhaarTableBody");
+    if (!tbody) return;
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
+    if (!rows.length) return;
+    var hasData = rows.some(function(r) { return r.querySelectorAll("td").length >= 7; });
+    if (!hasData) return;
+
+    var pending = [];
+    var settled = [];
+    rows.forEach(function(tr) {
+      var txt = (tr.innerText || "").toUpperCase();
+      if (txt.indexOf("SETTLED") !== -1) settled.push(tr);
+      else pending.push(tr);
+    });
+
+    var searchInp = document.getElementById("cbV47UdhaarSearchInput");
+    var q = searchInp ? searchInp.value.trim().toLowerCase() : "";
+
+    var ordered = pending.concat(settled);
+    var visibleCount = 0;
+    var visibleNet = 0;
+
+    ordered.forEach(function(tr) {
+      if (tbody.lastElementChild !== tr) {
+        tbody.appendChild(tr);
+      }
+      var tds = tr.querySelectorAll("td");
+      var partyTxt = tds[2] ? (tds[2].innerText || "").toLowerCase() : "";
+      var noteTxt = tds[3] ? (tds[3].innerText || "").toLowerCase() : "";
+      var amtRaw = tds[4] ? (tds[4].innerText || "").replace(/[^0-9.]/g, "") : "0";
+      var amtVal = parseFloat(amtRaw) || 0;
+      var typeTxt = tds[5] ? (tds[5].innerText || "").toUpperCase() : "";
+      var isDena = typeTxt.indexOf("DENA") !== -1;
+
+      var matchesSearch = !q || partyTxt.indexOf(q) !== -1 || noteTxt.indexOf(q) !== -1 || amtRaw.indexOf(q) !== -1;
+      var matchesChip = true;
+      if (currentUdhaarFilter === "LENA") matchesChip = !isDena;
+      else if (currentUdhaarFilter === "DENA") matchesChip = isDena;
+      else if (currentUdhaarFilter === "HIGH") matchesChip = amtVal >= 1000;
+
+      if (matchesSearch && matchesChip) {
+        tr.style.display = "";
+        visibleCount++;
+        visibleNet += isDena ? -amtVal : amtVal;
+        if (tds[0]) tds[0].textContent = String(visibleCount);
+      } else {
+        tr.style.display = "none";
+      }
+    });
+
+    var totalBadge = document.getElementById("cbV47FilterTotalBadge");
+    if (totalBadge) {
+      var sign = visibleNet < 0 ? "-" : "";
+      totalBadge.textContent = visibleCount + " • " + sign + "₹" + Math.abs(visibleNet).toLocaleString("en-IN");
+    }
+  }
+
+  function scheduleSmoothUI47() {
     if (rafScheduled) return;
     rafScheduled = true;
     requestAnimationFrame(function() {
       rafScheduled = false;
-      sortUdhaarRowsPendingFirst46();
-      renderUniqueOpenPartySummary46();
-      decorateStatementReturnButtons46();
+      ensureUdhaarQuickToolbar47();
+      applyUdhaarFilterAndSort47();
+      decorateStatementReturnButtons47();
     });
   }
 
   window.cbV44OpenAddUdhaarPopup = function() {
+    refreshPartyAutocomplete47();
     var dtEl = document.getElementById("cbV44PopDateTime");
     if (dtEl && typeof getNowIsoLocal === "function") {
       dtEl.value = getNowIsoLocal();
@@ -5254,7 +5412,7 @@
 
     requestAnimationFrame(function() {
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI46();
+      scheduleSmoothUI47();
       if (sBtn) {
         sBtn.disabled = false;
         sBtn.innerHTML = "<i class='fa-solid fa-circle-check me-1'></i> Save Entry";
@@ -5268,119 +5426,6 @@
       });
     }
   };
-
-  function sortUdhaarRowsPendingFirst46() {
-    var tbody = document.getElementById("udhaarTableBody");
-    if (!tbody) return;
-    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
-    if (rows.length <= 1) return;
-    var hasData = rows.some(function(r) { return r.querySelectorAll("td").length >= 7; });
-    if (!hasData) return;
-
-    var pending = [];
-    var settled = [];
-    rows.forEach(function(tr) {
-      var txt = (tr.innerText || "").toUpperCase();
-      if (txt.indexOf("SETTLED") !== -1) settled.push(tr);
-      else pending.push(tr);
-    });
-
-    var ordered = pending.concat(settled);
-    ordered.forEach(function(tr, idx) {
-      if (tbody.children[idx] !== tr) {
-        tbody.appendChild(tr);
-      }
-      var firstTd = tr.querySelector("td");
-      if (firstTd && /^\d+$/.test((firstTd.textContent || "").trim())) {
-        var nextNum = String(idx + 1);
-        if (firstTd.textContent !== nextNum) {
-          firstTd.textContent = nextNum;
-        }
-      }
-    });
-  }
-
-  function renderUniqueOpenPartySummary46() {
-    var udhSec = document.getElementById("udhaarSection");
-    var tbody = document.getElementById("udhaarTableBody");
-    if (!udhSec || !tbody) return;
-
-    var ledgerCard = tbody.closest(".ledger-card");
-    if (!ledgerCard || !ledgerCard.parentNode) return;
-
-    var box = document.getElementById("cbV44PartySummaryBox");
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "cbV44PartySummaryBox";
-      box.className = "card border-0 shadow-sm rounded-4 mb-3 no-print";
-      ledgerCard.parentNode.insertBefore(box, ledgerCard);
-    }
-
-    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
-    var partyMap = {};
-    list.forEach(function(r) {
-      if (!r || r.settled) return;
-      var p = String(r.party || "").trim();
-      if (!p) return;
-      if (!partyMap[p]) {
-        partyMap[p] = { party: p, lena: 0, dena: 0, note: r.note || "" };
-      }
-      var amt = Number(r.amount) || 0;
-      if (r.type === "DENA") partyMap[p].dena += amt;
-      else partyMap[p].lena += amt;
-      if (r.note && !partyMap[p].note) partyMap[p].note = r.note;
-    });
-
-    var openParties = [];
-    Object.keys(partyMap).forEach(function(k) {
-      var item = partyMap[k];
-      var net = item.lena - item.dena;
-      if (Math.abs(net) > 0.001) {
-        item.net = net;
-        openParties.push(item);
-      }
-    });
-
-    if (!openParties.length) {
-      box.innerHTML =
-        '<div class="card-body py-2 px-3 d-flex align-items-center justify-content-between">' +
-          '<span class="small fw-bold text-success"><i class="fa-solid fa-circle-check me-1"></i>All Party Udhaar Accounts Cleared — No Pending Balance</span>' +
-          '<span class="badge bg-success-subtle text-success rounded-pill">0 Open</span>' +
-        '</div>';
-      return;
-    }
-
-    var cardsHtml = openParties.map(function(p) {
-      var isDena = p.net < 0;
-      var absAmt = Math.abs(p.net);
-      var statusLabel = isDena ? "Dena Hai (-)" : "Lena Hai (+)";
-      var amtColor = isDena ? "text-danger" : "text-success";
-      var safeParty = String(p.party).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-      var safeNote = String(p.note || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-      return (
-        '<div class="cb-v45-party-card ' + (isDena ? "is-dena" : "") + '">' +
-          '<div class="min-w-0">' +
-            '<div class="cb-v45-party-name text-truncate">' + (typeof escHtml === "function" ? escHtml(p.party) : p.party) + '</div>' +
-            '<div class="small text-muted">' + statusLabel + '</div>' +
-            '<div class="cb-v45-party-amt ' + amtColor + '">₹' + absAmt.toLocaleString("en-IN") + '</div>' +
-          '</div>' +
-          '<button type="button" class="cb-v45-wa-btn" title="Send WhatsApp Reminder" ' +
-            'onclick="window.cbShareUdhaarWhatsApp39(\'' + safeParty + '\',' + p.lena + ',' + p.dena + ',\'' + safeNote + '\')">' +
-            '<i class="fa-brands fa-whatsapp"></i>' +
-          '</button>' +
-        '</div>'
-      );
-    }).join("");
-
-    box.innerHTML =
-      '<div class="card-body py-2 px-3">' +
-        '<div class="d-flex align-items-center justify-content-between mb-2">' +
-          '<span class="small fw-bold text-primary"><i class="fa-solid fa-address-book me-1"></i>Open Party Udhaar &amp; WhatsApp Reminder (' + openParties.length + ' Active)</span>' +
-          '<span class="badge bg-primary-subtle text-primary rounded-pill">Settled Auto-Removed</span>' +
-        '</div>' +
-        '<div class="cb-v45-summary-grid">' + cardsHtml + '</div>' +
-      '</div>';
-  }
 
   // Smooth Settle handler: removes from Udhaar Khata & adds to Main Statement
   document.addEventListener("click", function(ev) {
@@ -5417,7 +5462,7 @@
       settled: true,
       settledDate: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN")
     });
-    upsertArchivedUdhaar46(archivedCopy);
+    upsertArchivedUdhaar47(archivedCopy);
 
     var remaining = list.filter(function(x) { return String(x.id) !== String(udhId); });
     if (typeof writeUdhaarList === "function") writeUdhaarList(remaining);
@@ -5449,7 +5494,7 @@
 
     requestAnimationFrame(function() {
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI46();
+      scheduleSmoothUI47();
       if (typeof showAlert === "function") showAlert(target.party + " settled & moved to Main Statement!");
     });
 
@@ -5482,7 +5527,7 @@
       btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Moving...';
     }
 
-    var archived = popArchivedUdhaar46(udhId);
+    var archived = popArchivedUdhaar47(udhId);
     var restoredItem = archived ? Object.assign({}, archived, { settled: false, settledDate: "" }) : null;
 
     if (!restoredItem && ev && ev.target) {
@@ -5540,12 +5585,12 @@
         switchView("UDHAAR", "navUdhaarBtn");
       }
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI46();
+      scheduleSmoothUI47();
       if (typeof showAlert === "function") showAlert("Moved back to Udhaar Khata!");
     });
   };
 
-  function decorateStatementReturnButtons46() {
+  function decorateStatementReturnButtons47() {
     var stBody = document.getElementById("statementTableBody") || document.querySelector("#statementSection tbody");
     if (!stBody) return;
     var rows = stBody.querySelectorAll("tr");
@@ -5574,36 +5619,35 @@
     });
   }
 
-  // Wrap renderUdhaarKhata and renderStatement directly for instant, zero-lag updates without heavy DOM observers
-  function hookRenderers46() {
-    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v46Wrapped) {
+  function hookRenderers47() {
+    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v47Wrapped) {
       var origUdh = window.renderUdhaarKhata;
       window.renderUdhaarKhata = function() {
         var r = origUdh.apply(this, arguments);
-        scheduleSmoothUI46();
+        scheduleSmoothUI47();
         return r;
       };
-      window.renderUdhaarKhata._v46Wrapped = true;
+      window.renderUdhaarKhata._v47Wrapped = true;
     }
-    if (typeof window.renderStatement === "function" && !window.renderStatement._v46Wrapped) {
+    if (typeof window.renderStatement === "function" && !window.renderStatement._v47Wrapped) {
       var origStmt = window.renderStatement;
       window.renderStatement = function() {
         var r = origStmt.apply(this, arguments);
-        decorateStatementReturnButtons46();
+        decorateStatementReturnButtons47();
         return r;
       };
-      window.renderStatement._v46Wrapped = true;
+      window.renderStatement._v47Wrapped = true;
     }
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    hookRenderers46();
-    scheduleSmoothUI46();
+    hookRenderers47();
+    scheduleSmoothUI47();
   });
 
   window.addEventListener("load", function() {
-    hookRenderers46();
-    scheduleSmoothUI46();
+    hookRenderers47();
+    scheduleSmoothUI47();
   });
 })();
 </script>
