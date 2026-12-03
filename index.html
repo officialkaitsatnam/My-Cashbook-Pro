@@ -433,19 +433,23 @@
         </div>
 
         <div class="ledger-card mb-3 no-print">
-          <div class="ledger-top-bar">
-            <div class="d-flex align-items-center gap-2 fw-bold fs-5"><i class="fa-solid fa-book-open"></i><span>Add Udhaar Entry — Udhaar Khata</span></div>
-            <button type="button" class="btn btn-sm btn-light text-primary fw-bold rounded-pill px-3" onclick="syncUdhaarFromCloud(true)"><i class="fa-solid fa-arrows-rotate me-1"></i> Sync Sheet</button>
+          <div class="ledger-top-bar flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2 fw-bold fs-5">
+              <i class="fa-solid fa-book-open"></i>
+              <span>Udhaar Khata — Party Ledger</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="cbV44OpenPopupBtn" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 shadow-sm" onclick="window.cbV44OpenAddUdhaarPopup()">
+                <i class="fa-solid fa-plus me-1"></i> Add Udhaar Entry
+              </button>
+              <button type="button" class="btn btn-sm btn-light text-primary fw-bold rounded-pill px-3" onclick="syncUdhaarFromCloud(true)">
+                <i class="fa-solid fa-arrows-rotate me-1"></i> Sync Sheet
+              </button>
+            </div>
           </div>
-          <div class="ledger-body-pad">
-            <form onsubmit="handleAddUdhaarEntry(event)" class="row g-2 align-items-end">
-              <div class="col-12 col-md-3"><label class="form-label small fw-bold mb-1">Party Name</label><input type="text" id="udhaarPartyInput" class="form-control" placeholder="e.g. Dharmpal / ग्राहक" required></div>
-              <div class="col-6 col-md-2"><label class="form-label small fw-bold mb-1">Type</label><select id="udhaarTypeInput" class="form-select"><option value="LENA">Lena Hai / Given (+)</option><option value="DENA">Dena Hai / Taken (-)</option></select></div>
-              <div class="col-6 col-md-2"><label class="form-label small fw-bold mb-1">Amount (₹)</label><input type="number" step="0.01" min="0.01" id="udhaarAmountInput" class="form-control fw-bold" placeholder="0.00" required></div>
-              <div class="col-12 col-md-3"><div class="d-flex justify-content-between align-items-center mb-1"><label class="form-label small fw-bold m-0">Date &amp; Time</label><button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-bold" style="font-size:11px;" onclick="resetUdhaarDateTimeDefault()">Now</button></div><input type="datetime-local" id="udhaarDateTimeInput" class="form-control" required></div>
-              <div class="col-12 col-md-10"><label class="form-label small fw-bold mb-1">Note (Hindi / English)</label><input type="text" id="udhaarNoteInput" class="form-control" placeholder="e.g. Fasal / सामान" required></div>
-              <div class="col-12 col-md-2"><button type="submit" id="udhaarSaveBtn" class="btn btn-primary w-100 fw-bold rounded-pill py-2"><i class="fa-solid fa-plus me-1"></i> Add Entry</button></div>
-            </form>
+          <div class="px-3 py-2 bg-light border-top d-flex flex-wrap align-items-center justify-content-between gap-2 small text-muted">
+            <span><i class="fa-solid fa-circle-info text-primary me-1"></i>Tap <strong>Add Udhaar Entry</strong> to record a new Lena/Dena entry via popup, or tap the <strong>WhatsApp</strong> icon in Action to send a reminder.</span>
+            <span class="badge bg-primary-subtle text-primary rounded-pill">Jan Sewa Kender, Guldehra</span>
           </div>
         </div>
 
@@ -817,7 +821,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v44.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v46.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -1742,7 +1746,8 @@
           "<td class='text-center'><span class='badge " + (r.type === "LENA" ? "bg-success" : "bg-danger") + "'>" + (r.type === "LENA" ? "LENA (+)" : "DENA (-)") + "</span></td>" +
           "<td class='text-center'><span class='badge " + (r.settled ? "bg-secondary" : "bg-warning text-dark") + "'>" + (r.settled ? "Settled" : "Open") + "</span></td>" +
           "<td class='small'>" + escHtml(r.settled ? (r.settledDate || "-") : "-") + "</td>" +
-          "<td class='text-center no-print'>" +
+          "<td class='text-center no-print text-nowrap'>" +
+            "<button type='button' class='btn btn-sm btn-success me-1 cb-v46-row-wa-btn' onclick='window.cbShareUdhaarWhatsApp39(\"" + escAttr(r.party) + "\"," + (r.type === "DENA" ? 0 : (Number(r.amount) || 0)) + "," + (r.type === "DENA" ? (Number(r.amount) || 0) : 0) + ",\"" + escAttr(r.note || "") + "\")' title='Send WhatsApp Reminder'><i class='fa-brands fa-whatsapp'></i></button>" +
             "<button type='button' class='btn btn-sm btn-outline-primary me-1' onclick='openEditUdhaarModal(\"" + escAttr(r.id) + "\")' title='Edit'><i class='fa-solid fa-pen'></i></button>" +
             "<button type='button' class='btn btn-sm btn-outline-success me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='Settle / Re-open'><i class='fa-solid fa-check'></i></button>" +
             "<button type='button' class='btn btn-sm btn-outline-danger' onclick='deleteUdhaarEntry(\"" + escAttr(r.id) + "\")' title='Delete'><i class='fa-solid fa-trash'></i></button>" +
@@ -2780,7 +2785,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v44.0.0";
+  var APP_VERSION_STR = "v46.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3435,7 +3440,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v44.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v46.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3630,7 +3635,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v44.0.0",
+    label: "APK v46.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4572,7 +4577,7 @@
 (function() {
   window.CB_LOCKED_BASELINE = Object.freeze({
     baseVersion: "v38.0.0",
-    currentVersion: "v44.0.0",
+    currentVersion: "v46.0.0",
     status: "LOCKED_SAFE"
   });
 
@@ -4967,13 +4972,30 @@
 </script>
 
 
-<style id="cb-v44-udh-styles">
-  .cb-v44-summary-grid {
+<style id="cb-v46-smooth-udh">
+  /* Hardware-accelerated smooth transitions for APK & mobile */
+  #udhaarSection .ledger-card,
+  #statementSection .ledger-card,
+  .modal.fade .modal-dialog {
+    will-change: transform, opacity;
+  }
+  .cb-v46-row-wa-btn {
+    background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%) !important;
+    border: none !important;
+    color: #fff !important;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+  .cb-v46-row-wa-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .cb-v45-summary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 10px;
   }
-  .cb-v44-party-card {
+  .cb-v45-party-card {
     background: linear-gradient(155deg, #ffffff 0%, #f4f8ff 100%);
     border: 1px solid #dbeafe;
     border-left: 4px solid #0b49b8;
@@ -4986,31 +5008,31 @@
     box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     transition: transform 0.14s ease, box-shadow 0.14s ease;
   }
-  .cb-v44-party-card:hover {
+  .cb-v45-party-card:hover {
     transform: translateY(-1px);
     box-shadow: 0 8px 18px rgba(11, 73, 184, 0.1);
   }
-  .cb-v44-party-card.is-dena {
+  .cb-v45-party-card.is-dena {
     border-left-color: #dc2626;
     background: linear-gradient(155deg, #ffffff 0%, #fff5f5 100%);
     border-color: #fee2e2;
   }
-  body.dark-mode .cb-v44-party-card {
+  body.dark-mode .cb-v45-party-card {
     background: #132036;
     border-color: #263856;
     color: #f8fafc;
   }
-  .cb-v44-party-name {
+  .cb-v45-party-name {
     font-weight: 800;
     font-size: 13px;
     line-height: 1.25;
   }
-  .cb-v44-party-amt {
+  .cb-v45-party-amt {
     font-weight: 800;
     font-size: 14px;
     margin-top: 2px;
   }
-  .cb-v44-wa-btn {
+  .cb-v45-wa-btn {
     width: 34px;
     height: 34px;
     border-radius: 10px;
@@ -5025,49 +5047,87 @@
     box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
     cursor: pointer;
   }
-  .cb-v44-wa-btn:hover { filter: brightness(1.06); }
+  .cb-v45-wa-btn:hover { filter: brightness(1.06); }
+
+  /* Professional Statement Return Button ("Move to Udhaar") */
+  .cb-v45-return-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid #bfdbfe;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    color: #0b49b8;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(11, 73, 184, 0.08);
+    transition: all 0.14s ease;
+  }
+  .cb-v45-return-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #0b49b8 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-color: #0b49b8;
+    transform: translateY(-1px);
+  }
+  .cb-v45-return-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
 </style>
 
-<!-- Popup Modal for Adding Udhaar Entry -->
+<!-- Professional Popup Modal for Adding Udhaar Entry -->
 <div class="modal fade" id="cbV44AddUdhaarModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-4 border-0 shadow-lg">
-      <div class="modal-header border-0 pb-2" style="background:linear-gradient(110deg,#062873 0%,#0b49b8 100%);color:#fff;border-top-left-radius:1rem;border-top-right-radius:1rem;">
-        <h5 class="modal-title fw-bold"><i class="fa-solid fa-book-medical me-2"></i>Add Udhaar Entry (Popup)</h5>
+    <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+      <div class="modal-header border-0 py-3 px-4" style="background:linear-gradient(115deg,#062873 0%,#0b49b8 60%,#1d4ed8 100%);color:#fff;">
+        <div>
+          <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-book-medical me-2"></i>New Udhaar Entry</h5>
+          <div class="small opacity-75">Jan Sewa Kender, Guldehra • Udhaar Khata</div>
+        </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form id="cbV44PopupUdhaarForm" onsubmit="window.cbV44SubmitPopupUdhaar(event)">
-        <div class="modal-body p-3">
-          <div class="mb-2">
-            <label class="form-label small fw-bold mb-1">Party Name *</label>
-            <input type="text" id="cbV44PopParty" class="form-control" placeholder="e.g. Baldev Singh / ग्राहक" required>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-uppercase text-muted mb-1">Party / Customer Name *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light"><i class="fa-solid fa-user text-primary"></i></span>
+              <input type="text" id="cbV44PopParty" class="form-control fw-semibold" placeholder="e.g. Baldev Singh / ग्राहक" required>
+            </div>
           </div>
-          <div class="row g-2 mb-2">
+          <div class="row g-3 mb-3">
             <div class="col-6">
-              <label class="form-label small fw-bold mb-1">Type *</label>
-              <select id="cbV44PopType" class="form-select">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Transaction Type *</label>
+              <select id="cbV44PopType" class="form-select fw-semibold">
                 <option value="LENA">Lena Hai / Given (+)</option>
                 <option value="DENA">Dena Hai / Taken (-)</option>
               </select>
             </div>
             <div class="col-6">
-              <label class="form-label small fw-bold mb-1">Amount (₹) *</label>
-              <input type="number" step="0.01" min="0.01" id="cbV44PopAmount" class="form-control fw-bold" placeholder="0.00" required>
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Amount (₹) *</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light fw-bold text-success">₹</span>
+                <input type="number" step="0.01" min="0.01" id="cbV44PopAmount" class="form-control fw-bold" placeholder="0.00" required>
+              </div>
             </div>
           </div>
-          <div class="mb-2">
-            <label class="form-label small fw-bold mb-1">Date &amp; Time</label>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-uppercase text-muted mb-1">Date &amp; Time</label>
             <input type="datetime-local" id="cbV44PopDateTime" class="form-control">
           </div>
           <div class="mb-1">
-            <label class="form-label small fw-bold mb-1">Note / Details</label>
-            <input type="text" id="cbV44PopNote" class="form-control" placeholder="Item / reason / reference">
+            <label class="form-label small fw-bold text-uppercase text-muted mb-1">Note / Work Details</label>
+            <input type="text" id="cbV44PopNote" class="form-control" placeholder="Service / item / bill reference">
           </div>
         </div>
-        <div class="modal-footer border-0 pt-0 px-3 pb-3">
-          <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4">
-            <i class="fa-solid fa-check me-1"></i> Save Udhaar Entry
+        <div class="modal-footer bg-light border-0 py-3 px-4">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="cbV44PopSubmitBtn" class="btn btn-primary fw-bold rounded-pill px-4 shadow-sm">
+            <i class="fa-solid fa-circle-check me-1"></i> Save Entry
           </button>
         </div>
       </form>
@@ -5075,33 +5135,35 @@
   </div>
 </div>
 
-<script id="cb-v44-udhaar-workflow">
+<script id="cb-v46-udhaar-smooth">
 (function() {
-  var V44_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
+  var V46_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
+  var busyActionIds = {};
+  var rafScheduled = false;
 
-  function getArchivedUdhaar44() {
+  function getArchivedUdhaar46() {
     try {
-      var raw = localStorage.getItem(V44_ARCHIVED_KEY);
+      var raw = localStorage.getItem(V46_ARCHIVED_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
 
-  function saveArchivedUdhaar44(arr) {
+  function saveArchivedUdhaar46(arr) {
     try {
-      localStorage.setItem(V44_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+      localStorage.setItem(V46_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
     } catch (e) {}
   }
 
-  function upsertArchivedUdhaar44(item) {
+  function upsertArchivedUdhaar46(item) {
     if (!item || !item.id) return;
-    var list = getArchivedUdhaar44().filter(function(x) { return String(x.id) !== String(item.id); });
+    var list = getArchivedUdhaar46().filter(function(x) { return String(x.id) !== String(item.id); });
     list.unshift(item);
-    saveArchivedUdhaar44(list);
+    saveArchivedUdhaar46(list);
   }
 
-  function popArchivedUdhaar44(id) {
-    var list = getArchivedUdhaar44();
+  function popArchivedUdhaar46(id) {
+    var list = getArchivedUdhaar46();
     var found = null;
     var rest = [];
     for (var i = 0; i < list.length; i++) {
@@ -5111,11 +5173,21 @@
         rest.push(list[i]);
       }
     }
-    saveArchivedUdhaar44(rest);
+    saveArchivedUdhaar46(rest);
     return found;
   }
 
-  // Open Add Udhaar Popup Modal
+  function scheduleSmoothUI46() {
+    if (rafScheduled) return;
+    rafScheduled = true;
+    requestAnimationFrame(function() {
+      rafScheduled = false;
+      sortUdhaarRowsPendingFirst46();
+      renderUniqueOpenPartySummary46();
+      decorateStatementReturnButtons46();
+    });
+  }
+
   window.cbV44OpenAddUdhaarPopup = function() {
     var dtEl = document.getElementById("cbV44PopDateTime");
     if (dtEl && typeof getNowIsoLocal === "function") {
@@ -5129,13 +5201,11 @@
     if (nEl) nEl.value = "";
     var modalEl = document.getElementById("cbV44AddUdhaarModal");
     if (modalEl && typeof bootstrap !== "undefined") {
-      var inst = bootstrap.Modal.getOrCreateInstance(modalEl);
-      inst.show();
-      setTimeout(function() { if (pEl) pEl.focus(); }, 180);
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      setTimeout(function() { if (pEl) pEl.focus(); }, 160);
     }
   };
 
-  // Submit entry from Popup Modal using exact v38/v43 Udhaar save flow
   window.cbV44SubmitPopupUdhaar = function(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     var pEl = document.getElementById("cbV44PopParty");
@@ -5143,10 +5213,16 @@
     var aEl = document.getElementById("cbV44PopAmount");
     var dtEl = document.getElementById("cbV44PopDateTime");
     var nEl = document.getElementById("cbV44PopNote");
+    var sBtn = document.getElementById("cbV44PopSubmitBtn");
 
     var partyVal = pEl && typeof cleanText === "function" ? cleanText(pEl.value) : (pEl ? pEl.value.trim() : "");
     var amtVal = aEl ? parseFloat(aEl.value) : 0;
     if (!partyVal || !(amtVal > 0)) return;
+
+    if (sBtn) {
+      sBtn.disabled = true;
+      sBtn.innerHTML = "<i class='fa-solid fa-spinner fa-spin me-1'></i> Saving...";
+    }
 
     var isoVal = (dtEl && dtEl.value) ? dtEl.value : (typeof getNowIsoLocal === "function" ? getNowIsoLocal() : "");
     var displayDt = (typeof formatIsoLocalToDisplayIN === "function" && isoVal) ? formatIsoLocalToDisplayIN(isoVal) : isoVal;
@@ -5169,8 +5245,6 @@
       list.unshift(it);
       writeUdhaarList(list);
     }
-    if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-    if (typeof showAlert === "function") showAlert("Udhaar entry added via popup!");
 
     var modalEl = document.getElementById("cbV44AddUdhaarModal");
     if (modalEl && typeof bootstrap !== "undefined") {
@@ -5178,74 +5252,68 @@
       if (inst) inst.hide();
     }
 
+    requestAnimationFrame(function() {
+      if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+      scheduleSmoothUI46();
+      if (sBtn) {
+        sBtn.disabled = false;
+        sBtn.innerHTML = "<i class='fa-solid fa-circle-check me-1'></i> Save Entry";
+      }
+      if (typeof showAlert === "function") showAlert("Udhaar entry added!");
+    });
+
     if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
       enqueueUdhaarCloudTask(function(done) {
-        runBackend("saveUdhaarEntry", [it], function() {
-          if (typeof udhaarPendingCount !== "undefined" && udhaarPendingCount === 1 && typeof syncUdhaarFromCloud === "function") {
-            syncUdhaarFromCloud(false);
-          }
-          done();
-        }, function() { done(); });
+        runBackend("saveUdhaarEntry", [it], function() { done(); }, function() { done(); });
       });
     }
   };
 
-  // Inject "+ Add via Popup" button next to Sync Sheet in Udhaar Khata header
-  function ensurePopupButtonInUdhaarHeader44() {
-    var uSec = document.getElementById("udhaarSection");
-    if (!uSec || document.getElementById("cbV44OpenPopupBtn")) return;
-    var syncBtn = uSec.querySelector("button[onclick*='syncUdhaarFromCloud']");
-    if (syncBtn && syncBtn.parentElement) {
-      var popBtn = document.createElement("button");
-      popBtn.type = "button";
-      popBtn.id = "cbV44OpenPopupBtn";
-      popBtn.className = "btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3 me-2";
-      popBtn.innerHTML = '<i class="fa-solid fa-up-right-from-square me-1"></i> Add in Popup';
-      popBtn.onclick = window.cbV44OpenAddUdhaarPopup;
-      syncBtn.parentElement.insertBefore(popBtn, syncBtn);
-    }
-  }
-
-  // Sort Udhaar rows so PENDING entries are always at TOP and SETTLED entries move to BOTTOM
-  function sortUdhaarTableRowsPendingFirst44() {
+  function sortUdhaarRowsPendingFirst46() {
     var tbody = document.getElementById("udhaarTableBody");
     if (!tbody) return;
     var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
     if (rows.length <= 1) return;
-    var hasDataRow = rows.some(function(r) { return r.querySelectorAll("td").length >= 7; });
-    if (!hasDataRow) return;
+    var hasData = rows.some(function(r) { return r.querySelectorAll("td").length >= 7; });
+    if (!hasData) return;
 
-    var pendingRows = [];
-    var settledRows = [];
+    var pending = [];
+    var settled = [];
     rows.forEach(function(tr) {
       var txt = (tr.innerText || "").toUpperCase();
-      var isSettled = txt.indexOf("SETTLED") !== -1;
-      if (isSettled) settledRows.push(tr);
-      else pendingRows.push(tr);
+      if (txt.indexOf("SETTLED") !== -1) settled.push(tr);
+      else pending.push(tr);
     });
 
-    var ordered = pendingRows.concat(settledRows);
+    var ordered = pending.concat(settled);
     ordered.forEach(function(tr, idx) {
+      if (tbody.children[idx] !== tr) {
+        tbody.appendChild(tr);
+      }
       var firstTd = tr.querySelector("td");
       if (firstTd && /^\d+$/.test((firstTd.textContent || "").trim())) {
-        firstTd.textContent = String(idx + 1);
+        var nextNum = String(idx + 1);
+        if (firstTd.textContent !== nextNum) {
+          firstTd.textContent = nextNum;
+        }
       }
-      tbody.appendChild(tr);
     });
   }
 
-  // Render Unique Open-Only Party-wise Udhaar Summary (settled/cleared parties automatically disappear)
-  function renderUniqueOpenPartySummary44() {
+  function renderUniqueOpenPartySummary46() {
     var udhSec = document.getElementById("udhaarSection");
     var tbody = document.getElementById("udhaarTableBody");
     if (!udhSec || !tbody) return;
+
+    var ledgerCard = tbody.closest(".ledger-card");
+    if (!ledgerCard || !ledgerCard.parentNode) return;
 
     var box = document.getElementById("cbV44PartySummaryBox");
     if (!box) {
       box = document.createElement("div");
       box.id = "cbV44PartySummaryBox";
       box.className = "card border-0 shadow-sm rounded-4 mb-3 no-print";
-      tbody.closest(".ledger-card").parentNode.insertBefore(box, tbody.closest(".ledger-card"));
+      ledgerCard.parentNode.insertBefore(box, ledgerCard);
     }
 
     var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
@@ -5290,13 +5358,13 @@
       var safeParty = String(p.party).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       var safeNote = String(p.note || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
       return (
-        '<div class="cb-v44-party-card ' + (isDena ? "is-dena" : "") + '">' +
+        '<div class="cb-v45-party-card ' + (isDena ? "is-dena" : "") + '">' +
           '<div class="min-w-0">' +
-            '<div class="cb-v44-party-name text-truncate">' + (typeof escHtml === "function" ? escHtml(p.party) : p.party) + '</div>' +
+            '<div class="cb-v45-party-name text-truncate">' + (typeof escHtml === "function" ? escHtml(p.party) : p.party) + '</div>' +
             '<div class="small text-muted">' + statusLabel + '</div>' +
-            '<div class="cb-v44-party-amt ' + amtColor + '">₹' + absAmt.toLocaleString("en-IN") + '</div>' +
+            '<div class="cb-v45-party-amt ' + amtColor + '">₹' + absAmt.toLocaleString("en-IN") + '</div>' +
           '</div>' +
-          '<button type="button" class="cb-v44-wa-btn" title="Send WhatsApp Reminder" ' +
+          '<button type="button" class="cb-v45-wa-btn" title="Send WhatsApp Reminder" ' +
             'onclick="window.cbShareUdhaarWhatsApp39(\'' + safeParty + '\',' + p.lena + ',' + p.dena + ',\'' + safeNote + '\')">' +
             '<i class="fa-brands fa-whatsapp"></i>' +
           '</button>' +
@@ -5310,13 +5378,11 @@
           '<span class="small fw-bold text-primary"><i class="fa-solid fa-address-book me-1"></i>Open Party Udhaar &amp; WhatsApp Reminder (' + openParties.length + ' Active)</span>' +
           '<span class="badge bg-primary-subtle text-primary rounded-pill">Settled Auto-Removed</span>' +
         '</div>' +
-        '<div class="cb-v44-summary-grid">' + cardsHtml + '</div>' +
+        '<div class="cb-v45-summary-grid">' + cardsHtml + '</div>' +
       '</div>';
   }
 
-  // Intercept Settle button on Udhaar rows:
-  // 1) Archive & remove entry from active Udhaar Khata so it disappears from Udhaar list
-  // 2) Ensure entry is present in Main Statement (allEntries + Google Sheet via settleUdhaarEntry)
+  // Smooth Settle handler: removes from Udhaar Khata & adds to Main Statement
   document.addEventListener("click", function(ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
     if (!btn || !btn.closest("#udhaarTableBody")) return;
@@ -5325,6 +5391,12 @@
     if (!m) return;
 
     var udhId = m[1];
+    if (busyActionIds["settle_" + udhId]) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      return;
+    }
+
     var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
     var target = null;
     for (var i = 0; i < list.length; i++) {
@@ -5338,17 +5410,18 @@
     ev.preventDefault();
     ev.stopImmediatePropagation();
 
+    busyActionIds["settle_" + udhId] = true;
+    btn.disabled = true;
+
     var archivedCopy = Object.assign({}, target, {
       settled: true,
       settledDate: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN")
     });
-    upsertArchivedUdhaar44(archivedCopy);
+    upsertArchivedUdhaar46(archivedCopy);
 
-    // Remove settled entry from Udhaar Khata list
     var remaining = list.filter(function(x) { return String(x.id) !== String(udhId); });
     if (typeof writeUdhaarList === "function") writeUdhaarList(remaining);
 
-    // Add settlement entry to Main Statement (allEntries) immediately
     if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
       var marker = "[UDH_SETTLE:" + target.id + "]";
       var cleaned = allEntries.filter(function(item) {
@@ -5374,28 +5447,44 @@
       if (typeof updateKpis === "function") updateKpis();
     }
 
-    if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-    if (typeof showAlert === "function") showAlert(target.party + " settled & moved to Main Statement!");
+    requestAnimationFrame(function() {
+      if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+      scheduleSmoothUI46();
+      if (typeof showAlert === "function") showAlert(target.party + " settled & moved to Main Statement!");
+    });
 
     if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
       enqueueUdhaarCloudTask(function(done) {
         runBackend("settleUdhaarEntry", [target.id, true, archivedCopy.settledDate], function() {
+          delete busyActionIds["settle_" + udhId];
           done();
-        }, function() { done(); });
+        }, function() {
+          delete busyActionIds["settle_" + udhId];
+          done();
+        });
       });
+    } else {
+      delete busyActionIds["settle_" + udhId];
     }
   }, true);
 
-  // Restore settled Udhaar entry back to Udhaar Khata from Main Statement button
   window.cbV44RestoreToUdhaarFromStatement = function(udhId, ev) {
     if (ev) {
       ev.preventDefault();
       ev.stopPropagation();
     }
-    var archived = popArchivedUdhaar44(udhId);
+    if (!udhId || busyActionIds["restore_" + udhId]) return;
+    busyActionIds["restore_" + udhId] = true;
+
+    var btnEl = ev && ev.currentTarget ? ev.currentTarget : null;
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Moving...';
+    }
+
+    var archived = popArchivedUdhaar46(udhId);
     var restoredItem = archived ? Object.assign({}, archived, { settled: false, settledDate: "" }) : null;
 
-    // Fallback parse from statement row if not in local archive
     if (!restoredItem && ev && ev.target) {
       var tr = ev.target.closest("tr");
       var descTxt = tr ? (tr.innerText || "") : "";
@@ -5404,7 +5493,7 @@
       var amtVal = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, "")) : 0;
       var isPaidTo = /Paid to/i.test(descTxt);
       restoredItem = {
-        id: udhId || ("UDH-" + Date.now()),
+        id: udhId,
         dateTime: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN"),
         dateTimeInput: (typeof getNowIsoLocal === "function") ? getNowIsoLocal() : "",
         month: new Date().toISOString().slice(0, 7),
@@ -5423,7 +5512,6 @@
       writeUdhaarList(curList);
     }
 
-    // Remove settlement marker row from allEntries & re-render Statement
     var marker = "[UDH_SETTLE:" + udhId + "]";
     if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
       allEntries = allEntries.filter(function(item) {
@@ -5436,20 +5524,28 @@
     if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
       enqueueUdhaarCloudTask(function(done) {
         runBackend("settleUdhaarEntry", [udhId, false, ""], function() {
+          delete busyActionIds["restore_" + udhId];
           done();
-        }, function() { done(); });
+        }, function() {
+          delete busyActionIds["restore_" + udhId];
+          done();
+        });
       });
+    } else {
+      delete busyActionIds["restore_" + udhId];
     }
 
-    if (typeof switchView === "function") {
-      switchView("UDHAAR", "navUdhaarBtn");
-    }
-    if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-    if (typeof showAlert === "function") showAlert("Moved back to Udhaar Khata!");
+    requestAnimationFrame(function() {
+      if (typeof switchView === "function") {
+        switchView("UDHAAR", "navUdhaarBtn");
+      }
+      if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+      scheduleSmoothUI46();
+      if (typeof showAlert === "function") showAlert("Moved back to Udhaar Khata!");
+    });
   };
 
-  // Add "Back to Udhaar" button on Statement rows that have [UDH_SETTLE:...]
-  function decorateStatementUdhaarRows44() {
+  function decorateStatementReturnButtons46() {
     var stBody = document.getElementById("statementTableBody") || document.querySelector("#statementSection tbody");
     if (!stBody) return;
     var rows = stBody.querySelectorAll("tr");
@@ -5458,49 +5554,56 @@
       var m = txt.match(/\[UDH_SETTLE:([^\]]+)\]/);
       if (!m) return;
       var udhId = m[1].trim();
-      if (tr.querySelector(".cb-v44-back-udhaar-btn")) return;
       var lastTd = tr.lastElementChild;
       if (!lastTd) return;
+      var existing = lastTd.querySelector(".cb-v44-back-udhaar-btn, .cb-v45-return-btn");
+      if (existing) {
+        existing.className = "cb-v45-return-btn ms-1";
+        existing.title = "Return this settled entry to Udhaar Khata";
+        existing.innerHTML = '<i class="fa-solid fa-arrow-rotate-left"></i><span>Move to Udhaar</span>';
+        existing.onclick = function(e) { window.cbV44RestoreToUdhaarFromStatement(udhId, e); };
+        return;
+      }
       var backBtn = document.createElement("button");
       backBtn.type = "button";
-      backBtn.className = "btn btn-sm btn-outline-primary rounded-pill px-2 py-0 ms-1 cb-v44-back-udhaar-btn";
-      backBtn.style.fontSize = "11px";
-      backBtn.title = "Move back to Udhaar Khata";
-      backBtn.innerHTML = '<i class="fa-solid fa-rotate-left me-1"></i>Udhaar Khata';
+      backBtn.className = "cb-v45-return-btn ms-1";
+      backBtn.title = "Return this settled entry to Udhaar Khata";
+      backBtn.innerHTML = '<i class="fa-solid fa-arrow-rotate-left"></i><span>Move to Udhaar</span>';
       backBtn.onclick = function(e) { window.cbV44RestoreToUdhaarFromStatement(udhId, e); };
       lastTd.appendChild(backBtn);
     });
   }
 
-  function runAllUdhaarEnhancements44() {
-    ensurePopupButtonInUdhaarHeader44();
-    sortUdhaarTableRowsPendingFirst44();
-    renderUniqueOpenPartySummary44();
-    decorateStatementUdhaarRows44();
+  // Wrap renderUdhaarKhata and renderStatement directly for instant, zero-lag updates without heavy DOM observers
+  function hookRenderers46() {
+    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v46Wrapped) {
+      var origUdh = window.renderUdhaarKhata;
+      window.renderUdhaarKhata = function() {
+        var r = origUdh.apply(this, arguments);
+        scheduleSmoothUI46();
+        return r;
+      };
+      window.renderUdhaarKhata._v46Wrapped = true;
+    }
+    if (typeof window.renderStatement === "function" && !window.renderStatement._v46Wrapped) {
+      var origStmt = window.renderStatement;
+      window.renderStatement = function() {
+        var r = origStmt.apply(this, arguments);
+        decorateStatementReturnButtons46();
+        return r;
+      };
+      window.renderStatement._v46Wrapped = true;
+    }
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    runAllUdhaarEnhancements44();
-    var uBody = document.getElementById("udhaarTableBody");
-    if (uBody) {
-      new MutationObserver(function() {
-        setTimeout(function() {
-          ensurePopupButtonInUdhaarHeader44();
-          sortUdhaarTableRowsPendingFirst44();
-          renderUniqueOpenPartySummary44();
-        }, 30);
-      }).observe(uBody, { childList: true, subtree: true });
-    }
-    var stBody = document.getElementById("statementTableBody") || document.querySelector("#statementSection tbody");
-    if (stBody) {
-      new MutationObserver(function() {
-        setTimeout(decorateStatementUdhaarRows44, 40);
-      }).observe(stBody, { childList: true, subtree: true });
-    }
+    hookRenderers46();
+    scheduleSmoothUI46();
   });
 
   window.addEventListener("load", function() {
-    setTimeout(runAllUdhaarEnhancements44, 250);
+    hookRenderers46();
+    scheduleSmoothUI46();
   });
 })();
 </script>
