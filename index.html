@@ -316,7 +316,7 @@
           <div class="col-12 col-md-4"><div class="kpi-box kpi-balance"><div class="kpi-circle-icon icon-blue"><i class="fa-solid fa-scale-balanced"></i></div><div><div class="kpi-label">Closing Balance</div><div id="netBalance" class="kpi-amount amt-blue">₹0.00</div><div class="small text-primary fw-bold mt-1"><i class="fa-regular fa-calendar"></i> As on Date</div></div></div></div>
         </div>
 
-        <div id="cbScreenshot100Strip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
+        <div id="cbScreenshot100Strip" class="cb-v48-kpi-strip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;">
           <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;box-shadow:0 1px 4px rgba(15,23,42,0.04);">
             <div style="font-size:10px;font-weight:800;color:#64748b;letter-spacing:0.4px;text-transform:uppercase;">OPENING BALANCE</div>
             <div id="cbStripOpeningVal" style="font-size:15px;font-weight:800;color:#2563eb;margin-top:2px;">₹0.00</div>
@@ -821,7 +821,7 @@
         </div>
       </div>
 
-      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v47.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
+      <div class="footer-ribbon d-flex flex-wrap justify-content-center align-items-center gap-2"><span>&copy; 2026 <strong>Satnam Kait</strong>. All rights reserved.</span><span class="opacity-50">|</span><span class="badge bg-primary-subtle text-primary" id="appVersionBadge">APK v48.0.0</span><span id="offlineSyncStatusPill" class="badge bg-success-subtle text-success"><i class="fa-solid fa-cloud-check me-1"></i>Synced</span></div>
     </main>
   </div>
 
@@ -889,7 +889,7 @@
         <div class="modal-body p-4 bg-light">
           <form onsubmit="handleEditUdhaarSubmit(event)">
             <input type="hidden" id="editUdhaarId">
-            <div class="mb-3"><label class="form-label small fw-bold">Party Name</label><input type="text" id="editUdhaarParty" class="form-control" required></div>
+            <div class="row g-2 mb-3"><div class="col-7"><label class="form-label small fw-bold">Party Name</label><input type="text" id="editUdhaarParty" class="form-control" required></div><div class="col-5"><label class="form-label small fw-bold">Mobile (Optional)</label><input type="tel" id="editUdhaarPhone" class="form-control" placeholder="10-digit no." maxlength="15"></div></div>
             <div class="row g-2 mb-3">
               <div class="col-6"><label class="form-label small fw-bold">Type</label><select id="editUdhaarType" class="form-select"><option value="LENA">Lena Hai / Given (+)</option><option value="DENA">Dena Hai / Taken (-)</option></select></div>
               <div class="col-6"><label class="form-label small fw-bold">Amount (₹)</label><input type="number" step="0.01" min="0.01" id="editUdhaarAmount" class="form-control fw-bold" required></div>
@@ -1554,47 +1554,7 @@
       });
     }
 
-    function handleAddUdhaarEntry(e) {
-      e.preventDefault();
-      var partyEl = document.getElementById("udhaarPartyInput");
-      var typeEl = document.getElementById("udhaarTypeInput");
-      var amtEl = document.getElementById("udhaarAmountInput");
-      var dtEl = document.getElementById("udhaarDateTimeInput");
-      var noteEl = document.getElementById("udhaarNoteInput");
-
-      var isoVal = (dtEl && dtEl.value) ? dtEl.value : getNowIsoLocal();
-      var displayDt = formatIsoLocalToDisplayIN(isoVal);
-
-      var it = {
-        id: "UDH-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        dateTime: displayDt,
-        dateTimeInput: isoVal,
-        month: isoVal.slice(0, 7),
-        party: cleanText(partyEl.value),
-        type: typeEl.value,
-        amount: parseFloat(amtEl.value),
-        note: cleanText(noteEl.value),
-        settled: false,
-        settledDate: ""
-      };
-
-      var list = readUdhaarList();
-      list.unshift(it);
-      writeUdhaarList(list);
-
-      partyEl.value = "";
-      amtEl.value = "";
-      noteEl.value = "";
-      resetUdhaarDateTimeDefault();
-      partyEl.focus();
-
-      renderUdhaarKhata();
-      showAlert("Entry queued & added to Udhaar_Khata!");
-
-      enqueueUdhaarCloudTask(function(done) {
-        runBackend("saveUdhaarEntry", [it], function() { if (udhaarPendingCount === 1) syncUdhaarFromCloud(false); done(); }, function() { done(); });
-      });
-    }
+    function handleAddUdhaarEntry(e) { if (e && e.preventDefault) e.preventDefault(); if (window.cbV44OpenAddUdhaarPopup) window.cbV44OpenAddUdhaarPopup(); }
 
     function openEditUdhaarModal(id) {
       var list = readUdhaarList(), found = null;
@@ -1747,9 +1707,10 @@
           "<td class='text-center'><span class='badge " + (r.settled ? "bg-secondary" : "bg-warning text-dark") + "'>" + (r.settled ? "Settled" : "Open") + "</span></td>" +
           "<td class='small'>" + escHtml(r.settled ? (r.settledDate || "-") : "-") + "</td>" +
           "<td class='text-center no-print text-nowrap'>" +
-            "<button type='button' class='btn btn-sm btn-success me-1 cb-v46-row-wa-btn' onclick='window.cbShareUdhaarWhatsApp39(\"" + escAttr(r.party) + "\"," + (r.type === "DENA" ? 0 : (Number(r.amount) || 0)) + "," + (r.type === "DENA" ? (Number(r.amount) || 0) : 0) + ",\"" + escAttr(r.note || "") + "\")' title='Send WhatsApp Reminder'><i class='fa-brands fa-whatsapp'></i></button>" +
+            "<button type='button' class='btn btn-sm btn-success me-1 cb-v46-row-wa-btn' onclick='window.cbShareUdhaarWhatsApp39(\"" + escAttr(r.party) + "\"," + (r.type === "DENA" ? 0 : (Number(r.amount) || 0)) + "," + (r.type === "DENA" ? (Number(r.amount) || 0) : 0) + ",\"" + escAttr(r.note || "") + "\",\"" + escAttr(r.phone || "") + "\")' title='Send WhatsApp Reminder'><i class='fa-brands fa-whatsapp'></i></button>" +
+            "<button type='button' class='btn btn-sm btn-outline-warning text-dark me-1' onclick='window.cbV48OpenPartialPayModal(\"" + escAttr(r.id) + "\")' title='Partial Payment / Jama'><i class='fa-solid fa-hand-holding-dollar'></i></button>" +
             "<button type='button' class='btn btn-sm btn-outline-primary me-1' onclick='openEditUdhaarModal(\"" + escAttr(r.id) + "\")' title='Edit'><i class='fa-solid fa-pen'></i></button>" +
-            "<button type='button' class='btn btn-sm btn-outline-success me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='Settle / Re-open'><i class='fa-solid fa-check'></i></button>" +
+            "<button type='button' class='btn btn-sm btn-outline-success me-1' onclick='toggleSettleUdhaar(\"" + escAttr(r.id) + "\")' title='Full Settle (Move to Statement)'><i class='fa-solid fa-check'></i></button>" +
             "<button type='button' class='btn btn-sm btn-outline-danger' onclick='deleteUdhaarEntry(\"" + escAttr(r.id) + "\")' title='Delete'><i class='fa-solid fa-trash'></i></button>" +
           "</td>" +
         "</tr>";
@@ -2785,7 +2746,7 @@
 
 <script id="executive-suite-v16">
 (function() {
-  var APP_VERSION_STR = "v47.0.0";
+  var APP_VERSION_STR = "v48.0.0";
   var PROFILE_CACHE_KEY = "cb_user_profile_v16";
   var BIO_ENABLED_KEY = "cb_biometric_enabled_v15";
   var BIO_CRED_ID_KEY = "cb_biometric_cred_id_v15";
@@ -3440,7 +3401,7 @@
       "<h3>My Cashbook Pro — Udhaar Statement (" + (party || "All Parties") + ")</h3>" +
       "<div>Owner: kaitsatnam@gmail.com | Generated: " + new Date().toLocaleString("en-IN") + "</div>" +
       "<table><thead><tr><th>#</th><th>Date & Time</th><th>Party</th><th>Note</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead><tbody>" +
-      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v47.0.0</div></body></html>"
+      rowsHtml + "</tbody></table><div style='margin-top:12px;font-size:10px;color:#64748b;'>&copy; 2026 Satnam Kait &bull; APK v48.0.0</div></body></html>"
     );
     w.document.close();
     w.focus();
@@ -3635,7 +3596,7 @@
 (function() {
   window.CASHBOOK_BASELINE_LOCK = Object.freeze({
     version: "27.0.0",
-    label: "APK v47.0.0",
+    label: "APK v48.0.0",
     lockedAt: "2026-11-30",
     status: "LOCKED_BASELINE"
   });
@@ -4577,7 +4538,7 @@
 (function() {
   window.CB_LOCKED_BASELINE = Object.freeze({
     baseVersion: "v38.0.0",
-    currentVersion: "v47.0.0",
+    currentVersion: "v48.0.0",
     status: "LOCKED_SAFE"
   });
 
@@ -4972,13 +4933,25 @@
 </script>
 
 
-<style id="cb-v47-smooth-udh">
+<style id="cb-v48-pro-suite">
   /* Hardware-accelerated smooth transitions for APK & mobile */
   #udhaarSection .ledger-card,
   #statementSection .ledger-card,
   .modal.fade .modal-dialog {
     will-change: transform, opacity;
   }
+
+  /* Mobile responsive 2x2 KPI strip on small screens */
+  @media (max-width: 767.98px) {
+    .cb-v48-kpi-strip {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
+    }
+    .cb-v48-kpi-strip > div {
+      padding: 8px 10px !important;
+    }
+  }
+
   .cb-v46-row-wa-btn {
     background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%) !important;
     border: none !important;
@@ -5078,7 +5051,7 @@
   }
 </style>
 
-<!-- Professional Popup Modal for Adding Udhaar Entry (with Party Autocomplete) -->
+<!-- Professional Popup Modal for Adding Udhaar Entry (with Party Autocomplete + Mobile Number) -->
 <div class="modal fade" id="cbV44AddUdhaarModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
@@ -5091,12 +5064,21 @@
       </div>
       <form id="cbV44PopupUdhaarForm" onsubmit="window.cbV44SubmitPopupUdhaar(event)">
         <div class="modal-body p-4">
-          <div class="mb-3">
-            <label class="form-label small fw-bold text-uppercase text-muted mb-1">Party / Customer Name *</label>
-            <div class="input-group">
-              <span class="input-group-text bg-light"><i class="fa-solid fa-user text-primary"></i></span>
-              <input type="text" id="cbV44PopParty" list="cbV47PartySuggestions" class="form-control fw-semibold" placeholder="Type or select existing party..." autocomplete="off" required>
-              <datalist id="cbV47PartySuggestions"></datalist>
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-sm-7">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Party / Customer Name *</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="fa-solid fa-user text-primary"></i></span>
+                <input type="text" id="cbV44PopParty" list="cbV47PartySuggestions" class="form-control fw-semibold" placeholder="Type or select party..." autocomplete="off" required>
+                <datalist id="cbV47PartySuggestions"></datalist>
+              </div>
+            </div>
+            <div class="col-12 col-sm-5">
+              <label class="form-label small fw-bold text-uppercase text-muted mb-1">Mobile (WhatsApp)</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light text-success"><i class="fa-brands fa-whatsapp"></i></span>
+                <input type="tel" id="cbV48PopPhone" class="form-control" placeholder="98XXXXXXXX" maxlength="15">
+              </div>
             </div>
           </div>
           <div class="row g-3 mb-3">
@@ -5135,36 +5117,110 @@
   </div>
 </div>
 
-<script id="cb-v47-udhaar-smooth">
+<!-- Partial Payment / Jama Modal -->
+<div class="modal fade" id="cbV48PartialPayModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+      <div class="modal-header border-0 py-3 px-4" style="background:linear-gradient(115deg,#b45309 0%,#d97706 100%);color:#fff;">
+        <div>
+          <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-hand-holding-dollar me-2"></i>Partial Payment / Jama</h5>
+          <div class="small opacity-75">Updates Udhaar Balance &amp; adds entry to Statement</div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="cbV48PartialPayForm" onsubmit="window.cbV48SubmitPartialPay(event)">
+        <input type="hidden" id="cbV48PartUdhId">
+        <div class="modal-body p-4">
+          <div class="p-3 rounded-3 bg-light border mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="small text-muted fw-bold">PARTY</span>
+              <span id="cbV48PartPartyLabel" class="fw-bold text-dark">-</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-1">
+              <span class="small text-muted fw-bold">CURRENT PENDING</span>
+              <span id="cbV48PartPendingLabel" class="fw-bold text-primary fs-6">₹0</span>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-uppercase text-muted mb-1">Amount Received / Paid Now (₹) *</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light fw-bold text-success">₹</span>
+              <input type="number" step="0.01" min="0.01" id="cbV48PartPayAmt" class="form-control fw-bold" placeholder="0.00" required>
+            </div>
+            <div id="cbV48PartRemainPreview" class="small fw-semibold text-muted mt-1">Remaining Balance: ₹0</div>
+          </div>
+          <div class="mb-1">
+            <label class="form-label small fw-bold text-uppercase text-muted mb-1">Payment Note (Cash / UPI / Ref)</label>
+            <input type="text" id="cbV48PartPayNote" class="form-control" placeholder="e.g. Part payment received via UPI">
+          </div>
+        </div>
+        <div class="modal-footer bg-light border-0 py-3 px-4">
+          <button type="button" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" id="cbV48PartSubmitBtn" class="btn btn-warning text-dark fw-bold rounded-pill px-4 shadow-sm">
+            <i class="fa-solid fa-check-double me-1"></i> Record Part Payment
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script id="cb-v48-pro-engine">
 (function() {
-  var V47_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
+  var V48_ARCHIVED_KEY = "cb_v44_settled_udhaar_archive_v1";
+  var V48_PHONE_BOOK_KEY = "cb_v48_party_phones_v1";
   var busyActionIds = {};
   var rafScheduled = false;
   var currentUdhaarFilter = "ALL"; // ALL | LENA | DENA | HIGH
 
-  function getArchivedUdhaar47() {
+  function getPhoneBook48() {
     try {
-      var raw = localStorage.getItem(V47_ARCHIVED_KEY);
+      var raw = localStorage.getItem(V48_PHONE_BOOK_KEY);
+      var obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === "object") ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function savePartyPhone48(party, phone) {
+    var p = String(party || "").trim().toLowerCase();
+    var digits = String(phone || "").replace(/[^0-9]/g, "");
+    if (!p || digits.length < 10) return;
+    var book = getPhoneBook48();
+    book[p] = digits.slice(-10);
+    try { localStorage.setItem(V48_PHONE_BOOK_KEY, JSON.stringify(book)); } catch (e) {}
+  }
+
+  function lookupPartyPhone48(party, explicitPhone) {
+    var d1 = String(explicitPhone || "").replace(/[^0-9]/g, "");
+    if (d1.length >= 10) return d1.slice(-10);
+    var p = String(party || "").trim().toLowerCase();
+    var book = getPhoneBook48();
+    return book[p] || "";
+  }
+
+  function getArchivedUdhaar48() {
+    try {
+      var raw = localStorage.getItem(V48_ARCHIVED_KEY);
       var arr = raw ? JSON.parse(raw) : [];
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
 
-  function saveArchivedUdhaar47(arr) {
+  function saveArchivedUdhaar48(arr) {
     try {
-      localStorage.setItem(V47_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
+      localStorage.setItem(V48_ARCHIVED_KEY, JSON.stringify(Array.isArray(arr) ? arr : []));
     } catch (e) {}
   }
 
-  function upsertArchivedUdhaar47(item) {
+  function upsertArchivedUdhaar48(item) {
     if (!item || !item.id) return;
-    var list = getArchivedUdhaar47().filter(function(x) { return String(x.id) !== String(item.id); });
+    var list = getArchivedUdhaar48().filter(function(x) { return String(x.id) !== String(item.id); });
     list.unshift(item);
-    saveArchivedUdhaar47(list);
+    saveArchivedUdhaar48(list);
   }
 
-  function popArchivedUdhaar47(id) {
-    var list = getArchivedUdhaar47();
+  function popArchivedUdhaar48(id) {
+    var list = getArchivedUdhaar48();
     var found = null;
     var rest = [];
     for (var i = 0; i < list.length; i++) {
@@ -5174,11 +5230,23 @@
         rest.push(list[i]);
       }
     }
-    saveArchivedUdhaar47(rest);
+    saveArchivedUdhaar48(rest);
     return found;
   }
 
-  function refreshPartyAutocomplete47() {
+  // Upgrade WhatsApp Reminder opener to open direct customer chat if 10-digit mobile number is saved
+  window.cbShareUdhaarWhatsApp39 = function(partyName, lenaAmt, denaAmt, noteText, explicitPhone) {
+    var msg = (typeof window.cbBuildProWhatsAppReminder41 === "function")
+      ? window.cbBuildProWhatsAppReminder41(partyName, lenaAmt, denaAmt, noteText)
+      : ("Namaste " + partyName + " ji, Jan Sewa Kender, Guldehra se aapka Udhaar reminder.");
+    var phone10 = lookupPartyPhone48(partyName, explicitPhone);
+    var url = phone10
+      ? ("https://wa.me/91" + phone10 + "?text=" + encodeURIComponent(msg))
+      : ("https://wa.me/?text=" + encodeURIComponent(msg));
+    window.open(url, "_blank");
+  };
+
+  function refreshPartyAutocomplete48() {
     var dl = document.getElementById("cbV47PartySuggestions");
     if (!dl) return;
     var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
@@ -5195,12 +5263,39 @@
     dl.innerHTML = opts.join("");
   }
 
-  function ensureUdhaarQuickToolbar47() {
+  // Live Offline/Cloud Sync Status Badge in Udhaar Header
+  function updateSyncStatusBadge48() {
+    var uSec = document.getElementById("udhaarSection");
+    if (!uSec) return;
+    var topBar = uSec.querySelector(".ledger-top-bar");
+    if (!topBar) return;
+    var badge = document.getElementById("cbV48SyncStatusPill");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = "cbV48SyncStatusPill";
+      badge.className = "badge rounded-pill px-2 py-1 small";
+      var rightBox = topBar.lastElementChild;
+      if (rightBox) rightBox.insertBefore(badge, rightBox.firstChild);
+    }
+    var pending = (typeof udhaarPendingCount !== "undefined") ? Number(udhaarPendingCount || 0) : 0;
+    var isOnline = (typeof navigator === "undefined" || navigator.onLine !== false);
+    if (!isOnline) {
+      badge.className = "badge bg-danger text-white rounded-pill px-2 py-1 small";
+      badge.innerHTML = '<i class="fa-solid fa-wifi me-1"></i>Offline (Local Saved)';
+    } else if (pending > 0) {
+      badge.className = "badge bg-warning text-dark rounded-pill px-2 py-1 small";
+      badge.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin me-1"></i>Syncing (' + pending + ')';
+    } else {
+      badge.className = "badge bg-success-subtle text-success rounded-pill px-2 py-1 small";
+      badge.innerHTML = '<i class="fa-solid fa-cloud-check me-1"></i>Synced';
+    }
+  }
+
+  function ensureUdhaarQuickToolbar48() {
     var udhSec = document.getElementById("udhaarSection");
     var tbody = document.getElementById("udhaarTableBody");
     if (!udhSec || !tbody) return;
 
-    // Remove legacy v44/v45/v46 Open Party summary box if present
     var legacyBox = document.getElementById("cbV44PartySummaryBox");
     if (legacyBox && legacyBox.parentNode) {
       legacyBox.parentNode.removeChild(legacyBox);
@@ -5245,14 +5340,14 @@
       if (searchInp) {
         searchInp.addEventListener("input", function() {
           if (clearBtn) clearBtn.classList.toggle("d-none", !searchInp.value);
-          applyUdhaarFilterAndSort47();
+          applyUdhaarFilterAndSort48();
         });
       }
       if (clearBtn && searchInp) {
         clearBtn.addEventListener("click", function() {
           searchInp.value = "";
           clearBtn.classList.add("d-none");
-          applyUdhaarFilterAndSort47();
+          applyUdhaarFilterAndSort48();
         });
       }
       bar.querySelectorAll(".cb-v47-chip").forEach(function(chip) {
@@ -5264,7 +5359,7 @@
           if (currentUdhaarFilter === "LENA") chip.classList.add("active-green");
           else if (currentUdhaarFilter === "DENA") chip.classList.add("active-red");
           else chip.classList.add("active");
-          applyUdhaarFilterAndSort47();
+          applyUdhaarFilterAndSort48();
         });
       });
       var printBtn = document.getElementById("cbV47PrintUdhaarBtn");
@@ -5276,7 +5371,7 @@
     }
   }
 
-  function applyUdhaarFilterAndSort47() {
+  function applyUdhaarFilterAndSort48() {
     var tbody = document.getElementById("udhaarTableBody");
     if (!tbody) return;
     var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
@@ -5334,27 +5429,38 @@
     }
   }
 
-  function scheduleSmoothUI47() {
+  function scheduleSmoothUI48() {
     if (rafScheduled) return;
     rafScheduled = true;
     requestAnimationFrame(function() {
       rafScheduled = false;
-      ensureUdhaarQuickToolbar47();
-      applyUdhaarFilterAndSort47();
-      decorateStatementReturnButtons47();
+      ensureUdhaarQuickToolbar48();
+      applyUdhaarFilterAndSort48();
+      cleanAndDecorateStatementRows48();
+      updateSyncStatusBadge48();
     });
   }
 
   window.cbV44OpenAddUdhaarPopup = function() {
-    refreshPartyAutocomplete47();
+    refreshPartyAutocomplete48();
     var dtEl = document.getElementById("cbV44PopDateTime");
     if (dtEl && typeof getNowIsoLocal === "function") {
       dtEl.value = getNowIsoLocal();
     }
     var pEl = document.getElementById("cbV44PopParty");
+    var phEl = document.getElementById("cbV48PopPhone");
     var aEl = document.getElementById("cbV44PopAmount");
     var nEl = document.getElementById("cbV44PopNote");
-    if (pEl) pEl.value = "";
+    if (pEl) {
+      pEl.value = "";
+      pEl.oninput = function() {
+        if (phEl && !phEl.value) {
+          var known = lookupPartyPhone48(pEl.value, "");
+          if (known) phEl.value = known;
+        }
+      };
+    }
+    if (phEl) phEl.value = "";
     if (aEl) aEl.value = "";
     if (nEl) nEl.value = "";
     var modalEl = document.getElementById("cbV44AddUdhaarModal");
@@ -5367,6 +5473,7 @@
   window.cbV44SubmitPopupUdhaar = function(ev) {
     if (ev && ev.preventDefault) ev.preventDefault();
     var pEl = document.getElementById("cbV44PopParty");
+    var phEl = document.getElementById("cbV48PopPhone");
     var tEl = document.getElementById("cbV44PopType");
     var aEl = document.getElementById("cbV44PopAmount");
     var dtEl = document.getElementById("cbV44PopDateTime");
@@ -5374,8 +5481,15 @@
     var sBtn = document.getElementById("cbV44PopSubmitBtn");
 
     var partyVal = pEl && typeof cleanText === "function" ? cleanText(pEl.value) : (pEl ? pEl.value.trim() : "");
+    var phoneVal = phEl ? phEl.value.replace(/[^0-9]/g, "").slice(-10) : "";
     var amtVal = aEl ? parseFloat(aEl.value) : 0;
     if (!partyVal || !(amtVal > 0)) return;
+
+    if (phoneVal.length === 10) {
+      savePartyPhone48(partyVal, phoneVal);
+    } else {
+      phoneVal = lookupPartyPhone48(partyVal, "");
+    }
 
     if (sBtn) {
       sBtn.disabled = true;
@@ -5391,6 +5505,7 @@
       dateTimeInput: isoVal,
       month: isoVal ? isoVal.slice(0, 7) : "",
       party: partyVal,
+      phone: phoneVal,
       type: tEl ? tEl.value : "LENA",
       amount: amtVal,
       note: nEl && typeof cleanText === "function" ? cleanText(nEl.value) : (nEl ? nEl.value.trim() : ""),
@@ -5412,7 +5527,7 @@
 
     requestAnimationFrame(function() {
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI47();
+      scheduleSmoothUI48();
       if (sBtn) {
         sBtn.disabled = false;
         sBtn.innerHTML = "<i class='fa-solid fa-circle-check me-1'></i> Save Entry";
@@ -5427,7 +5542,121 @@
     }
   };
 
-  // Smooth Settle handler: removes from Udhaar Khata & adds to Main Statement
+  // Partial Payment / Jama modal handlers
+  window.cbV48OpenPartialPayModal = function(udhId) {
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var target = null;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(udhId)) { target = list[i]; break; }
+    }
+    if (!target) return;
+    var curAmt = Number(target.amount) || 0;
+    document.getElementById("cbV48PartUdhId").value = target.id;
+    document.getElementById("cbV48PartPartyLabel").textContent = target.party + (target.type === "DENA" ? " (Dena -)" : " (Lena +)");
+    document.getElementById("cbV48PartPendingLabel").textContent = "₹" + curAmt.toLocaleString("en-IN");
+    var payInp = document.getElementById("cbV48PartPayAmt");
+    var noteInp = document.getElementById("cbV48PartPayNote");
+    var prevEl = document.getElementById("cbV48PartRemainPreview");
+    payInp.value = "";
+    payInp.max = String(curAmt);
+    noteInp.value = "";
+    prevEl.textContent = "Remaining Balance: ₹" + curAmt.toLocaleString("en-IN");
+    payInp.oninput = function() {
+      var v = parseFloat(payInp.value) || 0;
+      var rem = Math.max(0, curAmt - v);
+      prevEl.textContent = "Remaining Balance: ₹" + rem.toLocaleString("en-IN") + (rem === 0 ? " (Will Full Settle)" : "");
+    };
+    var modalEl = document.getElementById("cbV48PartialPayModal");
+    if (modalEl && typeof bootstrap !== "undefined") {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      setTimeout(function() { payInp.focus(); }, 160);
+    }
+  };
+
+  window.cbV48SubmitPartialPay = function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var udhId = document.getElementById("cbV48PartUdhId").value;
+    var payAmt = parseFloat(document.getElementById("cbV48PartPayAmt").value) || 0;
+    var payNote = (document.getElementById("cbV48PartPayNote").value || "").trim();
+    if (!udhId || !(payAmt > 0)) return;
+
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(udhId)) { idx = i; break; }
+    }
+    if (idx === -1) return;
+
+    var target = list[idx];
+    var origAmt = Number(target.amount) || 0;
+    var paidNow = Math.min(origAmt, payAmt);
+    var remainAmt = Math.max(0, Number((origAmt - paidNow).toFixed(2)));
+    var isLena = (target.type !== "DENA");
+
+    // 1. Add partial payment entry into Main Statement
+    if (typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+      var nowD = new Date();
+      var isoD = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+      var timeStr = nowD.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+      var desc = "Udhaar Part Payment (" + (isLena ? "Received from " : "Paid to ") + target.party +
+                 (payNote ? " - " + payNote : "") + " | Bal: ₹" + remainAmt.toLocaleString("en-IN") + ")";
+      allEntries.unshift({
+        rowIndex: 0,
+        date: isoD,
+        time: timeStr,
+        description: desc,
+        credit: isLena ? paidNow : 0,
+        debit: isLena ? 0 : paidNow,
+        category: "Udhaar Part Payment",
+        typeTag: isLena ? "📈 CREDIT" : "📉 DEBIT"
+      });
+      if (typeof renderStatement === "function") renderStatement();
+      if (typeof updateKpis === "function") updateKpis();
+    }
+
+    // 2. Update or remove from Udhaar Khata if remaining is 0
+    if (remainAmt <= 0.001) {
+      var archivedCopy = Object.assign({}, target, {
+        settled: true,
+        settledDate: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN")
+      });
+      upsertArchivedUdhaar48(archivedCopy);
+      list.splice(idx, 1);
+      if (typeof writeUdhaarList === "function") writeUdhaarList(list);
+      if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
+        enqueueUdhaarCloudTask(function(done) {
+          runBackend("settleUdhaarEntry", [target.id, true, archivedCopy.settledDate], function() { done(); }, function() { done(); });
+        });
+      }
+    } else {
+      target.amount = remainAmt;
+      var partTag = "Part paid ₹" + paidNow.toLocaleString("en-IN");
+      target.note = target.note ? (target.note + " | " + partTag) : partTag;
+      list[idx] = target;
+      if (typeof writeUdhaarList === "function") writeUdhaarList(list);
+      if (typeof enqueueUdhaarCloudTask === "function" && typeof runBackend === "function") {
+        enqueueUdhaarCloudTask(function(done) {
+          runBackend("saveUdhaarEntry", [target], function() { done(); }, function() { done(); });
+        });
+      }
+    }
+
+    var modalEl = document.getElementById("cbV48PartialPayModal");
+    if (modalEl && typeof bootstrap !== "undefined") {
+      var inst = bootstrap.Modal.getInstance(modalEl);
+      if (inst) inst.hide();
+    }
+
+    requestAnimationFrame(function() {
+      if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+      scheduleSmoothUI48();
+      if (typeof showAlert === "function") {
+        showAlert(remainAmt <= 0 ? (target.party + " full settled!") : ("₹" + paidNow.toLocaleString("en-IN") + " recorded! Remaining: ₹" + remainAmt.toLocaleString("en-IN")));
+      }
+    });
+  };
+
+  // Smooth Full Settle handler: removes from Udhaar Khata & adds to Main Statement
   document.addEventListener("click", function(ev) {
     var btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
     if (!btn || !btn.closest("#udhaarTableBody")) return;
@@ -5462,7 +5691,7 @@
       settled: true,
       settledDate: (typeof formatNowDisplayIN === "function") ? formatNowDisplayIN() : new Date().toLocaleString("en-IN")
     });
-    upsertArchivedUdhaar47(archivedCopy);
+    upsertArchivedUdhaar48(archivedCopy);
 
     var remaining = list.filter(function(x) { return String(x.id) !== String(udhId); });
     if (typeof writeUdhaarList === "function") writeUdhaarList(remaining);
@@ -5494,7 +5723,7 @@
 
     requestAnimationFrame(function() {
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI47();
+      scheduleSmoothUI48();
       if (typeof showAlert === "function") showAlert(target.party + " settled & moved to Main Statement!");
     });
 
@@ -5527,7 +5756,7 @@
       btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Moving...';
     }
 
-    var archived = popArchivedUdhaar47(udhId);
+    var archived = popArchivedUdhaar48(udhId);
     var restoredItem = archived ? Object.assign({}, archived, { settled: false, settledDate: "" }) : null;
 
     if (!restoredItem && ev && ev.target) {
@@ -5585,28 +5814,42 @@
         switchView("UDHAAR", "navUdhaarBtn");
       }
       if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
-      scheduleSmoothUI47();
+      scheduleSmoothUI48();
       if (typeof showAlert === "function") showAlert("Moved back to Udhaar Khata!");
     });
   };
 
-  function decorateStatementReturnButtons47() {
-    var stBody = document.getElementById("statementTableBody") || document.querySelector("#statementSection tbody");
+  // Hide raw [UDH_SETTLE:...] code from Statement rows and attach clean "Move to Udhaar" button
+  function cleanAndDecorateStatementRows48() {
+    var stBody = document.getElementById("tableBody") || document.getElementById("statementTableBody") || document.querySelector("#statementSection tbody");
     if (!stBody) return;
     var rows = stBody.querySelectorAll("tr");
     rows.forEach(function(tr) {
+      var existingId = tr.getAttribute("data-udh-id") || "";
       var txt = tr.innerText || "";
       var m = txt.match(/\[UDH_SETTLE:([^\]]+)\]/);
-      if (!m) return;
-      var udhId = m[1].trim();
+      var udhId = existingId || (m ? m[1].trim() : "");
+      if (!udhId) return;
+
+      tr.setAttribute("data-udh-id", udhId);
+
+      // Strip the technical [UDH_SETTLE:...] tag from visible cells so statement looks clean
+      if (m) {
+        tr.querySelectorAll("td").forEach(function(td) {
+          if (td.innerHTML.indexOf("[UDH_SETTLE:") !== -1) {
+            td.innerHTML = td.innerHTML.replace(/\s*\[UDH_SETTLE:[^\]]+\]/g, "");
+          }
+        });
+      }
+
       var lastTd = tr.lastElementChild;
       if (!lastTd) return;
-      var existing = lastTd.querySelector(".cb-v44-back-udhaar-btn, .cb-v45-return-btn");
-      if (existing) {
-        existing.className = "cb-v45-return-btn ms-1";
-        existing.title = "Return this settled entry to Udhaar Khata";
-        existing.innerHTML = '<i class="fa-solid fa-arrow-rotate-left"></i><span>Move to Udhaar</span>';
-        existing.onclick = function(e) { window.cbV44RestoreToUdhaarFromStatement(udhId, e); };
+      var existingBtn = lastTd.querySelector(".cb-v44-back-udhaar-btn, .cb-v45-return-btn");
+      if (existingBtn) {
+        existingBtn.className = "cb-v45-return-btn ms-1";
+        existingBtn.title = "Return this settled entry to Udhaar Khata";
+        existingBtn.innerHTML = '<i class="fa-solid fa-arrow-rotate-left"></i><span>Move to Udhaar</span>';
+        existingBtn.onclick = function(e) { window.cbV44RestoreToUdhaarFromStatement(udhId, e); };
         return;
       }
       var backBtn = document.createElement("button");
@@ -5619,35 +5862,79 @@
     });
   }
 
-  function hookRenderers47() {
-    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v47Wrapped) {
+  function hookRenderers48() {
+    if (typeof window.renderUdhaarKhata === "function" && !window.renderUdhaarKhata._v48Wrapped) {
       var origUdh = window.renderUdhaarKhata;
       window.renderUdhaarKhata = function() {
         var r = origUdh.apply(this, arguments);
-        scheduleSmoothUI47();
+        scheduleSmoothUI48();
         return r;
       };
-      window.renderUdhaarKhata._v47Wrapped = true;
+      window.renderUdhaarKhata._v48Wrapped = true;
     }
-    if (typeof window.renderStatement === "function" && !window.renderStatement._v47Wrapped) {
+    if (typeof window.renderStatement === "function" && !window.renderStatement._v48Wrapped) {
       var origStmt = window.renderStatement;
       window.renderStatement = function() {
         var r = origStmt.apply(this, arguments);
-        decorateStatementReturnButtons47();
+        cleanAndDecorateStatementRows48();
         return r;
       };
-      window.renderStatement._v47Wrapped = true;
+      window.renderStatement._v48Wrapped = true;
+    }
+    if (typeof window.updateUdhaarQueueButtonState === "function" && !window.updateUdhaarQueueButtonState._v48Wrapped) {
+      var origQ = window.updateUdhaarQueueButtonState;
+      window.updateUdhaarQueueButtonState = function() {
+        var r = origQ.apply(this, arguments);
+        updateSyncStatusBadge48();
+        return r;
+      };
+      window.updateUdhaarQueueButtonState._v48Wrapped = true;
+    }
+    if (typeof window.openEditUdhaarModal === "function" && !window.openEditUdhaarModal._v48Wrapped) {
+      var origEditOpen = window.openEditUdhaarModal;
+      window.openEditUdhaarModal = function(id) {
+        var r = origEditOpen.apply(this, arguments);
+        var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+        var found = list.find(function(x) { return String(x.id) === String(id); });
+        var phInp = document.getElementById("editUdhaarPhone");
+        if (phInp) phInp.value = found ? lookupPartyPhone48(found.party, found.phone) : "";
+        return r;
+      };
+      window.openEditUdhaarModal._v48Wrapped = true;
+    }
+    if (typeof window.handleEditUdhaarSubmit === "function" && !window.handleEditUdhaarSubmit._v48Wrapped) {
+      var origEditSub = window.handleEditUdhaarSubmit;
+      window.handleEditUdhaarSubmit = function(ev) {
+        var idVal = (document.getElementById("editUdhaarId") || {}).value || "";
+        var partyVal = (document.getElementById("editUdhaarParty") || {}).value || "";
+        var phVal = ((document.getElementById("editUdhaarPhone") || {}).value || "").replace(/[^0-9]/g, "").slice(-10);
+        if (partyVal && phVal.length === 10) savePartyPhone48(partyVal, phVal);
+        var r = origEditSub.apply(this, arguments);
+        if (idVal && phVal.length === 10 && typeof readUdhaarList === "function" && typeof writeUdhaarList === "function") {
+          var list = readUdhaarList();
+          list.forEach(function(item) {
+            if (String(item.id) === String(idVal)) item.phone = phVal;
+          });
+          writeUdhaarList(list);
+          if (typeof renderUdhaarKhata === "function") renderUdhaarKhata();
+        }
+        return r;
+      };
+      window.handleEditUdhaarSubmit._v48Wrapped = true;
     }
   }
 
+  window.addEventListener("online", updateSyncStatusBadge48);
+  window.addEventListener("offline", updateSyncStatusBadge48);
+
   document.addEventListener("DOMContentLoaded", function() {
-    hookRenderers47();
-    scheduleSmoothUI47();
+    hookRenderers48();
+    scheduleSmoothUI48();
   });
 
   window.addEventListener("load", function() {
-    hookRenderers47();
-    scheduleSmoothUI47();
+    hookRenderers48();
+    scheduleSmoothUI48();
   });
 })();
 </script>
