@@ -6547,6 +6547,311 @@
 </div>
 
 <script id="cb-v58-pro-addon-js">
+  <!-- My Cashbook Pro v59.0.0 Upgrade: Clickable UPI Link + QR in WhatsApp & Mobile/Desktop Party Ledger -->
+<style id="cb-v59-pro-addon-css">
+  .cb-v54-party-link {
+    color: #0b49b8 !important;
+    text-decoration: underline dotted #0b49b8;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(11, 73, 184, 0.06);
+    transition: background 0.15s ease, transform 0.1s ease;
+    -webkit-tap-highlight-color: rgba(11, 73, 184, 0.18);
+    touch-action: manipulation;
+  }
+  .cb-v54-party-link:hover,
+  .cb-v54-party-link:active {
+    background: rgba(11, 73, 184, 0.15);
+    color: #062873 !important;
+  }
+  .cb-v59-party-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1e40af;
+  }
+</style>
+
+<script id="cb-v59-pro-addon-js">
+(function() {
+  var UPI_KEY = "cb_v54_upi_id_v1";
+  var DEFAULT_UPI_59 = "9883000089@hdfc";
+  var PAYEE_NAME_59 = "Jan Sewa Kender Guldehra";
+
+  function getUpiId59() {
+    try {
+      var v = (localStorage.getItem(UPI_KEY) || "").trim();
+      return v || DEFAULT_UPI_59;
+    } catch (e) {
+      return DEFAULT_UPI_59;
+    }
+  }
+
+  function buildRawUpiUri59(upi, amt, note) {
+    var cleanUpi = (upi || getUpiId59() || "").trim();
+    if (!cleanUpi) return "";
+    var uri = "upi://pay?pa=" + encodeURIComponent(cleanUpi) +
+              "&pn=" + encodeURIComponent(PAYEE_NAME_59) +
+              "&cu=INR";
+    var numAmt = Number(amt || 0);
+    if (numAmt > 0) uri += "&am=" + encodeURIComponent(numAmt.toFixed(2).replace(/\.00$/, ""));
+    if (note) uri += "&tn=" + encodeURIComponent(String(note).slice(0, 45));
+    return uri;
+  }
+
+  // Clickable HTTPS UPI payment link for WhatsApp (since WhatsApp blocks raw upi:// links)
+  function buildClickableUpiWebLink59(upi, amt) {
+    var cleanUpi = (upi || getUpiId59() || "").trim();
+    if (!cleanUpi) return "";
+    var numAmt = Number(amt || 0);
+    var url = "https://upilink.in/pay/" + encodeURIComponent(cleanUpi);
+    if (numAmt > 0) url += "/" + encodeURIComponent(String(numAmt));
+    return url;
+  }
+
+  // Scannable QR Code Image URL encoding standard upi://pay intent
+  function buildQrCodeImageUrl59(upiUri) {
+    if (!upiUri) return "";
+    return "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=" + encodeURIComponent(upiUri);
+  }
+
+  function getPartyLedgerSummary59(partyName) {
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+    var target = String(partyName || "").trim().toLowerCase();
+    var openEntries = [];
+    var allEntries = [];
+    var openLena = 0, openDena = 0, totalLena = 0, totalDena = 0;
+    var phone = "";
+
+    list.forEach(function(r) {
+      var p = String(r.party || "").trim();
+      if (p.toLowerCase() !== target) return;
+      allEntries.push(r);
+      if (r.phone && !phone) phone = String(r.phone).trim();
+      var amt = Number(r.amount || 0);
+      if (r.type === "DENA") totalDena += amt;
+      else totalLena += amt;
+
+      if (!r.settled) {
+        openEntries.push(r);
+        if (r.type === "DENA") openDena += amt;
+        else openLena += amt;
+      }
+    });
+
+    return {
+      partyName: String(partyName || "Valued Party").trim(),
+      phone: phone,
+      openEntries: openEntries,
+      allEntries: allEntries,
+      openLena: openLena,
+      openDena: openDena,
+      openNet: openLena - openDena,
+      totalLena: totalLena,
+      totalDena: totalDena
+    };
+  }
+
+  // Upgrade WhatsApp Reminder builder: includes Party Total Net Summary + Clickable UPI Pay Link + QR Code Image
+  window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, noteText) {
+    var summary = getPartyLedgerSummary59(partyName);
+    var pName = summary.partyName || "Valued Party";
+    var nowStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+
+    // Use party-wide open net balance if open entries exist; fallback to row amount
+    var effectiveLena = summary.openEntries.length > 0 ? summary.openLena : Number(lenaAmt || 0);
+    var effectiveDena = summary.openEntries.length > 0 ? summary.openDena : Number(denaAmt || 0);
+    var net = effectiveLena - effectiveDena;
+
+    var lines = [
+      "*Jan Sewa Kender, Guldehra*",
+      "━━━━━━━━━━━━━━━━━━━━",
+      "*Party:* " + pName,
+      "*Date:* " + nowStr
+    ];
+
+    if (summary.openEntries.length > 1) {
+      lines.push("*Open Entries:* " + summary.openEntries.length + " pending items");
+      summary.openEntries.slice(0, 6).forEach(function(item, idx) {
+        var sign = item.type === "DENA" ? "-" : "+";
+        var itemNote = item.note ? (" (" + String(item.note).trim() + ")") : "";
+        lines.push("  " + (idx + 1) + ". " + sign + "₹" + Number(item.amount || 0).toLocaleString("en-IN") + itemNote);
+      });
+      if (summary.openEntries.length > 6) {
+        lines.push("  _...and " + (summary.openEntries.length - 6) + " more entries_");
+      }
+      lines.push("━━━━━━━━━━━━━━━━━━━━");
+    } else if (noteText) {
+      lines.push("*Reference:* " + String(noteText).trim());
+    }
+
+    if (net > 0) {
+      var amtStr = "₹" + net.toLocaleString("en-IN");
+      lines.push("*Status:* Total Pending Receivable (Lena Hai)");
+      lines.push("*Net Pending Amount:* *" + amtStr + "*");
+      lines.push("━━━━━━━━━━━━━━━━━━━━");
+      lines.push("Namaste *" + pName + "* ji,");
+      lines.push("Kind reminder that a total balance of *" + amtStr + "* is pending on your account. Please pay at your convenience.");
+
+      var upi = getUpiId59();
+      var rawUpiUri = buildRawUpiUri59(upi, net, "Udhaar " + pName);
+      var clickablePayLink = buildClickableUpiWebLink59(upi, net);
+      var qrImgUrl = buildQrCodeImageUrl59(rawUpiUri);
+
+      if (upi && rawUpiUri) {
+        lines.push("");
+        lines.push("*Pay via UPI (GPay / PhonePe / Paytm):*");
+        lines.push("• *UPI ID:* `" + upi + "`");
+        lines.push("• *Tap to Pay Link:* " + clickablePayLink);
+        lines.push("• *Scan QR Code:* " + qrImgUrl);
+      }
+    } else if (net < 0) {
+      var dAmtStr = "₹" + Math.abs(net).toLocaleString("en-IN");
+      lines.push("*Status:* Net Payable Balance (Dena Hai)");
+      lines.push("*Net Payable Amount:* *" + dAmtStr + "*");
+      lines.push("━━━━━━━━━━━━━━━━━━━━");
+      lines.push("Namaste *" + pName + "* ji, our payable balance towards your account is *" + dAmtStr + "*. Dhanyavaad!");
+    } else {
+      lines.push("*Status:* Account Settled (₹0)");
+      lines.push("━━━━━━━━━━━━━━━━━━━━");
+      lines.push("Namaste *" + pName + "* ji, your Udhaar Khata account is completely settled (₹0). Dhanyavaad!");
+    }
+
+    lines.push("");
+    lines.push("_Sent via My Cashbook Pro_");
+    lines.push("*Team Jan Sewa Kender, Guldehra*");
+    return lines.join("\n");
+  };
+
+  // Enhance Party Mini Statement Modal to show Net Summary + Direct WhatsApp Remind button
+  var origOpenPartyStmt = window.cbV54OpenPartyStatement;
+  window.cbV54OpenPartyStatement = function(partyName) {
+    if (typeof origOpenPartyStmt === "function") {
+      origOpenPartyStmt.apply(this, arguments);
+    }
+    var summary = getPartyLedgerSummary59(partyName);
+    var body = document.getElementById("cbV54PartyModalBody");
+    if (!body) return;
+
+    // Add Open Net Balance bar + Direct WhatsApp button at top of Mini Statement
+    if (!document.getElementById("cbV59PartyNetBanner")) {
+      var netVal = summary.openNet;
+      var netLabel = netVal > 0
+        ? ("Net Lena: +₹" + netVal.toLocaleString("en-IN"))
+        : (netVal < 0 ? ("Net Dena: -₹" + Math.abs(netVal).toLocaleString("en-IN")) : "Settled (₹0)");
+      var banner = document.createElement("div");
+      banner.id = "cbV59PartyNetBanner";
+      banner.className = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-2 rounded-3 border bg-primary-subtle";
+      banner.innerHTML =
+        '<div class="small fw-bold text-primary-emphasis">' +
+          '<i class="fa-solid fa-scale-balanced me-1"></i>' + netLabel +
+          ' <span class="text-muted fw-normal">(' + summary.openEntries.length + ' Open / ' + summary.allEntries.length + ' Total)</span>' +
+        '</div>' +
+        '<button type="button" class="btn btn-sm btn-success rounded-pill px-3 fw-semibold" id="cbV59ModalWaBtn">' +
+          '<i class="fa-brands fa-whatsapp me-1"></i>Send Net Reminder + QR' +
+        '</button>';
+      body.insertBefore(banner, body.firstChild);
+      var waBtn = document.getElementById("cbV59ModalWaBtn");
+      if (waBtn) {
+        waBtn.onclick = function() {
+          if (typeof window.cbShareUdhaarWhatsApp39 === "function") {
+            window.cbShareUdhaarWhatsApp39(summary.partyName, summary.openLena, summary.openDena, "", summary.phone);
+          }
+        };
+      }
+    }
+  };
+
+  // Ensure every customer name & row in Udhaar Khata works reliably on Mobile Touch & Desktop Click
+  function bindMobileDesktopPartyClicks59() {
+    var tbody = document.getElementById("udhaarTableBody");
+    if (!tbody) return;
+    var list = (typeof readUdhaarList === "function") ? readUdhaarList() : [];
+
+    // Count open entries per party for quick badge
+    var openCounts = {};
+    list.forEach(function(r) {
+      if (!r.settled && r.party) {
+        var k = String(r.party).trim().toLowerCase();
+        openCounts[k] = (openCounts[k] || 0) + 1;
+      }
+    });
+
+    tbody.querySelectorAll("tr").forEach(function(tr) {
+      var tds = tr.querySelectorAll("td");
+      if (tds.length < 7) return;
+      var pCell = tds[2];
+      var rawName = (pCell.textContent || "").replace(/\(\d+\s*open\)/i, "").trim();
+      if (!rawName) return;
+
+      var count = openCounts[rawName.toLowerCase()] || 0;
+      if (!pCell.getAttribute("data-v59-bound")) {
+        pCell.setAttribute("data-v59-bound", "1");
+        pCell.innerHTML =
+          '<span role="button" tabindex="0" class="cb-v54-party-link fw-bold" title="Tap to view Full Party Ledger">' +
+            '<i class="fa-solid fa-user-tag small"></i>' +
+            '<span>' + rawName + '</span>' +
+            (count > 1 ? '<span class="cb-v59-party-badge">' + count + '</span>' : '') +
+          '</span>';
+
+        var linkEl = pCell.querySelector(".cb-v54-party-link");
+        var openHandler = function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          window.cbV54OpenPartyStatement(rawName);
+        };
+        linkEl.addEventListener("click", openHandler);
+        linkEl.addEventListener("touchend", openHandler, { passive: false });
+      }
+
+      // Also add a dedicated Ledger button in Actions column for easy mobile tapping
+      var actCell = tds[tds.length - 1];
+      if (actCell && !actCell.querySelector(".cb-v59-ledger-btn")) {
+        var lBtn = document.createElement("button");
+        lBtn.type = "button";
+        lBtn.className = "btn btn-sm btn-outline-primary me-1 cb-v59-ledger-btn";
+        lBtn.title = "View Full Party Ledger & Net Total";
+        lBtn.innerHTML = '<i class="fa-solid fa-book-open"></i>';
+        lBtn.onclick = function(ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          window.cbV54OpenPartyStatement(rawName);
+        };
+        actCell.insertBefore(lBtn, actCell.firstChild);
+      }
+    });
+  }
+
+  // Wrap renderUdhaarKhata & observe DOM mutations so mobile/desktop party links stay active after filters/sync
+  var prevRender59 = window.renderUdhaarKhata;
+  if (typeof prevRender59 === "function" && !prevRender59._v59Wrapped) {
+    window.renderUdhaarKhata = function() {
+      var out = prevRender59.apply(this, arguments);
+      setTimeout(bindMobileDesktopPartyClicks59, 60);
+      return out;
+    };
+    window.renderUdhaarKhata._v59Wrapped = true;
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(bindMobileDesktopPartyClicks59, 200);
+    var tbody = document.getElementById("udhaarTableBody");
+    if (tbody && typeof MutationObserver !== "undefined") {
+      var obs = new MutationObserver(function() {
+        bindMobileDesktopPartyClicks59();
+      });
+      obs.observe(tbody, { childList: true });
+    }
+  });
+})();
+</script>
 (function() {
   var UPI_KEY = "cb_v54_upi_id_v1";
   var RATES_KEY = "cb_v56_csc_rates_v1";
