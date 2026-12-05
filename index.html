@@ -1067,17 +1067,27 @@
       return local.toISOString().slice(0, 16);
     }
 
-    function formatNowDisplayIN() {
-      var d = new Date();
-      var dd = String(d.getDate()).padStart(2, "0");
-      var mm = String(d.getMonth() + 1).padStart(2, "0");
-      var yyyy = d.getFullYear();
-      var hr24 = d.getHours();
-      var ampm = hr24 >= 12 ? "PM" : "AM";
-      var hr12 = hr24 % 12 || 12;
-      var min = String(d.getMinutes()).padStart(2, "0");
-      return dd + "/" + mm + "/" + yyyy + " " + String(hr12).padStart(2, "0") + ":" + min + " " + ampm;
-    }
+
+function formatNowDisplayIN() {
+  var parts = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  }).formatToParts(new Date());
+
+  var p = {};
+  parts.forEach(function(x) {
+    p[x.type] = x.value;
+  });
+
+  return p.day + "/" + p.month + "/" + p.year +
+    " " + p.hour + ":" + p.minute + " " + p.dayPeriod.toUpperCase();
+}
+
 
     function formatIsoLocalToDisplayIN(isoVal) {
       if (!isoVal) return formatNowDisplayIN();
@@ -1675,76 +1685,117 @@
       }
     }
 
-    function toggleSettleUdhaar(id) {
-      var list = readUdhaarList(), next = false, settledAtStr = "", target = null;
-      for (var i = 0; i < list.length; i++) {
-        if (String(list[i].id) === String(id)) {
-          target = list[i];
-          next = !list[i].settled;
-          settledAtStr = next ? formatNowDisplayIN() : "";
-          list[i].settled = next;
-          list[i].settledDate = settledAtStr;
-          break;
-        }
-      }
-      writeUdhaarList(list);
-      renderUdhaarKhata();
+    
+function toggleSettleUdhaar(id) {
+  var list = readUdhaarList(), next = false, settledAtStr = "", target = null;
 
-      if (target && typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
-        var marker = "[UDH_SETTLE:" + target.id + "]";
-        var updated = allEntries.filter(function(item) {
-          return String(item.description || "").indexOf(marker) === -1;
-        });
-        if (next && Number(target.amount || 0) > 0) {
-          var amt = Number(target.amount || 0);
-          var isLena = (target.type === "LENA");
-          var nowD = new Date();
-          var isoD = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
-          var descTxt = "Udhaar Settled (" + (isLena ? "Received from " : "Paid to ") + (target.party || "Party") + (target.note ? " - " + target.note : "") + ") " + marker;
-          updated.push({
-            rowIndex: "udh_" + target.id,
-            date: settledAtStr || nowD.toLocaleString("en-IN"),
-            rawDate: isoD,
-            description: descTxt,
-            credit: isLena ? amt : 0,
-            debit: isLena ? 0 : amt,
-            balance: 0,
-            category: "Udhaar Settlement",
-            type: isLena ? "📈 CREDIT" : "📉 DEBIT"
-          });
-        }
-        var runBal = 0, totCr = 0, totDr = 0;
-        for (var j = 0; j < updated.length; j++) {
-          var cVal = Number(updated[j].credit || 0);
-          var dVal = Number(updated[j].debit || 0);
-          runBal += (cVal - dVal);
-          totCr += cVal;
-          totDr += dVal;
-          updated[j].balance = runBal;
-        }
-        allEntries = updated;
-        if (typeof setText === "function") {
-          setText("totalCredit", fmtINR(totCr));
-          setText("totalDebit", fmtINR(totDr));
-          setText("netBalance", fmtINR(runBal));
-          setText("entryCountBadge", allEntries.length + " Entries");
-        }
-        if (typeof filterTable === "function") filterTable();
-        if (typeof window.cbRefreshStripCards === "function") window.cbRefreshStripCards();
-      }
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].id) === String(id)) {
+      target = list[i];
+      next = !list[i].settled;
+      settledAtStr = next ? formatNowDisplayIN() : "";
+      list[i].settled = next;
+      list[i].settledDate = settledAtStr;
+      break;
+    }
+  }
 
-      showAlert(next ? ("Settled at " + settledAtStr + " & added to Closing Balance!") : "Re-opened as Pending!");
+  writeUdhaarList(list);
+  renderUdhaarKhata();
 
-      enqueueUdhaarCloudTask(function(done) {
-        runBackend("settleUdhaarEntry", [id, next, settledAtStr], function() {
-          if (udhaarPendingCount === 1) syncUdhaarFromCloud(false);
-          if (typeof loadData === "function") {
-            setTimeout(function() { try { loadData(); } catch (eLd) {} }, 900);
-          }
-          done();
-        }, function() { done(); });
+  if (target && typeof allEntries !== "undefined" && Array.isArray(allEntries)) {
+    var marker = "[UDH_SETTLE:" + target.id + "]";
+    var updated = allEntries.filter(function(item) {
+      return String(item.description || "").indexOf(marker) === -1;
+    });
+
+    if (next && Number(target.amount || 0) > 0) {
+      var amt = Number(target.amount || 0);
+      var isLena = (target.type === "LENA");
+
+      var dateParts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+
+      var dp = {};
+      dateParts.forEach(function(x) {
+        dp[x.type] = x.value;
+      });
+
+      var isoD = dp.year + "-" + dp.month + "-" + dp.day;
+
+      var descTxt = "Udhaar Settled (" +
+        (isLena ? "Received from " : "Paid to ") +
+        (target.party || "Party") +
+        (target.note ? " - " + target.note : "") +
+        ") " + marker;
+
+      updated.push({
+        rowIndex: "udh_" + target.id,
+        date: settledAtStr || formatNowDisplayIN(),
+        rawDate: isoD,
+        description: descTxt,
+        credit: isLena ? amt : 0,
+        debit: isLena ? 0 : amt,
+        balance: 0,
+        category: "Udhaar Settlement",
+        type: isLena ? "📈 CREDIT" : "📉 DEBIT"
       });
     }
+
+    var runBal = 0, totCr = 0, totDr = 0;
+
+    for (var j = 0; j < updated.length; j++) {
+      var cVal = Number(updated[j].credit || 0);
+      var dVal = Number(updated[j].debit || 0);
+      runBal += (cVal - dVal);
+      totCr += cVal;
+      totDr += dVal;
+      updated[j].balance = runBal;
+    }
+
+    allEntries = updated;
+
+    if (typeof setText === "function") {
+      setText("totalCredit", fmtINR(totCr));
+      setText("totalDebit", fmtINR(totDr));
+      setText("netBalance", fmtINR(runBal));
+      setText("entryCountBadge", allEntries.length + " Entries");
+    }
+
+    if (typeof filterTable === "function") filterTable();
+    if (typeof window.cbRefreshStripCards === "function") {
+      window.cbRefreshStripCards();
+    }
+  }
+
+  showAlert(next ?
+    ("Settled at " + settledAtStr + " & added to Closing Balance!") :
+    "Re-opened as Pending!"
+  );
+
+  enqueueUdhaarCloudTask(function(done) {
+    runBackend("settleUdhaarEntry", [id, next, settledAtStr], function() {
+      if (udhaarPendingCount === 1) syncUdhaarFromCloud(false);
+
+      if (typeof loadData === "function") {
+        setTimeout(function() {
+          try {
+            loadData();
+          } catch (eLd) {}
+        }, 900);
+      }
+
+      done();
+    }, function() {
+      done();
+    });
+  });
+}
+
 
     function deleteUdhaarEntry(id) {
       if (!confirm("Delete Udhaar entry?")) return;
