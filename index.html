@@ -4985,19 +4985,19 @@ window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, note
     .replace(/\s+/g, " ").trim();
 
   var lines = [
-    "🏢 JAN SEWA KENDER, GULDEHRA",
-    "━━━━━━━━━━━━━━━━━━━━━━",
+    "*🏢 JAN SEWA KENDER, GULDEHRA🏢*",
+    "*━━━━━━━━━━━━━━━━━━━━━━*",
     "",
-    "📋 PAYMENT REMINDER",
+    "*📋 PAYMENT REMINDER📋*",
     "",
-    "Dear " + pName + " Ji,",
+    "Dear " + *pName* + " *Ji*,",
     "",
     "This is a gentle reminder regarding your pending payment in our account records.",
     "",
-    "👤 Party Name: " + pName,
-    "📅 Date: " + dateStr,
-    "💰 Pending Amount: " + currency + amount,
-    "📌 Payment Status: " +
+    "👤 *Custmer Name:* " + *pName*,
+    "📅 *Date: " + dateStr*,
+    "💰 *Pending Amount:* " + currency + amount,
+    "📌 *Payment Status:* " +
       (net > 0 ? "Pending (Receivable)" :
        net < 0 ? "Pending (Payable)" : "Fully Settled"),
     "📝 Transaction Details: " + (reference || "Not specified"),
@@ -5022,15 +5022,14 @@ window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, note
 
   lines.push(
     "",
-    "Thank you for your cooperation and continued support.",
+    "*Thank you for your cooperation and continued support.*",
     "",
-    "🙏 Best Regards,",
-    "Team Jan Sewa Kender",
-    "Guldehra",
+    "🙏 *Best Regards,*",
+    "*Team Jan Sewa Kender Guldehra*",
     "",
-    "━━━━━━━━━━━━━━━━━━━━━━",
-    "🔹 Powered by My *Cashbook Pro*",
-    "Your Smart Business Accounting Solution"
+    "*━━━━━━━━━━━━━━━━━━━━━━*",
+    "🔹 *Powered by My *Cashbook Pro*",
+    "*Your Smart Business Accounting Solution*"
   );
 
   return lines.join("\n");
