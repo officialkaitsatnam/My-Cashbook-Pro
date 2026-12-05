@@ -4944,6 +4944,7 @@
   };
 
  
+
 window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, noteText) {
   var pName = String(partyName || "Valued Customer")
     .replace(/\s+/g, " ").trim();
@@ -4958,24 +4959,6 @@ window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, note
     year: "numeric"
   });
 
-  var profile = {};
-  try {
-    if (typeof loadStoredProfile === "function") {
-      profile = loadStoredProfile() || {};
-    }
-  } catch (e) {}
-
-  var extProfile = {};
-  try {
-    if (typeof readExtProfile === "function") {
-      extProfile = readExtProfile() || {};
-    }
-  } catch (e) {}
-
-  var currency = String(
-    profile.currency || extProfile.currency || "₹"
-  ).trim() || "₹";
-
   var amount = Math.abs(net).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -4985,19 +4968,19 @@ window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, note
     .replace(/\s+/g, " ").trim();
 
   var lines = [
-    "*🏢 JAN SEWA KENDER, GULDEHRA🏢*",
-    "*━━━━━━━━━━━━━━━━━━━━━━*",
+    "🏢 JAN SEWA KENDER, GULDEHRA",
+    "━━━━━━━━━━━━━━━━━━━━━━",
     "",
-    "*📋 PAYMENT REMINDER📋*",
+    "📋 PAYMENT REMINDER",
     "",
-    "Dear " + *pName* + " *Ji*,",
+    "Dear " + pName + " Ji,",
     "",
     "This is a gentle reminder regarding your pending payment in our account records.",
     "",
-    "👤 *Custmer Name:* " + *pName*,
-    "📅 *Date: " + dateStr*,
-    "💰 *Pending Amount:* " + currency + amount,
-    "📌 *Payment Status:* " +
+    "👤 Party Name: " + pName,
+    "📅 Date: " + dateStr,
+    "💰 Pending Amount: ₹" + amount,
+    "📌 Payment Status: " +
       (net > 0 ? "Pending (Receivable)" :
        net < 0 ? "Pending (Payable)" : "Fully Settled"),
     "📝 Transaction Details: " + (reference || "Not specified"),
@@ -5006,12 +4989,12 @@ window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, note
 
   if (net > 0) {
     lines.push(
-      "We kindly request you to clear the outstanding amount of " +
-      currency + amount + " at your earliest convenience."
+      "We kindly request you to clear the outstanding amount of ₹" +
+      amount + " at your earliest convenience."
     );
   } else if (net < 0) {
     lines.push(
-      "As per our records, an amount of " + currency + amount +
+      "As per our records, an amount of ₹" + amount +
       " is payable from our side. Kindly contact us for confirmation."
     );
   } else {
@@ -5022,14 +5005,15 @@ window.cbBuildProWhatsAppReminder41 = function(partyName, lenaAmt, denaAmt, note
 
   lines.push(
     "",
-    "*Thank you for your cooperation and continued support.*",
+    "Thank you for your cooperation and continued support.",
     "",
-    "🙏 *Best Regards,*",
-    "*Team Jan Sewa Kender Guldehra*",
+    "🙏 Best Regards,",
+    "Team Jan Sewa Kender",
+    "Guldehra",
     "",
-    "*━━━━━━━━━━━━━━━━━━━━━━*",
-    "🔹 *Powered by My *Cashbook Pro*",
-    "*Your Smart Business Accounting Solution*"
+    "━━━━━━━━━━━━━━━━━━━━━━",
+    "🔹 Powered by My *Cashbook Pro*",
+    "Your Smart Business Accounting Solution"
   );
 
   return lines.join("\n");
