@@ -26,7 +26,7 @@ jobs:
       - name: Build release
         run: |
           cd android
-          sed -i -E "s/versionCode [0-9]+/versionCode $(date +%s)/; s/versionName \"[^\"]*\"/versionName \"81.0.0\"/" app/build.gradle
+          sed -i -E "s/versionCode [0-9]+/versionCode $(date +%s)/; s/versionName \"[^\"]*\"/versionName \"82.0.0\"/" app/build.gradle
           chmod +x gradlew
           ./gradlew assembleRelease
       - name: Sign with existing release key
@@ -46,7 +46,10 @@ jobs:
           "$TOOLS/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out app-release.apk "$RUNNER_TEMP/aligned.apk"
           "$TOOLS/apksigner" verify app-release.apk
+      - name: Clean signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" "$RUNNER_TEMP/aligned.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: MyCashbook-Pro-Signed-APK
+          name: MyCashbook-Pro-V82-Signed-APK
           path: app-release.apk

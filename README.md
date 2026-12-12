@@ -1,5 +1,4 @@
-My Cashbook Pro V79 — maintenance update
+# My Cashbook Pro V82
+Existing login/signup layout retained. New registration requires 8 characters; existing login unchanged. Registration uses a script lock. Duplicate form submissions guarded. No server-side session authorization added.
 
-Native build script repeat-run guards, debug versionCode 79, Bluetooth 15-second connect/write timeout. Backend unchanged. Live site inaccessible during audit. Backend authorization and account isolation are unresolved critical issues; do not treat as production-secure. Native compilation and hardware tests pending. Debug APK may not update an existing signed APK.
-
-V81: supplied stamp replaces shared print asset; native Bluetooth uses 192-dot ESC/POS raster. Hardware and Android compilation not tested. Code.gs unchanged from V80.
+Update Code.gs and deploy a new version of the existing Apps Script deployment; back up first. Upload source files with folder paths intact. GitHub Actions: Build signed release APK, using existing signing secrets. Download artifact and extract app-release.apk; share that APK, not the source ZIP. Same signing key required for updates. Test APK is debug-signed and not recommended for distribution. Native compilation and live backend testing not performed.

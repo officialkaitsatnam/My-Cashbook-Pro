@@ -23,10 +23,10 @@ jobs:
       - name: Build debug APK
         run: |
           cd android
-          sed -i -E 's/versionCode [0-9]+/versionCode 81/; s/versionName "[^"]*"/versionName "81.0.0"/' app/build.gradle
+          sed -i -E 's/versionCode [0-9]+/versionCode 82/; s/versionName "[^"]*"/versionName "82.0.0"/' app/build.gradle
           chmod +x gradlew
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: MyCashbook-Pro-V81-Test-APK
+          name: MyCashbook-Pro-V82-Test-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk

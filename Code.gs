@@ -1029,6 +1029,7 @@ function sanitizeUserRecord_(rowVals) {
 }
 
 function registerAccountOnSheet(payload) {
+  var registrationLock;
   try {
     var p = payload;
     if (typeof p === "string") {
@@ -1049,10 +1050,12 @@ function registerAccountOnSheet(payload) {
     if (email.indexOf("@") === -1 || email.indexOf(".") === -1) {
       return { ok: false, error: "Please enter a valid email address." };
     }
-    if (password.length < 4) {
-      return { ok: false, error: "Password must be at least 4 characters long." };
+    if (password.length < 8) {
+      return { ok: false, error: "Password must be at least 8 characters long." };
     }
 
+    registrationLock = LockService.getScriptLock();
+    if (!registrationLock.tryLock(10000)) return {ok:false,error:"Server busy. Please try again shortly."};
     var ss = getTargetSpreadsheet_();
     var sh = getUsersSheet_(ss);
     var existingRow = findUserRowByEmail_(sh, email);
@@ -1073,6 +1076,8 @@ function registerAccountOnSheet(payload) {
     };
   } catch (err) {
     return { ok: false, error: err && err.message ? err.message : String(err) };
+  } finally {
+    if (registrationLock && registrationLock.hasLock()) registrationLock.releaseLock();
   }
 }
 

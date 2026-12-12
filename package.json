@@ -1,6 +1,6 @@
 {
   "name": "my-cashbook-pro",
-  "version": "81.0.0",
+  "version": "82.0.0",
   "description": "My Cashbook Pro Web & Android APK",
   "scripts": {
     "build": "node scripts/build.cjs"
